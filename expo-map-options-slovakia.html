@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expo map options for Slovakia</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5f5e58;--surface:#f1efe9;--border:#dedbd2;--accent:#2f6f5e;--link:#245e9e}
+@media (prefers-color-scheme: dark){:root{--bg:#161615;--fg:#e9e7e1;--muted:#a3a198;--surface:#21211f;--border:#36352f;--accent:#7cc4ad;--link:#8bb8ec}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 1.2rem}
+h2{font-size:1.4rem;line-height:1.3;margin:2.6rem 0 .8rem;padding-top:1rem;border-top:1px solid var(--border)}
+h3{font-size:1.1rem;margin:1.8rem 0 .5rem}
+p,li{overflow-wrap:anywhere}
+a{color:var(--link)}
+strong{color:var(--fg)}
+code{font-size:.88em;background:var(--surface);padding:.1em .35em;border-radius:4px}
+pre{background:var(--surface);padding:12px;border-radius:8px;overflow-x:auto}
+blockquote{margin:1rem 0;padding:.2rem 1rem;border-left:3px solid var(--accent);color:var(--muted)}
+.table{margin:1.2rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface)}
+.meta{color:var(--muted);font-size:.9rem;margin-bottom:2rem}
+@media (max-width:640px){
+ body{font-size:16px}
+ main{padding:24px 16px 60px}
+ h1{font-size:1.6rem}
+ table,thead,tbody,tr,td{display:block}
+ thead{display:none}
+ tr{border:1px solid var(--border);border-radius:8px;margin-bottom:12px;padding:6px 10px;background:var(--surface)}
+ td{border:0;padding:4px 0}
+ td::before{content:attr(data-label);display:block;font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+}
+</style></head><body><main>
+<p class="meta">Research report · Spoj · 1 December 2026</p>
+<h1>MapLibre Native gives Spoj one map everywhere</h1>
+<p>The best fit for Spoj is <strong>@maplibre/maplibre-react-native v11 (MIT) on iOS and Android, with the existing OpenFreeMap positron style fed through the same runtime transform the web map already uses.</strong> It is the only option that renders one MapLibre Style Spec JSON on web, iOS and Android, so the map looks the same on all three. It is fully open source, costs nothing in SDK or tile fees at any realistic scale, and its v11 API was rewritten to mirror maplibre-gl JS, so layer definitions can be shared with the web code. Every alternative gives up uniform design. Apple Maps cannot be custom-styled at all. Google styling uses its own format and moves Android onto a billed SKU. Mapbox&#39;s SDK charges per monthly active user and is licensed only for use with Mapbox products. On data, the choice costs nothing: in Slovakia even Mapy.com&#39;s map has been OpenStreetMap since 2020, and OSM there rests on a CC0 import of the state address register plus officially permitted orthophoto and lidar. The real weak spots sit elsewhere. Sidewalk-level detail and rural coverage are uneven. OpenFreeMap is run by one person on donations with no SLA. And no one has measured how well any geocoder handles Slovak &quot;1234/5&quot; house numbers. Spoj&#39;s place search already runs on the public Photon instance, so that last gap affects users today, before any map work begins.</p>
+<h2>Only MapLibre renders one style on all three platforms</h2>
+<p>Four SDKs are realistic in December 2026, and they split cleanly on the question that matters most to Spoj: can they draw the restyled positron map that web users already see? <strong>MapLibre React Native (MLRN)</strong> can. Its <code>mapStyle</code> prop accepts &quot;either a URL or a Style JSON&quot; object (<a href="https://maplibre.org/maplibre-react-native/docs/components/map">MLRN Map docs</a>), so Spoj&#39;s <code>transformStyle</code> pipeline (fetch positron, recolour, hide layers, thin footpaths) can run in shared TypeScript and hand the same object to <code>map.setStyle()</code> on web and <code>&lt;Map mapStyle={…}&gt;</code> on native. Version 11 is <strong>New Architecture only</strong>, peers on <code>expo &gt;=54</code> and React Native ≥0.80, and ships an Expo config plugin (<a href="https://maplibre.org/maplibre-react-native/docs/setup/getting-started">MLRN Getting started</a>; <a href="https://maplibre.org/maplibre-react-native/docs/setup/expo">MLRN Expo setup</a>), which matches Spoj&#39;s SDK 57 / RN 0.86 exactly. Its API was overhauled to match MapLibre GL JS, &quot;which makes code easier to share between web and native&quot; (<a href="https://maplibre.org/news/2026-05-02-maplibre-newsletter-april-2026/">MapLibre Newsletter April 2026</a>). The unified <code>Layer</code> component takes spec-identical kebab-case <code>paint</code> and <code>layout</code> props, <code>MapView</code> became <code>Map</code>, and <code>ShapeSource</code> became <code>GeoJSONSource</code> (<a href="https://maplibre.org/maplibre-react-native/docs/setup/migrations/v11">MLRN v11 migration</a>).</p>
+<p>That parity has a cost. The web map makes about 29 <code>addLayer</code>, 9 <code>addSource</code> and 13 <code>addImage</code> calls imperatively. On native these become declarative <code>&lt;GeoJSONSource&gt;</code> and <code>&lt;Layer&gt;</code> children, and a re-render with a new <code>paint</code> object stands in for <code>setPaintProperty</code>. The layer definition objects can be shared; the wiring around them cannot. MLRN is also young and moves fast. It has 678 GitHub stars against react-native-maps&#39; 16,017, and a release every one to three weeks (v11.5.2 shipped on 1 December 2026). Recent releases fixed Android ANR deadlocks, a camera crash and iOS heap corruption in style image loads (<a href="https://github.com/maplibre/maplibre-react-native/releases">MLRN releases</a>). That cadence is healthy, but it means pinning the latest patch and watching the tracker.</p>
+<p>The alternatives each break the uniform-design goal. <strong>react-native-maps</strong> wraps Apple and Google maps. It can style Google only through a cloud <code>googleMapId</code>, its tile overlays are raster <code>{x}/{y}/{z}</code> templates, and it has had no release since 27 September 2026 while describing itself as maintained by &quot;a small group of people&quot; (<a href="https://raw.githubusercontent.com/react-native-maps/react-native-maps/master/README.md">react-native-maps README</a>; <a href="https://github.com/react-native-maps/react-native-maps/releases">releases</a>). <strong>expo-maps</strong> is still &quot;in alpha and will frequently experience breaking changes&quot; in SDK 57, six SDK releases after it appeared. Its Apple side &quot;has no custom style JSON or style ID&quot;, and it uses Google &quot;exclusively on Android&quot; (<a href="https://docs.expo.dev/versions/v57.0.0/sdk/maps.md">Expo SDK 57 Maps docs</a>). <strong>@rnmapbox/maps</strong> is an actively maintained MIT wrapper, but the Mapbox SDK under it is licensed &quot;for use only with the relevant Mapbox product(s)&quot; and stops working if the developer&#39;s Mapbox account lapses (<a href="https://github.com/mapbox/mapbox-maps-ios/blob/main/LICENSE.md">mapbox-maps-ios LICENSE</a>). Mapbox counts a user &quot;as soon as they view a map&quot;, whatever the tile source (<a href="https://docs.mapbox.com/ios/maps/guides/pricing/">Mapbox iOS pricing guide</a>), so pointing it at OpenFreeMap saves nothing.</p>
+<p>One more route keeps literal pixel parity. <strong>Expo DOM components</strong> run web React code, including maplibre-gl, inside a native WebView, with no extra install from SDK 56 onward (<a href="https://docs.expo.dev/guides/dom-components/">Expo DOM components guide</a>). It would reuse <code>LiveMap.web.tsx</code> almost unchanged, which makes it a fast way to stop showing a placeholder note on native. It pays for that with a second JS context, WebGL inside a WebView, gesture latency, and camera and location props bridged across the DOM boundary. It also gives up native offline packs and the native location puck. It makes a stopgap, not a destination.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>SDK</th>
+<th>Renderer</th>
+<th>Same style JSON as web</th>
+<th>Licence</th>
+<th>Cost</th>
+<th>Expo status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="
+
+SDK"><strong>@maplibre/maplibre-react-native v11</strong></td>
+<td data-label="Renderer">MapLibre Native (BSD-2)</td>
+<td data-label="Same style JSON as web"><strong>Yes</strong>, URL or object</td>
+<td data-label="Licence">MIT</td>
+<td data-label="Cost">$0 SDK; tiles from any provider</td>
+<td data-label="Expo status">Config plugin, dev build, New Arch only</td>
+</tr>
+<tr>
+<td data-label="
+
+SDK">react-native-maps</td>
+<td data-label="Renderer">Apple MapKit / Google Maps</td>
+<td data-label="Same style JSON as web">No (Apple unstyled, Google cloud map ID)</td>
+<td data-label="Licence">MIT wrapper, proprietary maps</td>
+<td data-label="Cost">Google free unless map ID used</td>
+<td data-label="Expo status">Fabric from 1.21, RN ≥0.81.1</td>
+</tr>
+<tr>
+<td data-label="
+
+SDK">expo-maps</td>
+<td data-label="Renderer">Apple MapKit / Google Maps</td>
+<td data-label="Same style JSON as web">No; iOS has no style JSON at all</td>
+<td data-label="Licence">MIT wrapper, proprietary maps</td>
+<td data-label="Cost">Google key on Android</td>
+<td data-label="Expo status"><strong>Alpha</strong>, not in Expo Go</td>
+</tr>
+<tr>
+<td data-label="
+
+SDK">@rnmapbox/maps</td>
+<td data-label="Renderer">Mapbox Maps SDK v11</td>
+<td data-label="Same style JSON as web">Mapbox-spec only, Mapbox-licensed</td>
+<td data-label="Licence">MIT wrapper, proprietary SDK</td>
+<td data-label="Cost">25k MAU free, then $4.00/1k MAU</td>
+<td data-label="Expo status">Config plugin, dev build</td>
+</tr>
+<tr>
+<td data-label="
+
+SDK">Expo DOM + maplibre-gl</td>
+<td data-label="Renderer">maplibre-gl in WebView</td>
+<td data-label="Same style JSON as web">Yes, identical code</td>
+<td data-label="Licence">BSD-3 / MIT</td>
+<td data-label="Cost">$0</td>
+<td data-label="Expo status">Built in from SDK 56</td>
+</tr>
+</tbody></table></div>
+<p>Sources: <a href="https://github.com/maplibre/maplibre-react-native">MLRN</a>, <a href="https://github.com/maplibre/maplibre-native">maplibre-native</a>, <a href="https://github.com/react-native-maps/react-native-maps">react-native-maps</a>, <a href="https://docs.expo.dev/versions/v57.0.0/sdk/maps.md">Expo Maps</a>, <a href="https://raw.githubusercontent.com/rnmapbox/maps/main/README.md">rnmapbox README</a>, <a href="https://www.mapbox.com/pricing">Mapbox pricing</a>.</p>
+<p>MLRN also covers what a transit map needs: GeoJSON sources with data-driven layers for hundreds of vehicles, a feature-state API (v11.5.0) for highlighting a selected vehicle or stop without rebuilding GeoJSON, <code>ViewAnnotation</code> for the few native callouts, a JS and a native user-location puck, camera <code>easeTo</code>/<code>flyTo</code>, <code>queryRenderedFeatures</code>, offline packs by bounding box and an attribution control (<a href="https://maplibre.org/maplibre-react-native/docs/setup/migrations/v11">MLRN v11 migration</a>; <a href="https://github.com/maplibre/maplibre-react-native/releases">MLRN releases</a>). Two things remain unverified. The docs read here don&#39;t say whether a <code>Layer</code> can restyle a layer already in the loaded style by ID, so all base-layer restyling should stay in the JSON transform, which is how Spoj already works. Nor do they say which maplibre-gl v6 expressions MapLibre Native 13.6 / 6.31 lacks.</p>
+<h2>OpenFreeMap costs nothing, and self-hosting the same tiles insures it</h2>
+<p>The tile provider, not the SDK, sets the bill. OpenFreeMap&#39;s public instance has &quot;no limits on the number of map views or requests&quot;, needs no key or registration, allows commercial use, and publishes the same tiles weekly as PMTiles for self-hosting (<a href="https://openfreemap.org/">OpenFreeMap</a>). Its terms explicitly allow mobile apps and user-started offline downloads of at most 3,000 tiles and 50 MB each, at most four parallel requests, and a unique User-Agent (<a href="https://openfreemap.org/tos/">OpenFreeMap ToS</a>). The catch is governance, not price. It runs on donations, offers no SLA (&quot;I don&#39;t offer SLA guarantees or personalized support&quot;), and &quot;may discontinue it at any time without notice&quot;.</p>
+<p>The cheapest insurance is to self-host <strong>OpenFreeMap&#39;s own PMTiles</strong>, not Protomaps. Both are free and OSM-derived. But Protomaps uses a Tilezen-derived schema, so every layer ID and filter in Spoj&#39;s positron transform would need rewriting, while OpenFreeMap&#39;s export keeps the OpenMapTiles schema the transform already targets. Protomaps&#39; visual design is CC0 and its code BSD-3 (<a href="https://github.com/protomaps/basemaps/blob/main/LICENSE.md">protomaps/basemaps LICENSE</a>), which matters only if Spoj ever starts from its style instead. On Cloudflare R2, reads cost $0.36 per million beyond 10 million free each month, with free egress (<a href="https://developers.cloudflare.com/r2/pricing/">Cloudflare R2 pricing</a>). A Slovakia extract should land in the tens to low hundreds of MB, judging from a full-zoom Berlin extract of 84 MB (<a href="https://docs.protomaps.com/guide/getting-started">Protomaps getting started</a>), but nobody has measured it yet.</p>
+<p>Commercial vector hosts only make sense if Spoj ever needs an SLA. The table assumes 4 map sessions per MAU per month and 50 tiles per session, with no cache hits subtracted. Those assumptions are mine, and real usage of a short trip lookup is likely lighter. <strong>Stadia</strong> is the cheapest commercial MapLibre-compatible host. Its free plan forbids commercial use, and SLAs come only on enterprise plans (<a href="https://stadiamaps.com/pricing/">Stadia pricing</a>; <a href="https://stadiamaps.com/faqs/">Stadia FAQ</a>). <strong>MapTiler</strong> looks cheap per session, but sessions exist &quot;Only with MapTiler SDK JS or MapTiler plugin for Leaflet&quot;. Third-party clients like MapLibre Native pay per tile request (<a href="https://docs.maptiler.com/guides/maps-apis/maps-platform/tile-requests-and-map-sessions-compared">MapTiler sessions vs requests</a>).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Provider (vector unless noted)</th>
+<th>~10k MAU (2M tiles/mo)</th>
+<th>~100k MAU (20M tiles/mo)</th>
+<th>Commercial free tier</th>
+<th>Fits restyled positron</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="
+
+Provider (vector unless noted)"><strong>OpenFreeMap hosted</strong></td>
+<td data-label="~10k MAU (2M tiles/mo)"><strong>$0</strong></td>
+<td data-label="~100k MAU (20M tiles/mo)"><strong>$0</strong></td>
+<td data-label="Commercial free tier">Yes, no limits, no SLA</td>
+<td data-label="Fits restyled positron">Yes (current style)</td>
+</tr>
+<tr>
+<td data-label="
+
+Provider (vector unless noted)"><strong>Self-hosted OpenFreeMap PMTiles on R2</strong></td>
+<td data-label="~10k MAU (2M tiles/mo)"><strong>$0</strong></td>
+<td data-label="~100k MAU (20M tiles/mo)"><strong>~$3.60</strong></td>
+<td data-label="Commercial free tier">n/a</td>
+<td data-label="Fits restyled positron">Yes, same schema</td>
+</tr>
+<tr>
+<td data-label="
+
+Provider (vector unless noted)">Stadia Maps</td>
+<td data-label="~10k MAU (2M tiles/mo)">~$50</td>
+<td data-label="~100k MAU (20M tiles/mo)">~$250</td>
+<td data-label="Commercial free tier">No</td>
+<td data-label="Fits restyled positron">Own styles or custom</td>
+</tr>
+<tr>
+<td data-label="
+
+Provider (vector unless noted)">Geoapify</td>
+<td data-label="~10k MAU (2M tiles/mo)">~$109</td>
+<td data-label="~100k MAU (20M tiles/mo)">~$609</td>
+<td data-label="Commercial free tier">Yes, 3k credits/day</td>
+<td data-label="Fits restyled positron">Has positron variants</td>
+</tr>
+<tr>
+<td data-label="
+
+Provider (vector unless noted)">MapTiler via MapLibre</td>
+<td data-label="~10k MAU (2M tiles/mo)">~$255</td>
+<td data-label="~100k MAU (20M tiles/mo)">~$2,955</td>
+<td data-label="Commercial free tier">Free plan &quot;testing, PoC…&quot;</td>
+<td data-label="Fits restyled positron">Own styles</td>
+</tr>
+<tr>
+<td data-label="
+
+Provider (vector unless noted)">Mapbox Vector Tiles API</td>
+<td data-label="~10k MAU (2M tiles/mo)">~$450</td>
+<td data-label="~100k MAU (20M tiles/mo)">~$3,250</td>
+<td data-label="Commercial free tier">200k requests</td>
+<td data-label="Fits restyled positron">Mapbox styles</td>
+</tr>
+<tr>
+<td data-label="
+
+Provider (vector unless noted)">Google Map Tiles 2D</td>
+<td data-label="~10k MAU (2M tiles/mo)">~$1,020</td>
+<td data-label="~100k MAU (20M tiles/mo)">~$6,060</td>
+<td data-label="Commercial free tier">100k tiles</td>
+<td data-label="Fits restyled positron">No</td>
+</tr>
+<tr>
+<td data-label="
+
+Provider (vector unless noted)">Mapy.com (raster only)</td>
+<td data-label="~10k MAU (2M tiles/mo)">~CZK 2,800</td>
+<td data-label="~100k MAU (20M tiles/mo)">~CZK 15,800–21,300</td>
+<td data-label="Commercial free tier">250k credits</td>
+<td data-label="Fits restyled positron"><strong>No</strong>: raster, no modification</td>
+</tr>
+</tbody></table></div>
+<p>Sources: <a href="https://openfreemap.org/">OpenFreeMap</a>, <a href="https://developers.cloudflare.com/r2/pricing/">R2 pricing</a>, <a href="https://stadiamaps.com/pricing/">Stadia pricing</a>, <a href="https://www.geoapify.com/pricing/">Geoapify pricing</a>, <a href="https://www.maptiler.com/cloud/pricing/">MapTiler pricing</a>, <a href="https://www.mapbox.com/pricing">Mapbox pricing</a>, <a href="https://developers.google.com/maps/billing-and-pricing/pricing">Google pricing</a>, <a href="https://developer.mapy.com/pricing/">Mapy.com pricing</a>.</p>
+<p>Mapy.com deserves an explicit no as a basemap, despite its popularity with Slovak walkers. Its tile API is raster only (<a href="https://developer.mapy.com/rest-api-mapy-cz/function/map-tiles/">Mapy.com map tiles</a>). Its terms prohibit &quot;storing or caching individual tiles or API function results&quot;, &quot;modifying&quot; and &quot;creating derivative mapping works&quot; (§4.6.2), and its free Extended tariff forbids combining its data with other map data (<a href="https://developer.mapy.com/en/further-information/terms-and-conditions/">Mapy.com terms</a>). That rules out runtime restyling. It arguably conflicts with MapLibre&#39;s ordinary on-device tile cache. And it sits badly with transit lines drawn on top.</p>
+<h2>Slovak map data is OpenStreetMap almost everywhere</h2>
+<p>The data question turns out to be narrower than it looks, because the popular &quot;local&quot; alternative is OSM underneath. <strong>Mapy.cz quietly switched Slovakia from its own dataset to OSM in 2020</strong>, losing among other things its oriented station symbols that showed platform positions (<a href="https://gisportal.cz/mapy-cz-na-slovensku-v-tichosti-prechazeji-na-osm-data/">GISportal.cz</a>). Picking Mapy.com tiles in Slovakia buys Seznam&#39;s cartography, not better footpaths. So the real comparison is OSM against Google and Apple.</p>
+<p>OSM Slovakia is maintained by a small community: about <strong>10–20 mappers on a typical day</strong>, organised as OZ Freemap Slovakia, an official OSMF local chapter. It claims <strong>about 96% address coverage</strong> and well-maintained roads and hiking trails, and names rural areas and small towns as the places it needs more mappers (<a href="https://blog.opencagedata.com/post/openstreetmap-interview-freemapslovakia">OpenCage interview with Freemap Slovakia, Mar 2026</a>). Its foundation is unusually strong. Addresses came from the Ministry of Interior&#39;s Register adries, published under CC0 (<a href="https://wiki.openstreetmap.org/wiki/MinvSKAddress">OSM Wiki: MinvSKAddress</a>). The community also holds written permission for ZBGIS WMS (June 2023), the cadastral map (described as public domain), cadastre attributes, the orthophoto, DMR 5.0 elevation, and the BBSK and IDS Plus stop positions (<a href="https://wiki.openstreetmap.org/wiki/WikiProject_Slovakia/Sources">WikiProject Slovakia/Sources</a>). The 96% figure is a self-estimate, not an audit, and the address import&#39;s own wiki page lists streets with almost no numbers and diacritic errors in street names (<a href="https://wiki.openstreetmap.org/wiki/Sk:MinvSKAddress">Sk:MinvSKAddress</a>).</p>
+<p>For Spoj&#39;s &quot;last metres&quot; (stop positions, underpasses, footpaths, sidewalks) the picture is uneven. No Bratislava or Košice sidewalk guideline exists, and footway detail depends on individual mappers (<a href="https://wiki.openstreetmap.org/wiki/Bratislava">OSM Wiki: Bratislava</a>). Expect good detail in central Bratislava and Košice and patchy detail elsewhere. No live counts could be pulled, because every Overpass endpoint refused requests during this research. Spoj should not rely on OSM route relations for transit, since Ubian and the GTFS feeds are better. OSM&#39;s value is stop and platform geometry plus pedestrian connectivity, which positron already carries in its <code>highway_path</code> layer that Spoj thins at zoom 15.</p>
+<p>The proprietary maps win on different ground. <strong>Google</strong> has carried Bratislava, Košice, Žilina and Nitra transit since 2017 (<a href="https://spectator.sme.sk/travel/c/google-helps-users-of-public-transport-in-bratislava">The Slovak Spectator</a>). Travel guidance consistently says to use Google for addresses and city transit and Mapy.com for walking and hiking (<a href="https://www.bento.travel/slovakia/navigation">bento.travel</a>). <strong>Apple</strong> rolled its detailed new map out across Slovakia in June 2023 without an announcement (<a href="https://touchit.sk/nove-apple-mapy-na-slovensku/510238/">Touchit</a>). Its backpack crews collected pedestrian imagery in Bratislava in 2024 and again in mid-2026 (<a href="https://www.letemsvetemapplem.eu/en/2026/07/13/po-praze-a-bratislave-chodi-lide-se-specialnimi-batohy-pro-sber-dat-do-apple-maps-jednoho-potkal-i-znamy-influencer/">Letem světem Applem</a>), but Look Around has still not launched in Slovakia (<a href="https://wikipedia.com/wiki/Apple_Look_Around">Wikipedia: Look Around</a>). Neither publishes its Slovak sidewalk detail. No head-to-head Slovak comparison of walking or address quality exists in any source found. The defensible reading: Google leads on POIs and fuzzy search, OSM matches or beats everyone on locally mapped pedestrian detail in cities, and nobody has proven either.</p>
+<p>Government data reaches apps best through OSM. ZBGIS publishes administrative units, geographical names and terrain under CC BY 4.0 and gives ZBGIS Raster away free, but full ZBGIS vector data is quoted per order (<a href="https://www.skgeodesy.sk/geoportal-en/zbgis/download">ÚGKK ZBGIS download</a>; <a href="https://www.skgeodesy.sk/geoportal-en/zbgis/order">ZBGIS order</a>). The January 2025 cyberattack on the cadastre (<a href="https://enrsi.stvr.sk/articles/news/388877/slovak-interior-ministry-confirms-cadastre-system-hit-by-foreign-cyber-attack">STVR</a>) and registration required from 2026 (<a href="https://www.startitup.sk/kataster-sprisni-pristup-k-udajom-uz-od-roku-2026-kyberneticky-utok-donutil-vladu-konat/">Startitup</a>) fit the community&#39;s complaint that the state &quot;has been gradually closing previously free datasets&quot;. That is a slow-burning risk to OSM&#39;s future freshness, not to today&#39;s map.</p>
+<h2>Walking legs need a drawn route, not a navigation SDK</h2>
+<p>Spoj&#39;s walking legs are short hops (address to stop, stop to stop, stop to destination), and the planner already returns them. Ubian adds <code>WalkFromAddressToFirstStop</code> parts with <code>distanceMetersWalking</code>, and the web map draws walks as dots. What Spoj lacks is good walking geometry, and that does not need turn-by-turn. A clear polyline, live location and heading from <code>expo-location</code>, remaining distance to the stop and a &quot;leave now&quot; countdown cover the use case. Off-route detection is a JS distance check against the polyline. For real turn-by-turn, a deep link into Apple Maps, Google Maps or Mapy.com in walking mode costs nothing.</p>
+<p>The open navigation SDKs aren&#39;t ready for Expo anyway. <strong>Ferrostar</strong> (Stadia, Rust core) calls itself production-ready for native iOS and Android, and its repo now has a <code>react-native</code> directory with core, MapLibre UI and UniFFI packages. That directory has no README stating its status, and the docs call React Native &quot;significantly more challenging&quot; because of CocoaPods versus Swift Package Manager (<a href="https://github.com/stadiamaps/ferrostar">Ferrostar GitHub</a>; <a href="https://github.com/stadiamaps/ferrostar/tree/main/react-native">Ferrostar react-native</a>; <a href="https://stadiamaps.github.io/ferrostar/print.html">Ferrostar docs</a>). <strong>maplibre-navigation-android</strong> is a Kotlin Multiplatform rewrite still at 5.0.0-pre releases, and the iOS fork dates from Mapbox Navigation v0.21 with no 2025 releases (<a href="https://github.com/maplibre/maplibre-navigation-android">maplibre-navigation-android</a>; <a href="https://github.com/maplibre/maplibre-navigation-ios">maplibre-navigation-ios</a>). Ferrostar is worth watching; nothing here is worth adopting.</p>
+<p>For the route geometry itself there are three paths. The simplest is to ask Ubian for walk geometry if its API has it. Otherwise Slovakia is small enough to self-host: the Geofabrik extract is <strong>333 MB</strong>, rebuilt daily (<a href="https://download.geofabrik.de/europe/slovakia.html">Geofabrik Slovakia</a>). <strong>Valhalla</strong> (MIT) has runtime pedestrian costing and a tiled design that also runs on-device (<a href="https://github.com/valhalla/valhalla">Valhalla GitHub</a>). <strong>GraphHopper</strong> (Apache-2.0) has <code>foot</code> and <code>hike</code> profiles, per-request custom models and a GTFS module, though its server now needs Java 25 (<a href="https://github.com/graphhopper/graphhopper">GraphHopper GitHub</a>). The most interesting finding is the third path. Slovak transit data is now broadly open: <strong>Transitous lists 27 Slovak feed entries</strong>, including ZSR rail with GTFS-RT, DPB, IDS BK, the ARRIVA and SAD regional companies, RegioJet and Slovak Lines (<a href="https://raw.githubusercontent.com/public-transport/transitous/main/feeds/sk.json">Transitous sk.json</a>). A self-hosted MOTIS instance on those feeds would plan door to door with real walking legs from OSM, which is a credible hedge against the Ubian limits that <code>BACKEND.md</code> documents (no delay-aware planning, a 10-result cap). It is a larger project than walking geometry, and many of the bus feeds are community mirrors with no stated licence.</p>
+<p>Hosted walking APIs are cheap enough for an interim. <strong>Mapy.com</strong> routing has <code>foot_fast</code> and <code>foot_hiking</code> modes and flags pedestrian zones and closures. At 4 credits a route, its 250k free monthly credits give about <strong>62,500 free routes</strong>, with overage at 1.60 CZK per 1,000 credits (<a href="https://developer.mapy.com/rest-api/funkce/planovani/">Mapy.com routing</a>; <a href="https://developer.mapy.com/cena/">Mapy.com pricing</a>). But the same caching ban on &quot;API function results&quot; applies, and the full terms were not checked for drawing its routes on a non-Mapy map. <strong>Mapbox Directions</strong> gives 100k free walking requests a month, then $2.00 per 1,000 (<a href="https://www.mapbox.com/pricing">Mapbox pricing</a>). GraphHopper&#39;s and Stadia&#39;s free plans are non-commercial (<a href="https://www.graphhopper.com/pricing/">GraphHopper pricing</a>; <a href="https://stadiamaps.com/pricing/">Stadia pricing</a>). Google Routes costs $5.00 per 1,000 after 10k (<a href="https://developers.google.com/maps/billing-and-pricing/pricing">Google pricing</a>). Whatever the engine, footpath quality comes from OSM tagging, so the engines differ less than their marketing suggests.</p>
+<h2>Address search hinges on Slovak house numbers</h2>
+<p>Spoj&#39;s place search today proxies the public <strong>Photon</strong> instance with a Slovakia bounding box, location bias and transit-tag exclusions, and caches answers because the server &quot;often takes several seconds&quot;. Photon is the right engine: Apache-2.0 and the only open-source geocoder built for search-as-you-type (<a href="https://github.com/komoot/photon">komoot/photon</a>). The public instance is the problem. It promises nothing (&quot;extensive usage will be throttled&quot;), and its policy &quot;might be subject of change&quot; (<a href="https://photon.komoot.io/">photon.komoot.io</a>). Self-hosting a Slovakia-only Photon (Java 21, OpenSearch embedded) is cheap. The documented hardware figures are for the planet (about 95 GB, 64 GB RAM), so a country index should need a fraction of that, but that needs measuring. <strong>Nominatim&#39;s</strong> public instance is not an option for typing: it caps an app at 1 request per second across all users and lists autocomplete as unacceptable use (<a href="https://operations.osmfoundation.org/policies/nominatim/">OSMF Nominatim policy</a>). <strong>Pelias</strong> (MIT) adds a CSV importer that could merge Register adries or GTFS stops into one index, at the cost of the heaviest setup (<a href="https://github.com/pelias/pelias">pelias/pelias</a>).</p>
+<p>The Slovak-specific trap is the address format. Official addressing uses a conscription number (súpisné číslo) and an orientation number (orientačné číslo), and OSM&#39;s import writes <code>addr:housenumber</code> as &quot;1234/5&quot; wherever streets have orientation numbers (<a href="https://wiki.openstreetmap.org/wiki/Sk:MinvSKAddress">Sk:MinvSKAddress</a>; <a href="https://wiki.openstreetmap.org/wiki/Key:addr:conscriptionnumber">Key:addr:conscriptionnumber</a>). A user types &quot;Hlavná 5&quot;. Whether Photon matches the &quot;/5&quot; part is undocumented. Photon also has a known weakness: when the exact house number is missing, it can return wrong results instead of ignoring the unknown part (<a href="https://www.github.com/komoot/photon/issues/433">Photon issue #433</a>). Diacritic folding (&quot;stefanikova&quot; for &quot;Štefánikova&quot;) is the second unknown. Lucene can do it, but folding before stemming breaks Slovak suffixes (<a href="https://phabricator.wikimedia.org/T223787">Wikimedia T223787</a>), and nothing confirms Photon&#39;s default analyser handles it.</p>
+<p><strong>Mapy.com</strong> is the strongest hosted candidate on paper. Since April 2023 its Slovak address points come from the national registry, not OSM, and support &quot;reliable searches by building number&quot; (<a href="https://developer.mapy.com/we-are-adding-address-points-of-surrounding-states/">Mapy.com announcement</a>). Its Suggest endpoint handles partial queries at 100 requests per second, at 4 credits a call, or about 62,500 free calls a month (<a href="https://developer.mapy.com/rest-api-mapy-cz/function/geocoding/">Mapy.com Geocoding API</a>; <a href="https://developer.mapy.com/pricing/">Mapy.com pricing</a>). Its terms are the risk: the caching ban on API results collides with Spoj&#39;s 24-hour cache. <strong>Google Places (New)</strong> has become affordable, with 10k free autocomplete requests a month and then $2.83 per 1,000 (<a href="https://developers.google.com/maps/billing-and-pricing/pricing">Google pricing</a>). But since July 2025 the EEA terms say customers &quot;must not use Google Maps Content from the Places API With any Map&quot;, apart from latitude, longitude and place_id (<a href="https://developers.google.com/maps/comms/eea/places">Google EEA Places</a>). A map-centred journey planner billed in Slovakia cannot show Google&#39;s names and addresses next to its map. <strong>Apple&#39;s</strong> <code>MKLocalSearchCompleter</code> is free on-device but iOS-only (<a href="https://developer.apple.com/documentation/mapkit/mklocalsearchcompleter">Apple docs</a>), and web and Android would share a 25,000-calls-a-day server quota (<a href="https://developer.apple.com/documentation/applemapsserverapi">Apple Maps Server API</a>). Among cheap OSM-based hosts, Geoapify&#39;s free tier allows production use at 3,000 credits a day (<a href="https://www.geoapify.com/pricing/">Geoapify pricing</a>), and Stadia&#39;s autocomplete v2 costs 1 credit but its free plan is non-commercial (<a href="https://stadiamaps.com/pricing/">Stadia pricing</a>).</p>
+<p>There is also a sovereign option. Register adries holds every address point and street axis (<a href="https://static.slov-lex.sk/static/SK/ZZ/2015/125/20240401.html">Act 125/2015</a>) and was reportedly relicensed CC0 in 2017. If that still holds, Spoj can build its own address index with authoritative coordinates, with no attribution and no caching limits. The licence needs checking: the claim comes from the OSM wiki, and the current national metadata record leaves the use-conditions field blank (<a href="https://rpi.gov.sk/en/metadata/e94d090f-464c-4b98-a000-6cb9d130d2c0">rpi.gov.sk metadata</a>).</p>
+<h2>Licences cluster into three safe tiers</h2>
+<p>Everything OSM-derived needs a visible &quot;© OpenStreetMap&quot; credit linked to the ODbL. It may collapse behind an &quot;(i)&quot; button after interaction or five seconds, and a mobile app may use a findable &quot;Data licences&quot; menu (<a href="https://osmfoundation.org/wiki/Licence/Attribution_Guidelines">OSMF Attribution Guidelines</a>). OpenMapTiles-schema tiles also need &quot;© OpenMapTiles&quot; (<a href="https://openfreemap.org/">OpenFreeMap</a>). Drawing Spoj&#39;s own transit lines over an OSM basemap is a produced work, so share-alike does not reach Spoj&#39;s data. Geocoding and routing results need no attribution &quot;as long as they do not form a Derivative Database&quot; (same OSMF source).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Open, no strings</th>
+<th>Open, attribution or share-alike</th>
+<th>Proprietary terms that bite</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="
+
+Layer">SDK</td>
+<td data-label="Open, no strings">MLRN (MIT), MapLibre Native (BSD-2)</td>
+<td data-label="Open, attribution or share-alike">—</td>
+<td data-label="Proprietary terms that bite">Mapbox SDK: Mapbox products only, active account</td>
+</tr>
+<tr>
+<td data-label="
+
+Layer">Tiles and style</td>
+<td data-label="Open, no strings">Protomaps design (CC0)</td>
+<td data-label="Open, attribution or share-alike">OpenFreeMap / OpenMapTiles + OSM (ODbL)</td>
+<td data-label="Proprietary terms that bite">Mapy.com: no caching, no modification; Google/Apple: own SDK only</td>
+</tr>
+<tr>
+<td data-label="
+
+Layer">Data</td>
+<td data-label="Open, no strings">Register adries (CC0, to verify)</td>
+<td data-label="Open, attribution or share-alike">OSM (ODbL), ZBGIS (CC BY 4.0)</td>
+<td data-label="Proprietary terms that bite">Google Places EEA: not &quot;With any Map&quot;</td>
+</tr>
+<tr>
+<td data-label="
+
+Layer">Routing</td>
+<td data-label="Open, no strings">Valhalla (MIT), GraphHopper (Apache-2.0)</td>
+<td data-label="Open, attribution or share-alike">OSM-derived routes</td>
+<td data-label="Proprietary terms that bite">Mapy.com results not cacheable</td>
+</tr>
+<tr>
+<td data-label="
+
+Layer">Geocoding</td>
+<td data-label="Open, no strings">Photon (Apache-2.0), Pelias (MIT)</td>
+<td data-label="Open, attribution or share-alike">OSM-derived results</td>
+<td data-label="Proprietary terms that bite">Nominatim public: no autocomplete; Mapbox permanent results own-use only</td>
+</tr>
+</tbody></table></div>
+<h2>Recommended stack</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Choice now</th>
+<th>Fallback or later</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="
+
+Concern">Native map</td>
+<td data-label="Choice now"><strong>@maplibre/maplibre-react-native v11</strong>, latest patch pinned, Expo config plugin, dev build</td>
+<td data-label="Fallback or later">Expo DOM component wrapping <code>LiveMap.web.tsx</code> as a stopgap while porting</td>
+</tr>
+<tr>
+<td data-label="
+
+Concern">Web map</td>
+<td data-label="Choice now">maplibre-gl v6 (unchanged)</td>
+<td data-label="Fallback or later">—</td>
+</tr>
+<tr>
+<td data-label="
+
+Concern">Style</td>
+<td data-label="Choice now">One shared <code>transformStyle(positron) → StyleSpecification</code> module, plus shared layer definition objects for both platforms</td>
+<td data-label="Fallback or later">—</td>
+</tr>
+<tr>
+<td data-label="
+
+Concern">Tiles</td>
+<td data-label="Choice now"><strong>OpenFreeMap positron</strong>, unique User-Agent on native</td>
+<td data-label="Fallback or later">Self-hosted OpenFreeMap PMTiles on Cloudflare R2 behind a config flag; Stadia if an SLA is ever needed</td>
+</tr>
+<tr>
+<td data-label="
+
+Concern">Offline</td>
+<td data-label="Choice now">OpenFreeMap-compliant city downloads (≤3,000 tiles, ≤50 MB each) via MLRN offline packs</td>
+<td data-label="Fallback or later">Slovakia PMTiles from R2</td>
+</tr>
+<tr>
+<td data-label="
+
+Concern">Walking geometry</td>
+<td data-label="Choice now">Ubian walk geometry if available; else self-hosted Valhalla or GraphHopper on the 333 MB Slovakia PBF</td>
+<td data-label="Fallback or later">MOTIS on Transitous feeds as a full planner hedge</td>
+</tr>
+<tr>
+<td data-label="
+
+Concern">Walking guidance</td>
+<td data-label="Choice now">Polyline + <code>expo-location</code> + JS off-route check + deep link to Apple/Google/Mapy for turn-by-turn</td>
+<td data-label="Fallback or later">Ferrostar React Native once it publishes an Expo-ready package</td>
+</tr>
+<tr>
+<td data-label="
+
+Concern">Search</td>
+<td data-label="Choice now">On-device stop index (Ubian/GTFS, ASCII-folded) merged with <strong>self-hosted Photon</strong> on a Slovakia extract</td>
+<td data-label="Fallback or later">Mapy.com Suggest or a Register adries index, chosen by the test set</td>
+</tr>
+<tr>
+<td data-label="
+
+Concern">Attribution</td>
+<td data-label="Choice now">MLRN attribution control: © OpenStreetMap, © OpenMapTiles, OpenFreeMap</td>
+<td data-label="Fallback or later">—</td>
+</tr>
+</tbody></table></div>
+<p>The biggest risks rank roughly in this order. First, <strong>OpenFreeMap&#39;s bus factor</strong>: one maintainer, donations, no SLA. The PMTiles fallback should exist before native launch, not after an outage. Second, <strong>porting effort and render parity</strong>: about 50 imperative map calls become declarative JSX, and GL JS versus Native differences in expressions, fonts and label placement will surface only on devices. Check every expression Spoj uses against the per-property SDK support tables in the MapLibre Style Spec. Third, <strong>MLRN maturity</strong>: it is a small community with recent native crash fixes, so Spoj will be reading release notes. Fourth, <strong>search quality is unmeasured</strong> on the engine already in production, on a public instance that can throttle Spoj at will. Fifth, <strong>licence assumptions</strong> that still need primary confirmation: Register adries CC0, Mapy.com Basic-tariff use on a non-Mapy map, and Transitous feed licences.</p>
+<p>The next steps should run in this order:</p>
+<ol>
+<li><strong>Build a Slovak geocoder test set</strong> of about 100 queries, with ground truth from Register adries coordinates. Score top-1 and top-3 hits within 50 m on photon.komoot.io, Mapy.com Suggest, Google Places Autocomplete, Geoapify and Stadia. Cover these query types:<ul>
+<li>street plus orientation number (&quot;Obchodná 5&quot;, &quot;Hlavná 12&quot;)</li>
+<li>full &quot;súpisné/orientačné&quot; (&quot;Štefánikova 1234/5&quot;)</li>
+<li>the same queries without diacritics (&quot;stefanikova 5 bratislava&quot;, &quot;zilina&quot;)</li>
+<li>conscription-only villages without street names</li>
+<li>known OSM gaps such as Čamovce and Podrečany, which the import wiki lists as missing address points</li>
+<li>POIs and malls (&quot;Aupark&quot;, &quot;Eurovea&quot;)</li>
+<li>stop-like names that should resolve to Ubian stops rather than OSM, typos, and partial prefixes typed letter by letter</li>
+</ul>
+</li>
+<li>Run an <strong>MLRN spike</strong>: render the transformed positron style on an iOS and an Android dev build next to web, with one vehicle GeoJSON layer and feature-state selection.</li>
+<li>Measure the <strong>Slovakia PMTiles extract</strong> with <code>pmtiles extract --maxzoom=15</code> and stand up the R2 fallback.</li>
+<li>Pull <strong>Overpass counts</strong> for <code>sidewalk=*</code>, <code>footway=sidewalk</code> and <code>public_transport=platform</code> in Bratislava and Košice, so that walking-quality claims rest on numbers.</li>
+<li>Ask Ubian whether walk parts carry geometry before building a routing server.</li>
+</ol>
+<h2>Conclusion</h2>
+<p>The search for &quot;the best map for Slovakia&quot; mostly dissolves. The data under every candidate except Google and Apple is OSM, and Google and Apple are the two that cannot be styled to match Spoj&#39;s web map. So the map decision is really a renderer decision, and MapLibre wins it on design uniformity, licence and cost at once. Spoj&#39;s map cost should stay near zero at any plausible scale. The question that actually matters is whether Spoj can control its dependencies on volunteer-run infrastructure: OpenFreeMap for tiles and komoot&#39;s Photon for search, both free, both without guarantees, both cheap to self-host.</p>
+<p>That points to a different place to spend effort. Native rendering is solved engineering with a clear path. Slovak address search is not: no published benchmark exists, the house-number format is unusual, and the engine in production has a documented failure mode on missing numbers. A 100-query test set grounded in the national address register is the cheapest piece of work in this report, and the only one that can tell Spoj whether its users find the place they typed.</p>
+
+</main></body></html>
