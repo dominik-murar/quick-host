@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anytype iOS Editor Fork</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --surface: #ffffff; --text: #1d1c1a; --muted: #6b6760;
+    --border: #e4e1dc; --accent: #c2410c; --accent-soft: #fff1e8;
+    --code-bg: #f3f1ed; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161514; --surface: #1f1e1c; --text: #ecebe8; --muted: #a29e97;
+      --border: #34322f; --accent: #fb923c; --accent-soft: #2c1d12;
+      --code-bg: #2a2826; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 1.35rem; margin: 44px 0 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  h3 { font-size: 1.05rem; margin: 26px 0 8px; }
+  p, li { color: var(--text); }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: .88em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+  .callout { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 18px;
+    border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin: 14px 0; }
+  .card h3 { margin-top: 0; }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+  .tag.rec { color: var(--accent); border-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .93rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; }
+  ol li, ul li { margin: 4px 0; }
+  .muted { color: var(--muted); }
+  a { color: var(--accent); }
+  @media (max-width: 640px) {
+    main { padding: 24px 16px 60px; }
+    h1 { font-size: 1.6rem; }
+    table, thead, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tr { border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; padding: 6px 4px; background: var(--surface); }
+    td { border: 0; padding: 4px 10px; }
+    td::before { content: attr(data-label); display: block; font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Anytype iOS editor fork</h1>
+<p class="sub">Plan · 7 Dec 2026 · fork: <a href="https://github.com/dominik-murar/anytype-swift">dominik-murar/anytype-swift</a> (upstream <code>anyproto/anytype-swift</code>, branch <code>develop</code>)</p>
+
+<div class="callout">
+  <p><strong>Recommendation.</strong> Do this in two phases.</p>
+  <p><strong>Phase 1:</strong> fix the worst bugs in the current editor first. This takes a few sessions, and each bug has already been traced to a specific file and line.</p>
+  <p><strong>Phase 2:</strong> build an Anytwo-style editor on Lexical behind a feature flag. The whole page becomes one native text view, so Enter and backspace are instant local edits that sync to Anytype afterwards.</p>
+  <p>Phase 1 gives you a usable build quickly, and the current editor stays as the fallback for anything Phase 2 can't handle yet.</p>
+</div>
+
+<h2>What Anytwo did, and what we can and can't copy</h2>
+<ul>
+  <li><strong>Anytwo's change:</strong> Anytwo dropped the block-tree editor and moved to Lexical, Meta's open-source editor, storing documents as real Markdown. That is a deliberate one-way break from Anytype's data format: Anytwo will not open Anytype data directly, and the team plans a migration bridge instead.</li>
+  <li><strong>What we can't change:</strong> the fork has to keep reading and writing Anytype's <em>block</em> model. That's what keeps it syncing with desktop, Android and your existing spaces through <code>anytype-heart</code>. So we can copy the <em>editor</em>, but not the storage format.</li>
+  <li><strong>Tool:</strong> Meta ships <a href="https://github.com/meta/lexical-ios">lexical-ios</a>, a native Swift port of Lexical. It is MIT-licensed, about 16k lines, built on TextKit 1 and distributed as a Swift package. It is labelled "pre-release, no guarantee of support". Commits still arrive from Meta's internal monorepo, but the last tagged release is 0.2.0 from 2023. We'd copy it into the repo as a local package so we can patch it.</li>
+</ul>
+
+<h2>Why the current editor feels bad</h2>
+<p class="muted">Every block is its own cell in a list view, with its own text box. Enter and backspace are sent to the middleware as separate asynchronous requests, and the list then redraws itself with animation. Two code-reading passes traced each of your complaints to specific code. Nothing has been run yet.</p>
+
+<table>
+  <thead><tr><th>Symptom</th><th>Main causes found</th></tr></thead>
+  <tbody>
+    <tr>
+      <td data-label="Symptom"><strong>Animates weirdly</strong></td>
+      <td data-label="Main causes found">
+        <ul>
+          <li>Every block update redraws the list with animation turned on, including the echo of your own typing. The setting is hard-coded at <code>EditorPageController.swift:382</code> and nothing batches the updates.</li>
+          <li>When a line wraps, the block's height is recalculated a tick late and in two passes. The row grows, then the cells below catch up a frame later.</li>
+          <li>Blocks fade and slide by default when added or removed, and nothing keeps the visible text in place. Enter at the bottom of the page is the only case that's patched.</li>
+          <li>Scrolling to the cursor runs twice: an animation nested inside another, fired 0.1 s late.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td data-label="Symptom"><strong>Unexpected new lines</strong></td>
+      <td data-label="Main causes found">
+        <ul>
+          <li>Enter is handled later in the background using a stale copy of the text, and double Enters aren't de-duplicated.</li>
+          <li>Requests to the middleware run on a concurrent queue (<code>Invocation.swift:55</code>), so a late text save can arrive after a split and overwrite it.</li>
+          <li>Enter in an empty heading, quote or callout adds a block instead of turning it into plain text.</li>
+          <li>Enter at the start of a block creates a copy of its style above it, including on the title.</li>
+          <li>Pressing Enter during autocorrect or non-Latin composition counts as a split.</li>
+          <li>A mention in the block shifts the cursor position, so Enter at the end gets treated as Enter in the middle.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td data-label="Symptom"><strong>Backspace unpredictable</strong></td>
+      <td data-label="Main causes found">
+        <ul>
+          <li>Backspace skips over images, properties and dividers, and merges into, or deletes, a text block further up.</li>
+          <li>Each block style behaves differently: lists and quotes turn into text, headings merge, a nested last child moves out a level, and an empty block <em>above</em> gets deleted instead of the current one.</li>
+          <li>The cursor lands too early by one position per mention.</li>
+          <li>Forward-delete at the start of a block is treated as backspace.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td data-label="Symptom"><strong>Cursor jumps</strong></td>
+      <td data-label="Main causes found">
+        <ul>
+          <li>The editor keeps one global "focus here next" slot. It's written on every cursor move and never cleared, so any later refresh of that block pulls the cursor back.</li>
+          <li>When a save echoes back stale text, the whole text box is overwritten.</li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Phase 0: build and run the fork</h2>
+<ol>
+  <li><strong>Homebrew:</strong> install it, then run <code>make setup-env</code> (protobuf, Sourcery, SwiftGen).</li>
+  <li><strong>Middleware token:</strong> downloading the prebuilt middleware needs a GitHub token with <code>read:packages</code>. You paste it into a private prompt and it goes into the Keychain, where the build script expects it. Then <code>make setup-middle &amp;&amp; make generate</code>.</li>
+  <li><strong>Simulator:</strong> build the <code>Anytype</code> scheme for the iOS 27.2 simulator.</li>
+  <li><strong>Test data:</strong> the simulator runs a throwaway <strong>local-only test vault</strong>, never your real account. An experimental editor writes block changes that sync to every device. Running on your iPhone comes later and needs a new bundle ID and your signing team.</li>
+  <li><strong>Baseline:</strong> record screen captures of the bugs (Enter mid-paragraph, backspace next to an image, a line wrapping, typing near a mention) to compare against after each fix.</li>
+</ol>
+
+<h2>Phase 1: fix the current editor</h2>
+<p class="muted">These are small, targeted changes to existing files. They could also be offered back to Anytype as upstream pull requests, which would keep the fork closer to upstream.</p>
+<ol>
+  <li><strong>Animation:</strong> redraw blocks without animation and batch all updates from one event into a single pass. Skip the redraw entirely when the block you're typing in hasn't changed.</li>
+  <li><strong>Line wraps:</strong> update the row height right away, in place, instead of dropping the cached height and measuring again. Key cached heights by block ID so a row can't snap back to the 32 pt default.</li>
+  <li><strong>Layout:</strong> no fade or slide when blocks are added or removed, and keep the text you're looking at anchored. Remove the special case for Enter at the bottom.</li>
+  <li><strong>Request order:</strong> one queue per document for text, split, merge and delete requests, so they always arrive in order.</li>
+  <li><strong>Enter:</strong>
+    <ul>
+      <li>Ignore it while autocorrect or a non-Latin keyboard is composing.</li>
+      <li>Treat any inserted text containing a newline as a split.</li>
+      <li>Work out the cursor position from what's on screen, so mentions don't shift it.</li>
+      <li>Replace the selected text.</li>
+      <li>In an empty heading, quote or callout, turn it into plain text.</li>
+      <li>Never create a block above the title.</li>
+    </ul>
+  </li>
+  <li><strong>Backspace:</strong>
+    <ul>
+      <li>Stop at the block directly above. If it isn't text, select it, as Notion does.</li>
+      <li>Delete the <em>current</em> block when it's empty.</li>
+      <li>Correct the cursor position for mentions.</li>
+      <li>Ignore forward-delete.</li>
+    </ul>
+  </li>
+  <li><strong>Cursor:</strong> clear the pending focus when you stop editing, and never apply it to the block you're already typing in. Replace the delayed double scroll with one immediate move.</li>
+</ol>
+<p><strong>Checked by:</strong> before/after screen recordings in the simulator, plus unit tests for the Enter and backspace rules (the logic in <code>KeyboardActionHandler</code> doesn't need the UI to test).</p>
+
+<h2>Phase 2: Lexical editor behind a flag</h2>
+<p class="muted">A new feature flag, plus a "New editor (beta)" switch per page. The current editor stays the default until the new one covers your daily use. The new code goes into a separate module so it rarely conflicts with upstream changes. Phase 2 starts with a short design document for the sync layer before any code.</p>
+
+<h3>Shape</h3>
+<ul>
+  <li><strong>View:</strong> one <code>LexicalView</code> per page, a single scrolling text view. Typing, Enter, backspace, selecting across paragraphs and undo all happen locally, at native speed, with nothing animating.</li>
+  <li><strong>Blocks:</strong> each Anytype block becomes one top-level Lexical node that stores the block's ID. Nested blocks are flattened into an indent level. This deliberately skips Lexical's built-in list wrapper nodes, so blocks map to nodes one to one, and Anytype's toggles and checkboxes fit without special cases.</li>
+</ul>
+
+<table>
+  <thead><tr><th>Anytype block</th><th>Lexical node</th></tr></thead>
+  <tbody>
+    <tr><td data-label="Anytype block">paragraph, header 1–4, quote, code</td><td data-label="Lexical node">Paragraph, Heading, Quote and Code nodes, or thin custom versions that carry the block ID</td></tr>
+    <tr><td data-label="Anytype block">bulleted, numbered, checkbox, toggle and toggle headers, callout</td><td data-label="Lexical node">Custom element nodes: a style plus an indent level, with bullets, numbers and checkboxes drawn at render time. Children of a collapsed toggle are kept off-screen.</td></tr>
+    <tr><td data-label="Anytype block">title, description</td><td data-label="Lexical node">Pinned nodes at the top that can't be deleted or merged into</td></tr>
+    <tr><td data-label="Anytype block">bold, italic, strike, code, underline, colours, links, object links, mentions, emoji</td><td data-label="Lexical node">Text formatting and style attributes, Link nodes, Mention nodes</td></tr>
+    <tr><td data-label="Anytype block">image, file, video, bookmark, link-to-object, property, divider, LaTeX, embed, table of contents</td><td data-label="Lexical node">Decorator nodes that host the <em>existing</em> block views</td></tr>
+    <tr><td data-label="Anytype block">inline set or collection, simple table</td><td data-label="Lexical node">First version: a preview card that opens the existing screen</td></tr>
+  </tbody>
+</table>
+
+<h3>Sync layer (the hard part)</h3>
+<ul>
+  <li><strong>Sending:</strong> an update listener reads the nodes that changed in each edit and turns them into Anytype operations, sent through one ordered queue per page:
+    <ul>
+      <li>text changes are batched per block (about 300 ms) and sent before any structural change;</li>
+      <li>a new paragraph creates a block;</li>
+      <li>a removed paragraph first moves its children, then unlinks the block;</li>
+      <li>style changes, checkbox ticks and indent changes become set-style, set-checked and move.</li>
+    </ul>
+    Edits to a block that's still being created wait until its new ID comes back.</li>
+  <li><strong>Receiving:</strong> changes from other devices are applied to the node with the same block ID in an update tagged <em>remote</em>, which the sender ignores. Echoes of your own edits are matched against what was last sent and dropped. Your selection is kept.</li>
+  <li><strong>Undo:</strong> Lexical's local history, replayed as normal edits. Anytype's middleware undo isn't used for this view.</li>
+</ul>
+
+<h3>Milestones</h3>
+<ol>
+  <li><strong>M1 · read-only:</strong> lexical-ios copied into the repo and building. Pages render read-only from their blocks. Scrolling measured on a long page.</li>
+  <li><strong>M2 · editing text:</strong> the sync layer for text, split, merge, style, checkbox and formatting. Unit tests turn editor states into Anytype operations. Edits from another device appear live. <em>This is the "use it for plain notes" point.</em></li>
+  <li><strong>M3 · tools:</strong> slash menu, mention picker, formatting toolbar and links, reconnected to Lexical commands.</li>
+  <li><strong>M4 · other blocks:</strong> decorators for the non-text blocks, toggles and nesting.</li>
+  <li><strong>M5 · the rest:</strong> multi-block selection, drag to reorder, rich paste, read-only and shared spaces. Then decide whether the new editor becomes the default.</li>
+</ol>
+
+<h2>Risks</h2>
+<table>
+  <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+  <tbody>
+    <tr><td data-label="Risk">A sync bug scrambles notes on every device</td><td data-label="Mitigation">Use a local-only test vault until M2's tests pass. Use the per-page beta switch afterwards.</td></tr>
+    <tr><td data-label="Risk">lexical-ios is pre-release and uses TextKit 1</td><td data-label="Mitigation">Keep our own copy so we can patch it. If M1 shows it's too slow on long pages, switch to our own TextKit 2 view behind the same sync layer.</td></tr>
+    <tr><td data-label="Risk">Upstream changes every day (middleware bumps)</td><td data-label="Mitigation">Keep Phase 2 in its own module behind a flag, offer Phase 1 fixes upstream, and rebase onto <code>develop</code> weekly.</td></tr>
+    <tr><td data-label="Risk">Feature parity takes long</td><td data-label="Mitigation">The current editor stays the fallback per page. M2 is already useful for plain notes.</td></tr>
+  </tbody>
+</table>
+
+<h2>Decisions needed</h2>
+<ol>
+  <li><strong>Approach:</strong> fixes first then Lexical <span class="tag rec">recommended</span>, straight to Lexical, or fixes only.</li>
+  <li><strong>Setup access:</strong> a GitHub token with <code>read:packages</code>, and your Mac password for the Homebrew installer (both through a private prompt).</li>
+</ol>
+
+</main>
+</body>
+</html>
