@@ -61,10 +61,9 @@
 <p class="sub">Plan · 7 Dec 2026 · fork: <a href="https://github.com/dominik-murar/anytype-swift">dominik-murar/anytype-swift</a> (upstream <code>anyproto/anytype-swift</code>, branch <code>develop</code>)</p>
 
 <div class="callout">
-  <p><strong>Recommendation.</strong> Do this in two phases.</p>
-  <p><strong>Phase 1:</strong> fix the worst bugs in the current editor first. This takes a few sessions, and each bug has already been traced to a specific file and line.</p>
-  <p><strong>Phase 2:</strong> build an Anytwo-style editor on Lexical behind a feature flag. The whole page becomes one native text view, so Enter and backspace are instant local edits that sync to Anytype afterwards.</p>
-  <p>Phase 1 gives you a usable build quickly, and the current editor stays as the fallback for anything Phase 2 can't handle yet.</p>
+  <p><strong>Decision (7 Dec):</strong> go straight to an Anytwo-style editor built on Lexical, behind a feature flag.</p>
+  <p>The whole page becomes one native text view, so Enter and backspace are instant local edits that sync to Anytype afterwards.</p>
+  <p>The current editor is not being patched. It stays as the per-page fallback until the new one covers daily use.</p>
 </div>
 
 <h2>What Anytwo did, and what we can and can't copy</h2>
@@ -136,37 +135,17 @@
   <li><strong>Baseline:</strong> record screen captures of the bugs (Enter mid-paragraph, backspace next to an image, a line wrapping, typing near a mention) to compare against after each fix.</li>
 </ol>
 
-<h2>Phase 1: fix the current editor</h2>
-<p class="muted">These are small, targeted changes to existing files. They could also be offered back to Anytype as upstream pull requests, which would keep the fork closer to upstream.</p>
-<ol>
-  <li><strong>Animation:</strong> redraw blocks without animation and batch all updates from one event into a single pass. Skip the redraw entirely when the block you're typing in hasn't changed.</li>
-  <li><strong>Line wraps:</strong> update the row height right away, in place, instead of dropping the cached height and measuring again. Key cached heights by block ID so a row can't snap back to the 32 pt default.</li>
-  <li><strong>Layout:</strong> no fade or slide when blocks are added or removed, and keep the text you're looking at anchored. Remove the special case for Enter at the bottom.</li>
-  <li><strong>Request order:</strong> one queue per document for text, split, merge and delete requests, so they always arrive in order.</li>
-  <li><strong>Enter:</strong>
-    <ul>
-      <li>Ignore it while autocorrect or a non-Latin keyboard is composing.</li>
-      <li>Treat any inserted text containing a newline as a split.</li>
-      <li>Work out the cursor position from what's on screen, so mentions don't shift it.</li>
-      <li>Replace the selected text.</li>
-      <li>In an empty heading, quote or callout, turn it into plain text.</li>
-      <li>Never create a block above the title.</li>
-    </ul>
-  </li>
-  <li><strong>Backspace:</strong>
-    <ul>
-      <li>Stop at the block directly above. If it isn't text, select it, as Notion does.</li>
-      <li>Delete the <em>current</em> block when it's empty.</li>
-      <li>Correct the cursor position for mentions.</li>
-      <li>Ignore forward-delete.</li>
-    </ul>
-  </li>
-  <li><strong>Cursor:</strong> clear the pending focus when you stop editing, and never apply it to the block you're already typing in. Replace the delayed double scroll with one immediate move.</li>
-</ol>
-<p><strong>Checked by:</strong> before/after screen recordings in the simulator, plus unit tests for the Enter and backspace rules (the logic in <code>KeyboardActionHandler</code> doesn't need the UI to test).</p>
-
-<h2>Phase 2: Lexical editor behind a flag</h2>
-<p class="muted">A new feature flag, plus a "New editor (beta)" switch per page. The current editor stays the default until the new one covers your daily use. The new code goes into a separate module so it rarely conflicts with upstream changes. Phase 2 starts with a short design document for the sync layer before any code.</p>
+<h2>Not doing: patching the current editor</h2>
+<p class="muted">The causes above are kept as a checklist the new editor must not repeat. The ones that still apply in a single text view:</p>
+<ul>
+  <li>requests sent in order;</li>
+  <li>no animated redraws;</li>
+  <li>Enter ignored while autocorrect or a non-Latin keyboard is composing;</li>
+  <li>cursor positions that account for mentions;</li>
+  <li>backspace stopping at the block directly above.</li>
+</ul>
+<h2>The plan: Lexical editor behind a flag</h2>
+<p class="muted">A new feature flag, plus a "New editor (beta)" switch per page. The current editor stays the default until the new one covers your daily use. The new code goes into a separate module so it rarely conflicts with upstream changes. Work starts with a short design document for the sync layer before any code.</p>
 
 <h3>Shape</h3>
 <ul>
@@ -215,15 +194,15 @@
   <tbody>
     <tr><td data-label="Risk">A sync bug scrambles notes on every device</td><td data-label="Mitigation">Use a local-only test vault until M2's tests pass. Use the per-page beta switch afterwards.</td></tr>
     <tr><td data-label="Risk">lexical-ios is pre-release and uses TextKit 1</td><td data-label="Mitigation">Keep our own copy so we can patch it. If M1 shows it's too slow on long pages, switch to our own TextKit 2 view behind the same sync layer.</td></tr>
-    <tr><td data-label="Risk">Upstream changes every day (middleware bumps)</td><td data-label="Mitigation">Keep Phase 2 in its own module behind a flag, offer Phase 1 fixes upstream, and rebase onto <code>develop</code> weekly.</td></tr>
+    <tr><td data-label="Risk">Upstream changes every day (middleware bumps)</td><td data-label="Mitigation">Keep the new editor in its own module behind a flag, and rebase onto <code>develop</code> weekly.</td></tr>
     <tr><td data-label="Risk">Feature parity takes long</td><td data-label="Mitigation">The current editor stays the fallback per page. M2 is already useful for plain notes.</td></tr>
   </tbody>
 </table>
 
-<h2>Decisions needed</h2>
+<h2>Decisions</h2>
 <ol>
-  <li><strong>Approach:</strong> fixes first then Lexical <span class="tag rec">recommended</span>, straight to Lexical, or fixes only.</li>
-  <li><strong>Setup access:</strong> a GitHub token with <code>read:packages</code>, and your Mac password for the Homebrew installer (both through a private prompt).</li>
+  <li><strong>Approach:</strong> straight to Lexical <span class="tag rec">decided 7 Dec</span></li>
+  <li><strong>Setup access:</strong> a GitHub token with <code>read:packages</code>, and your Mac password for the Homebrew installer, both through a private prompt. <span class="tag">in progress</span></li>
 </ol>
 
 </main>
