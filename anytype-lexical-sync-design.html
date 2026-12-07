@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anytype Lexical Sync</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --surface: #ffffff; --text: #1d1c1a; --muted: #6b6760;
+    --border: #e4e1dc; --accent: #c2410c; --accent-soft: #fff1e8; --code-bg: #f3f1ed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161514; --surface: #1f1e1c; --text: #ecebe8; --muted: #a29e97;
+      --border: #34322f; --accent: #fb923c; --accent-soft: #2c1d12; --code-bg: #2a2826;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 1.35rem; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  h3 { font-size: 1.05rem; margin: 22px 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .muted { color: var(--muted); }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: .88em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  .callout { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 12px 18px; border-radius: 6px; margin: 18px 0; }
+  .callout p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .93rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; }
+  li { margin: 4px 0; }
+  a { color: var(--accent); }
+  @media (max-width: 640px) {
+    main { padding: 24px 16px 60px; }
+    h1 { font-size: 1.6rem; }
+    table, thead, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tr { border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; padding: 6px 4px; background: var(--surface); }
+    td { border: 0; padding: 4px 10px; }
+    td::before { content: attr(data-label); display: block; font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Anytype × Lexical: sync design</h1>
+<p class="sub">Design for the new iOS editor in <a href="https://github.com/dominik-murar/anytype-swift">dominik-murar/anytype-swift</a> · 7 Dec 2026 · plan: <a href="https://dominik-murar.github.io/quick-host/anytype-ios-editor-plan.html">Anytype iOS editor fork</a></p>
+
+<div class="callout">
+  <p><strong>Core idea.</strong> The editor never sends Anytype requests while you type. Lexical owns the text. After each edit, a pure function compares a plain "flat" copy of the page against the last state we sent and produces a minimal list of block operations. One ordered queue sends them.</p>
+  <p>Enter, backspace, paste and undo all go through that same comparison, so there are no per-key special cases to get wrong.</p>
+</div>
+
+<h2>Facts this design rests on</h2>
+<p class="muted">Checked in the code.</p>
+<ul>
+  <li><strong>We can choose new block IDs on the phone.</strong> The middleware's <code>CreateBlock</code> keeps the ID we send and rejects duplicates (<code>anytype-heart/core/block/editor/basic/basic.go:148-156</code>). The app already mints IDs with <code>BlockIdGenerator.mint()</code>. A new paragraph gets its block ID the moment Lexical creates it, so nothing waits for the server.</li>
+  <li><strong>Block text is last-writer-wins.</strong> Each <code>BlockTextSetText</code> replaces the whole text of one block (see the comment in <code>BlockActionHandler.changeText</code>). If two devices edit the same block, the later save wins. That's how today's editor works too.</li>
+  <li><strong>Our own changes come back as events.</strong> Each request's response carries the resulting events, which update <code>infoContainer</code> and fire <code>document.syncPublisher</code>. Changes from other devices arrive through the same publisher.</li>
+  <li><strong>Deleting a block deletes its children</strong> (<code>BlockListDelete</code>). Any children that should survive have to be moved first.</li>
+  <li><strong>lexical-ios has what we need:</strong> node types we can register, custom drawing per text attribute (for bullets, checkboxes, quote bars and callout backgrounds), decorator nodes that host a <code>UIView</code>, and an update listener that reports which nodes changed.</li>
+</ul>
+
+<h2>Layers</h2>
+<table>
+  <thead><tr><th>Layer</th><th>Where</th><th>What</th></tr></thead>
+  <tbody>
+    <tr><td data-label="Layer">Lexical</td><td data-label="Where"><code>Modules/Lexical</code></td><td data-label="What">Our copy of lexical-ios: the core, the history plugin, the link plugin and selectable decorators. MIT-licensed, with the source commit recorded.</td></tr>
+    <tr><td data-label="Layer">BlockSync</td><td data-label="Where"><code>Modules/BlockSync</code></td><td data-label="What">Plain Swift with no UIKit or Services dependency. It holds the flat model, the comparison step, the merge of remote changes, and op ordering. Its tests run with <code>swift test</code> on the Mac in seconds.</td></tr>
+    <tr><td data-label="Layer">App glue</td><td data-label="Where"><code>PresentationLayer/LexicalEditor</code></td><td data-label="What">
+      <ul>
+        <li>Anytype node types.</li>
+        <li><code>DocumentMapper</code> converts blocks to the flat model and the flat model to Lexical.</li>
+        <li><code>OpExecutor</code> turns block ops into Services requests, one at a time.</li>
+        <li><code>RemoteApplier</code>, the screen controller, and decorator views.</li>
+      </ul>
+    </td></tr>
+  </tbody>
+</table>
+
+<h2>The flat model</h2>
+<pre><code>struct FlatBlock: Equatable {
+    let id: String
+    var depth: Int            // nesting level under the page root
+    var kind: Kind            // .text(style) | .opaque(typeTag)
+    var text: String          // middleware text: mentions as one character, no icon attachment
+    var marks: [Mark]         // middleware ranges
+    var checked: Bool
+    var collapsed: Bool       // toggles only
+    var passthrough: Payload  // colour, background, alignment, fields: carried through, never diffed by the editor
+}
+struct FlatDocument { var blocks: [FlatBlock] }   // pre-order walk of the page body</code></pre>
+<ul>
+  <li><strong>From the block tree:</strong> walk it in order; depth is the nesting level. The header (cover, icon, title, description, featured properties) is kept out of the list. Title and description are fixed nodes at the top with their own block IDs.</li>
+  <li><strong>Back to the tree:</strong> a block's parent is the nearest earlier block one level shallower. Indent may never jump more than one level past the block above, and Tab enforces that.</li>
+  <li><strong>In Lexical:</strong> each <code>FlatBlock</code> becomes one top-level node that stores its <code>blockId</code>, with depth stored as the element's <code>indent</code>.
+    <ul>
+      <li>Text styles use one <code>BlockTextNode(style:)</code>. Its paragraph formatting comes from the style, and its markers (bullet, number, checkbox, toggle arrow, quote bar, callout background) are drawn with custom drawing.</li>
+      <li>Non-text blocks become an <code>OpaqueBlockNode</code> decorator.</li>
+    </ul>
+  </li>
+  <li><strong>Collapsed toggles:</strong> their children are left out of Lexical. The mapper keeps them keyed by the toggle's ID and puts them back into the flat document right after the toggle. To the comparison step they still look present, so they're never deleted by accident.</li>
+</ul>
+
+<h2>Outgoing: compare and send</h2>
+<h3>When</h3>
+<ul>
+  <li><strong>Trigger:</strong> Lexical's update listener, for every update except those tagged <code>remote</code>. Undo and redo updates are synced like any other edit.</li>
+  <li><strong>Text-only edits:</strong> if an update only changes text inside existing blocks, wait until typing has paused for 300 ms.</li>
+  <li><strong>Structural edits:</strong> a block added, removed, moved or restyled is sent immediately, together with any pending text.</li>
+  <li><strong>Also sent immediately when:</strong> the keyboard is dismissed, the app goes to the background, the screen closes, or a remote change is about to be applied.</li>
+  <li><strong>While composing:</strong> nothing is sent while <code>markedTextRange != nil</code> (autocorrect, or a non-Latin keyboard composing).</li>
+</ul>
+<h3>What: <code>diff(shadow, current) → [BlockOp]</code>, in this order</h3>
+<ol>
+  <li><strong>Create</strong> each block in <code>current</code> whose ID isn't in <code>shadow</code>, in page order, placed after its previous sibling (or as the first child of its parent), with its full content.</li>
+  <li><strong>Move</strong> blocks whose parent or previous sibling changed. Within each parent, the blocks on the longest still-ordered run stay put and only the rest move. Indent and outdent are one move.</li>
+  <li><strong>Update</strong> text and marks (<code>setText</code>), <code>setStyle</code>, <code>setChecked</code> and <code>setToggled</code> for blocks that changed.</li>
+  <li><strong>Delete</strong> IDs in <code>shadow</code> that aren't in <code>current</code>, last of all, so any surviving children have already moved out.</li>
+</ol>
+<p>Backspace merging paragraph B into A then needs no special code. It becomes <code>setText(A, merged)</code>, plus moves for B's children, plus <code>delete(B)</code>. Splitting a paragraph is <code>setText(A, head)</code> plus <code>create(new, after A, tail)</code>. Neither the <code>Block.Split</code> nor the <code>Block.Merge</code> request is used.</p>
+<p>After the ops are computed, <code>shadow = current</code> immediately, so the shadow is optimistic. If any request fails, re-read the page from <code>infoContainer</code>, rebuild the Lexical state, keep the cursor by (block ID, offset), and set <code>shadow</code> to that state.</p>
+
+<h3>Executor</h3>
+<ul>
+  <li>One serial actor per open page. Each request is awaited before the next starts, so a create always lands after the text save before it. Today's editor sends requests concurrently, which is what lets them arrive out of order.</li>
+  <li>Queued <code>setText</code> calls for the same block are combined, and only the latest text is sent.</li>
+</ul>
+
+<h2>Incoming: remote changes</h2>
+<ol>
+  <li><strong>Hold while sending:</strong> on <code>syncPublisher</code>, if the executor has requests queued or in flight, do nothing yet. This avoids mistaking our own half-applied echoes for remote edits. Check again once the queue drains.</li>
+  <li><strong>Compare:</strong> build <code>incoming</code> from <code>infoContainer</code>. If <code>incoming == shadow</code>, it's our own echo and is ignored.</li>
+  <li><strong>Otherwise, three-way merge</strong> with <code>base = shadow</code>, <code>theirs = incoming</code>, <code>mine = current Lexical</code>:
+    <ul>
+      <li>Text: if <code>mine == base</code> for that block, take <code>theirs</code>. If not, you have unsent edits and <code>mine</code> wins, matching the middleware's last-writer-wins.</li>
+      <li>Structure: insert blocks new in <code>theirs</code> after their predecessor's ID, remove blocks <code>theirs</code> deleted, and apply <code>theirs</code>' moves.</li>
+    </ul>
+    All of this is applied in one <code>editor.update</code> tagged <code>remote</code>, keeping the cursor by (block ID, offset).
+  </li>
+  <li><strong>Then send local edits:</strong> set <code>shadow = incoming</code> and run the comparison again. Any local-only edits go out as ordinary ops.</li>
+</ol>
+
+<h2>Cursor and text-offset rules</h2>
+<ul>
+  <li><strong>Mentions:</strong> each mention counts as one character in Lexical, the same as in the middleware text, so cursor positions don't shift. The mention's icon is drawn by the mention node itself, not inserted as an extra attachment character. Today's editor inserts that extra character, which is what causes its cursor drift.</li>
+  <li><strong>Backspace at the start of a block:</strong> Lexical's own behaviour. It merges into the block directly above. If that block is a decorator (an image, say), the first backspace selects it and the second deletes it.</li>
+</ul>
+
+<h2>To verify in M2</h2>
+<p class="muted">Each of these gets a test.</p>
+<ul>
+  <li>When Enter splits a paragraph, the original node keeps the head (so its block ID stays) and the new node gets the tail. Enter at offset 0 creates the empty node <em>before</em> the original.</li>
+  <li>Updates tagged <code>remote</code> are kept out of the history plugin's undo stack.</li>
+  <li>Composed text from a non-Latin keyboard isn't committed to editor state until composition ends.</li>
+</ul>
+
+<h2>Tests</h2>
+<ul>
+  <li><strong>BlockSync with <code>swift test</code>:</strong>
+    <ul>
+      <li>tree to flat and back again;</li>
+      <li>the comparison step: typing; Enter at the start, middle and end; backspace merges into a block with children; indent and outdent; deleting a multi-block selection; pasting several paragraphs; undo;</li>
+      <li>a property test: random edits, then <em>apply(ops, shadow) == current</em>;</li>
+      <li>the three-way merge rules, and ops arriving in order.</li>
+    </ul>
+  </li>
+  <li><strong>App:</strong> the simulator with a local-only test vault. Sync between devices is tested with a throwaway account on the Anytype network.</li>
+</ul>
+
+<h2>M1: read-only, next</h2>
+<ol>
+  <li>Copy lexical-ios into <code>Modules/Lexical</code> and add it to the Anytype target.</li>
+  <li>Add a debug feature flag, <code>newEditor</code>. When it's on, the page editor opens <code>LexicalEditorController</code> instead of the current editor.</li>
+  <li>Render a page read-only: every text style with its formatting, non-text blocks as labelled grey placeholders, and the title and description at the top. Cover and icon come later.</li>
+  <li>Measure how long a long page takes to open, and scroll smoothness, on the simulator. If TextKit 1 is too slow, swap the view before writing the sync code.</li>
+</ol>
+
+</main>
+</body>
+</html>
