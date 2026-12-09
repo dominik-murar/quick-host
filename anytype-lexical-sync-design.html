@@ -51,7 +51,7 @@
 <main>
 
 <h1>Anytype × Lexical: sync design</h1>
-<p class="sub">Design for the new iOS editor in <a href="https://github.com/dominik-murar/anytype-swift">dominik-murar/anytype-swift</a> · 7 Dec 2026 · plan: <a href="https://dominik-murar.github.io/quick-host/anytype-ios-editor-plan.html">Anytype iOS editor fork</a></p>
+<p class="sub">Design for the new iOS editor in <a href="https://github.com/dominik-murar/anytype-swift">dominik-murar/anytype-swift</a> · 7 Dec 2026, updated 9 Dec · plan: <a href="https://dominik-murar.github.io/quick-host/anytype-ios-editor-plan.html">Anytype iOS editor fork</a></p>
 
 <div class="callout">
   <p><strong>Core idea.</strong> The editor never sends Anytype requests while you type. Lexical owns the text. After each edit, a pure function compares a plain "flat" copy of the page against the last state we sent and produces a minimal list of block operations. One ordered queue sends them.</p>
@@ -112,8 +112,8 @@ struct FlatDocument { var blocks: [FlatBlock] }   // pre-order walk of the page 
 <h2>Outgoing: compare and send</h2>
 <h3>When</h3>
 <ul>
-  <li><strong>Trigger:</strong> Lexical's update listener, for every update except those tagged <code>remote</code>. Undo and redo updates are synced like any other edit.</li>
-  <li><strong>Text-only edits:</strong> if an update only changes text inside existing blocks, wait until typing has paused for 300 ms.</li>
+  <li><strong>Trigger:</strong> Lexical's update listener, for every update that changed nodes, except the ones the controller makes itself when it applies the middleware's page. lexical-ios has no update tags, so a flag marks those. Undo and redo updates are synced like any other edit.</li>
+  <li><strong>Text-only edits:</strong> if an update only changes text inside existing blocks, send them 300 ms after the first unsent change. A long burst of typing is still saved every 300 ms, not only once it pauses.</li>
   <li><strong>Structural edits:</strong> a block added, removed, moved or restyled is sent immediately, together with any pending text.</li>
   <li><strong>Also sent immediately when:</strong> the keyboard is dismissed, the app goes to the background, the screen closes, or a remote change is about to be applied.</li>
   <li><strong>While composing:</strong> nothing is sent while <code>markedTextRange != nil</code> (autocorrect, or a non-Latin keyboard composing).</li>
@@ -132,6 +132,7 @@ struct FlatDocument { var blocks: [FlatBlock] }   // pre-order walk of the page 
 <ul>
   <li>One serial actor per open page. Each request is awaited before the next starts, so a create always lands after the text save before it. Today's editor sends requests concurrently, which is what lets them arrive out of order.</li>
   <li>Queued <code>setText</code> calls for the same block are combined, and only the latest text is sent.</li>
+  <li>The middleware doesn't echo text back to the client that sent it. Before each <code>setText</code>, the executor applies the same text to the local document as a local event, as the old editor does. Without that, the next unrelated document update (a sync status change 2–3 s later) looked like a remote edit back to the old text.</li>
 </ul>
 
 <h2>Incoming: remote changes</h2>
@@ -143,7 +144,7 @@ struct FlatDocument { var blocks: [FlatBlock] }   // pre-order walk of the page 
       <li>Text: if <code>mine == base</code> for that block, take <code>theirs</code>. If not, you have unsent edits and <code>mine</code> wins, matching the middleware's last-writer-wins.</li>
       <li>Structure: insert blocks new in <code>theirs</code> after their predecessor's ID, remove blocks <code>theirs</code> deleted, and apply <code>theirs</code>' moves.</li>
     </ul>
-    All of this is applied in one <code>editor.update</code> tagged <code>remote</code>, keeping the cursor by (block ID, offset).
+    All of this is applied in one <code>editor.update</code> that the update listener skips, keeping the cursor by (block ID, offset).
   </li>
   <li><strong>Then send local edits:</strong> set <code>shadow = incoming</code> and run the comparison again. Any local-only edits go out as ordinary ops.</li>
 </ol>
@@ -158,7 +159,7 @@ struct FlatDocument { var blocks: [FlatBlock] }   // pre-order walk of the page 
 <p class="muted">Each of these gets a test.</p>
 <ul>
   <li>When Enter splits a paragraph, the original node keeps the head (so its block ID stays) and the new node gets the tail. Enter at offset 0 creates the empty node <em>before</em> the original.</li>
-  <li>Updates tagged <code>remote</code> are kept out of the history plugin's undo stack.</li>
+  <li>Remote updates are kept out of the history plugin's undo stack (with undo, in M3).</li>
   <li>Composed text from a non-Latin keyboard isn't committed to editor state until composition ends.</li>
 </ul>
 
@@ -182,6 +183,33 @@ struct FlatDocument { var blocks: [FlatBlock] }   // pre-order walk of the page 
   <li>The whole page is one text view, so accessibility queries copy all of its text. That's a VoiceOver risk on long pages, to handle in M5.</li>
 </ul>
 
+<h2>M2 result (9 Dec): editing and sync work on the simulator</h2>
+<ul>
+  <li><strong>Checked on the local-only vault</strong>, with every request logged:
+    <ul>
+      <li>typing, saved as one coalesced <code>setText</code> about every 300 ms;</li>
+      <li>Enter at the end of a block and in the middle of one (a create, then the head's <code>setText</code>);</li>
+      <li>backspace merging two blocks, and deleting an empty one;</li>
+      <li>a selection across two blocks, deleted (the first block keeps its ID and gets the leftover text);</li>
+      <li>bulleted and numbered lists continuing on Enter, with numbers updating live, and Enter on an empty item ending the list;</li>
+      <li>title edits, Enter in the title, and Enter over a selected word in the title;</li>
+      <li>typing next to a divider (the text moves to a new block), and backspace deleting the divider.</li>
+    </ul>
+  </li>
+  <li>With the flag off, the old editor shows the same page, including the renamed title. Mentions and links in untouched blocks survived.</li>
+  <li>The middleware's echo matched our <code>shadow</code> every time, so no edit caused a re-render.</li>
+  <li><strong>Bugs found and fixed while testing:</strong>
+    <ul>
+      <li>lexical-ios passed update listeners the dirty nodes from before the update ran, which is always empty. Patched, marked <code>// ANYTYPE:</code>.</li>
+      <li>The text echo described under Executor.</li>
+      <li>Lexical's text length of a block counts the line break before the next block, so the "empty block" checks look for no children instead.</li>
+      <li>Enter over a selection now deletes the selection, then applies the Enter rules.</li>
+    </ul>
+  </li>
+  <li><strong>Not tested yet:</strong> remote edits from a second device (the merge is only unit-tested), composing with a non-Latin keyboard, and undo (M3).</li>
+  <li><strong>Known gaps, for later milestones:</strong> no cover, icon or relations above the title; mentions and links show as plain text (their marks are kept); non-text blocks show a placeholder and a label.</li>
+</ul>
+
 <h2>M2: editing, decided details</h2>
 <p>These fill gaps in the design above. All of them were checked in the code.</p>
 <ul>
@@ -194,7 +222,7 @@ struct FlatDocument { var blocks: [FlatBlock] }   // pre-order walk of the page 
   <li><strong>Out of scope for M2:</strong> collapsing toggles (every child is shown), indent and outdent controls (they need the M3 toolbar), and rich paste. Pasting plain text works.</li>
 </ul>
 
-<h2>M2 build order</h2>
+<h2>M2 build order (done 9 Dec)</h2>
 <ol>
   <li><code>Modules/BlockSync</code> with <code>swift test</code>. It holds the flat model with marks, marks to and from runs, the tree derived from depth, the diff, a reference <code>apply</code>, the three-way merge, and a property test that random edits give <code>apply(diff(a, b), a) == b</code>.</li>
   <li>The lexical-ios copy fix.</li>
