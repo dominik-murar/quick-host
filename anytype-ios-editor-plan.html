@@ -183,11 +183,18 @@
 <ol>
   <li><strong>M1 · read-only:</strong> lexical-ios copied into the repo and building. Pages render read-only from their blocks. Scrolling measured on a long page.</li>
   <li><strong>M2 · editing text:</strong> the sync layer for text, split, merge, style, checkbox and formatting. Unit tests turn editor states into Anytype operations. Edits from another device appear live. <em>This is the "use it for plain notes" point.</em></li>
-  <li><strong>M3 · tools:</strong> slash menu, mention picker, formatting toolbar and links, reconnected to Lexical commands.</li>
-  <li><strong>M4 · other blocks:</strong> decorators for the non-text blocks and nesting. Media adds a paperclip to the ribbon and <code>/image</code>, <code>/file</code> to the slash card.
+  <li><strong>M3 · tools:</strong> slash menu, mention picker, formatting toolbar and links, reconnected to Lexical commands. <em>Part 1 shipped (2026-12-10): Notes-style bars, turn-into slash card, list menu, inline Format card, find and replace. Still to do: links, mentions and <code>@</code>, colours.</em></li>
+  <li><strong>M4 · other blocks:</strong> decorators for the non-text blocks and nesting, in this order:
+    <ol>
+      <li><strong>Show them:</strong> divider, image, file, bookmark and link to object become real views inside the text. Anything without a view yet (tables, sets) gets a card that opens it in the old editor.</li>
+      <li><strong>Create them:</strong> divider, link to object and new page from the slash card; the sync layer learns to create non-text blocks.</li>
+      <li><strong>Folding</strong> (below).</li>
+      <li><strong>Media:</strong> a paperclip in the ribbon and <code>/image</code>, <code>/file</code> in the slash card, uploading through Anytype's file service.</li>
+    </ol>
     <ul>
       <li><strong>Folding instead of toggles:</strong> any heading, and any block with indented children, can fold, so nobody has to choose "toggle" up front. A heading hides what's below it up to the next heading of the same or higher level, like Notes; other blocks hide their children.</li>
       <li>The chevron sits in the existing left margin (or left of the bullet), so no text moves. It shows only while the caret is in that block, and stays visible on a folded block.</li>
+      <li>Folded blocks leave the editor's text but stay in what's synced, so folding can never delete anything.</li>
       <li>Fold state stays on the device, as Anytype's <code>ToggleStorage</code> already does, so the synced page is unchanged; other Anytype apps show it unfolded. Existing toggle blocks fold like any block with children.</li>
       <li>"Toggle" then leaves the list menu and the slash card.</li>
     </ul>
