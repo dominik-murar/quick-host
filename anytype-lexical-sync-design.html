@@ -175,12 +175,31 @@ struct FlatDocument { var blocks: [FlatBlock] }   // pre-order walk of the page 
   <li><strong>App:</strong> the simulator with a local-only test vault. Sync between devices is tested with a throwaway account on the Anytype network.</li>
 </ul>
 
-<h2>M1: read-only, next</h2>
+<h2>M1 result (7 Dec): TextKit 1 is fast enough</h2>
+<ul>
+  <li>A 432-block page renders in about 130 ms and scrolls at 60 fps. Auto-scrolling all 45 screens went down with 2 frames over 25 ms and back up with none.</li>
+  <li>Two fixes got it there, both marked <code>// ANYTYPE:</code>. Lexical is compiled with optimization even in Debug, which took a render from 2.3 s to 0.4 s. <code>TextStorage</code> overrides single-attribute lookup, which took it from 0.4 s to 0.13 s.</li>
+  <li>The whole page is one text view, so accessibility queries copy all of its text. That's a VoiceOver risk on long pages, to handle in M5.</li>
+</ul>
+
+<h2>M2: editing, decided details</h2>
+<p>These fill gaps in the design above. All of them were checked in the code.</p>
+<ul>
+  <li><strong>Formatting marks round-trip, including ones Lexical can't show yet.</strong> Bold, italic, strikethrough, underline and code map to Lexical's text format bits. Links, object links, mentions, colours, highlights and emoji are stored as a canonical string in the text node's <code>style</code>. Lexical keeps that string through splits and won't merge runs whose strings differ. Mark ranges are UTF-16 on both sides. Without this, the first edit to a block would strip its links and colours.</li>
+  <li><strong>Fix a lexical-ios copy bug first.</strong> Before an edit, a node is copied (<code>getWritable</code>). That copy keeps text formatting but drops a text node's <code>style</code> and a paragraph's indent. Unfixed, typing in a nested paragraph would flatten it, and typing in a link would drop the link. One patch in <code>Node.getWritable</code> copies those fields too.</li>
+  <li><strong>The title stays out of the block diff.</strong> It is a fixed first node that only ever sends <code>setText</code>. Enter in the title goes to the first body block, creating an empty one if needed. Backspace at the start of the first body block never merges into the title. The first body block is placed after the <code>header</code> block.</li>
+  <li><strong>Non-text blocks are locked.</strong> An image, file or divider is a block node holding one non-editable decorator. If text ends up inside it, a transform moves that text into a new paragraph after it. Opaque blocks never send text.</li>
+  <li><strong>Placement is one pass in page order.</strong> For each parent, the longest run of children still in their old order stays put. Every other child is created or moved directly after its previous sibling, or before the parent's current first child. A parent with no children uses <code>inner</code>. The middleware has no "first child" position. Because each block is placed after one that is already in place, the result is correct by construction. Then text, style and checkbox updates go out, then deletes. This replaces "all creates, then all moves", which put a new block in the wrong place when its neighbour moved in the same edit.</li>
+  <li><strong>Enter in lists.</strong> Bulleted, numbered, checkbox and toggle items continue the list, with a new checkbox starting unchecked. Headings, quotes and callouts continue as plain text. Enter on an empty list item turns it into plain text.</li>
+  <li><strong>Out of scope for M2:</strong> collapsing toggles (every child is shown), indent and outdent controls (they need the M3 toolbar), and rich paste. Pasting plain text works.</li>
+</ul>
+
+<h2>M2 build order</h2>
 <ol>
-  <li>Copy lexical-ios into <code>Modules/Lexical</code> and add it to the Anytype target.</li>
-  <li>Add a debug feature flag, <code>newEditor</code>. When it's on, the page editor opens <code>LexicalEditorController</code> instead of the current editor.</li>
-  <li>Render a page read-only: every text style with its formatting, non-text blocks as labelled grey placeholders, and the title and description at the top. Cover and icon come later.</li>
-  <li>Measure how long a long page takes to open, and scroll smoothness, on the simulator. If TextKit 1 is too slow, swap the view before writing the sync code.</li>
+  <li><code>Modules/BlockSync</code> with <code>swift test</code>. It holds the flat model with marks, marks to and from runs, the tree derived from depth, the diff, a reference <code>apply</code>, the three-way merge, and a property test that random edits give <code>apply(diff(a, b), a) == b</code>.</li>
+  <li>The lexical-ios copy fix.</li>
+  <li>App glue: the block, title and opaque nodes; <code>DocumentMapper</code>; Enter and backspace rules; the serial <code>OpExecutor</code>; and the controller with the update listener, 300 ms debounce, composition guard and remote apply.</li>
+  <li>Check on the simulator's local-only vault: type, split, merge, delete a selection and edit lists. Then switch the flag off and confirm the old editor shows the same page.</li>
 </ol>
 
 </main>
