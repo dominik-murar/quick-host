@@ -184,7 +184,7 @@
   <li><strong>M1 · read-only:</strong> lexical-ios copied into the repo and building. Pages render read-only from their blocks. Scrolling measured on a long page.</li>
   <li><strong>M2 · editing text:</strong> the sync layer for text, split, merge, style, checkbox and formatting. Unit tests turn editor states into Anytype operations. Edits from another device appear live. <em>This is the "use it for plain notes" point.</em></li>
   <li><strong>M3 · tools:</strong> slash menu, mention picker, formatting toolbar and links, reconnected to Lexical commands. <em>Shipped (2026-12-10): Notes-style bars, turn-into slash card, list menu, Format card with links and colours, <code>@</code> mentions, find and replace.</em></li>
-  <li><strong>M4 · other blocks:</strong> decorators for the non-text blocks and nesting, in this order:
+  <li><strong>M4 · other blocks:</strong> decorators for the non-text blocks and nesting, in this order. <em>Built and checked on the simulator (2026-12-10), not yet committed. Known gaps: folds reset when the app restarts; folding with a selection, find and indent is untested.</em>
     <ol>
       <li><strong>Show them:</strong> divider, image, file, bookmark and link to object become real views inside the text. Anything without a view yet (tables, sets) gets a card that opens it in the old editor.</li>
       <li><strong>Create them:</strong> divider, link to object and new page from the slash card; the sync layer learns to create non-text blocks.</li>
