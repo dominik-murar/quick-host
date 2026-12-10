@@ -203,12 +203,83 @@
     <ol>
       <li><strong>Copy and paste that keeps blocks</strong> <em>(shipped 2026-12-10, <code>e0887fcf</code>; copying out to other Anytype apps still gives only rich text)</em>: before this, a paste inside the editor gives pasted blocks no id, and pasted cards lose what they show. Then pasting from the web (HTML and RTF), from Markdown text, and from Anytype's other apps turns headings, lists, checkboxes and links into real blocks.</li>
       <li><strong>Selecting blocks</strong> <em>(shipped 2026-12-10, <code>e0887fcf</code>)</em>, as the old editor does: long-press a block's left margin or the empty space after its line (or anywhere in it while reading) and it highlights. Without lifting the finger, drag to move it with its children. After lifting, tap more blocks to add them. A bar offers Turn into, Aa, Copy, Duplicate, Move to another page and Delete.</li>
-      <li><strong>Dragging text:</strong> dragging highlighted text moves just that text, as anywhere in iOS. Ribbon actions on a text selection across blocks apply to every block it touches. <strong>Block colours</strong> come here too: a block's own text colour and background (as other Anytype apps set them) are kept in the sync layer and on copies, drawn behind the block, and set from a row in Aa, for every highlighted block at once.</li>
-      <li><strong>Read-only and shared spaces:</strong> locked pages, pages in the bin and viewers in shared spaces get no keyboard, ribbon or checkbox taps, but folding, links and cards still work. Two people editing one page merge live, as M2 already does for text.</li>
+      <li><strong>Dragging text</strong> <em>(shipped 2026-12-10, <code>09869ce3</code>)</em>: dragging highlighted text moves just that text, as anywhere in iOS. Ribbon actions on a text selection across blocks apply to every block it touches. <strong>Block colours</strong> come here too: a block's own text colour and background (as other Anytype apps set them) are kept in the sync layer and on copies, drawn behind the block, and set from a row in Aa, for every highlighted block at once.</li>
+      <li><strong>Read-only and shared spaces</strong> <em>(shipped 2026-12-10, <code>4c5b8d36</code>; viewers and two live editors couldn't be tested, since the local-only vault can't be shared)</em>: locked pages, pages in the bin and viewers in shared spaces get no keyboard, ribbon or checkbox taps, but folding, links and cards still work. Two people editing one page merge live, as M2 already does for text.</li>
+      <li><strong>Page header</strong> <em>(planned 2026-12-10, see below)</em>: the title as its own field, the page's layout, its pinned properties, its icon and cover.</li>
       <li>Then decide whether the new editor becomes the default.</li>
     </ol>
   </li>
 </ol>
+
+<h3>M5 step 5 · Page header</h3>
+<p>Requested 2026-12-10, before the default decision. The old editor's header is the model: title, then the pinned properties row (“Project · Area · In Progress · Tag”), then the body.</p>
+<h4>Shape</h4>
+<p>A header view sits at the top of the text view's scrolling content, and the text starts below it, pushed down by the text view's top inset. It scrolls with the page and holds, from the top: the cover (full width, under the floating bars), the icon, the title field and the pinned properties. The body stays one Lexical text, as now.</p>
+<ul>
+  <li><strong>Reused from the old editor, not rebuilt:</strong>
+    <ul>
+      <li><code>ObjectHeaderViewModel</code> and <code>ObjectHeaderFilledContentView</code> for the icon and cover, which already work outside the old editor's list (sets use them);</li>
+      <li><code>EditorFeaturedPropertiesView</code> (SwiftUI) fed by <code>document.featuredRelationsForEditorPublisher</code> for the properties.</li>
+    </ul>
+  </li>
+  <li><strong>Sync is unchanged:</strong> the title is still the page's title block, sent with <code>setText</code>, and <code>FlatDocument.title</code> and its merge rule stay. Only where the editor reads and writes it moves, from a Lexical node to the field.</li>
+</ul>
+<h4>Steps, in order</h4>
+<ol>
+  <li><strong>Title as its own field:</strong>
+    <ul>
+      <li>The Lexical title node goes, along with the editing rules that kept it first and unstylable.</li>
+      <li>Return in the title moves to the start of the body, adding a first block if the page is empty. Backspace at the very start of the body moves to the end of the title and never merges.</li>
+      <li>You can't select across the title and the body, the ribbon never acts on the title, and the title can't fold or be toggled.</li>
+      <li>A new, blank page still opens typing its title. Read-only pages lock the field too.</li>
+    </ul>
+  </li>
+  <li><strong>The type's layout</strong> <span class="tag rec">high priority</span>:
+    <ul>
+      <li>The title, icon and properties follow the type's alignment (left, centre or right).</li>
+      <li><strong>Note:</strong> no title, icon or cover; the pinned properties go at the very top.</li>
+      <li><strong>Todo:</strong> a checkbox before the title, which ticks the title block as the old editor does.</li>
+      <li><strong>Profile:</strong> a round icon.</li>
+      <li>Layouts that have no icon show none.</li>
+      <li>Changing a page's type or layout re-lays the header out while it's open.</li>
+    </ul>
+  </li>
+  <li><strong>Pinned properties under the title:</strong>
+    <ul>
+      <li>They update live.</li>
+      <li>Tapping one opens its editor; tapping the type opens the type picker. Both are the old editor's screens.</li>
+      <li>Read-only pages show them, but they can't be changed.</li>
+    </ul>
+  </li>
+  <li><strong>Icon and cover, shown:</strong>
+    <ul>
+      <li>A page's icon and cover show as in the old editor.</li>
+      <li>Tapping either opens its picker.</li>
+      <li>Adding them stays in “…” (Icon, Cover), which already works.</li>
+      <li>Uploads show their progress.</li>
+    </ul>
+  </li>
+</ol>
+<h4>Later (nice to have, not before the default decision)</h4>
+<ul>
+  <li>The description line under the title when the type shows it.</li>
+  <li>New pages start from the type's default template.</li>
+  <li>The template picker on new, empty pages.</li>
+  <li>Find in page also searching the title.</li>
+</ul>
+<h4>Checks</h4>
+<ul>
+  <li>BlockSync tests stay green. Title merge cases move from the Lexical node to the field.</li>
+  <li>On the simulator's throwaway vault:
+    <ul>
+      <li>a basic page, a note, a todo (tick the title) and a profile;</li>
+      <li>a page with icon and cover, and one centred;</li>
+      <li>Return and Backspace across the title edge;</li>
+      <li>a locked page;</li>
+      <li>a title edit while another change arrives.</li>
+    </ul>
+  </li>
+</ul>
 
 <h2>Risks</h2>
 <table>
@@ -224,6 +295,8 @@
 <h2>Decisions</h2>
 <ol>
   <li><strong>Approach:</strong> straight to Lexical <span class="tag rec">decided 7 Dec</span></li>
+  <li><strong>Title:</strong> its own field above the body, like the old editor, so pinned properties can sit under it <span class="tag rec">decided 10 Dec</span></li>
+  <li><strong>Icon and cover:</strong> added from “…” as today; the header only shows them <span class="tag rec">decided 10 Dec</span></li>
   <li><strong>Setup access:</strong> a GitHub token with <code>read:packages</code>, and your Mac password for the Homebrew installer, both through a private prompt. <span class="tag">in progress</span></li>
 </ol>
 
