@@ -148,9 +148,6 @@ figure.dmock{margin:48px auto 0;max-width:1040px;display:flex;flex-direction:col
 .scr{flex:1;overflow:hidden;padding:0 14px;position:relative;min-height:0}
 .ptitle{font:600 31px/1.1 var(--serif);letter-spacing:-.01em;margin:0 2px 6px}
 .ed .ptitle{font-size:26px;margin:4px 2px 8px}
-.idx-empty{color:var(--ink3);font-size:15px;margin:0 2px 12px}
-.idx{font-size:14.5px;line-height:1.45;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 2px}
-.more{color:var(--accent);font-size:13.5px;font-weight:500;margin:2px 2px 12px;display:block}
 .search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;height:34px;padding:0 10px;color:var(--ink3);font-size:15px;margin-bottom:6px}
 .vbar{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--ink2);margin:2px 4px 9px}
 .vbar span{display:flex;align-items:center;gap:5px}
@@ -235,6 +232,32 @@ figure.dmock{margin:48px auto 0;max-width:1040px;display:flex;flex-direction:col
 .alo.strong{font-weight:600}
 .dimmer.top{z-index:6}
 
+.eh{font:600 18px/1.25 var(--serif);margin:14px 2px 5px}
+.pt{font-size:14.5px;line-height:1.5;margin:0 2px 7px}
+.tsel{background:color-mix(in srgb,var(--accent) 20%,transparent);border-radius:4px;margin:0 -2px;padding:1px 2px;position:relative}
+.tsel .eh{margin-top:4px}
+.tsel::before,.tsel::after{content:"";position:absolute;width:2px;background:var(--accent);border-radius:1px}
+.tsel::before{left:-1px;top:2px;height:22px}.tsel::after{right:-1px;bottom:2px;height:20px}
+.emenu{position:absolute;left:24px;right:24px;top:-48px;display:flex;background:var(--card);border-radius:10px;box-shadow:0 0 0 1px var(--line),0 10px 28px rgba(30,18,8,.25);font-size:13px;overflow:hidden;z-index:5}
+.emenu span{padding:9px}
+.emenu span+span{border-left:1px solid var(--line)}
+.emenu .go{color:var(--accent);font-weight:600;flex:1;text-align:center;white-space:nowrap}
+.pb{display:flex;align-items:center;gap:7px;margin:5px 0 9px;padding:6px 2px;font-size:14.5px}
+.pb .i{width:18px;height:18px;color:var(--accent)}
+.pb b{font-weight:600;border-bottom:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent);line-height:1.2}
+.pb .n{color:var(--ink3);font-size:12.5px;margin-left:auto}
+.pb .ch{width:15px;height:15px;color:var(--ink3)}
+.toast{position:absolute;left:16px;right:16px;bottom:22px;background:var(--ink);color:var(--paper);border-radius:12px;padding:11px 14px;font-size:13.5px;display:flex;justify-content:space-between;z-index:6;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.toast b{color:color-mix(in srgb,var(--accent) 70%,var(--paper))}
+
+.menu{position:absolute;top:86px;right:10px;width:200px;background:var(--card);border-radius:13px;box-shadow:0 0 0 1px var(--line),0 16px 38px rgba(30,18,8,.3);z-index:8;overflow:hidden;font-size:14px}
+.mi{display:flex;align-items:center;gap:8px;padding:9px 12px;position:relative}
+.mi+.mi::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--line)}
+.mi .ck{width:15px;height:15px;color:var(--accent);stroke-width:2.2}
+.mi .ck.off{visibility:hidden}
+.mi .i:last-child{margin-left:auto;width:17px;height:17px;color:var(--ink2)}
+.msep{height:7px;background:var(--fill)}
+
 /* desktop */
 .dwrap{container-type:inline-size;width:100%}
 .desk{font-size:min(13px,calc(100cqw / 80));width:80em;height:47em;border-radius:.9em;background:var(--card);box-shadow:0 0 0 1px var(--line),var(--shadow);overflow:hidden;display:grid;grid-template-rows:2.6em minmax(0,1fr);font-family:var(--sans);color:var(--ink);line-height:1.35}
@@ -259,7 +282,6 @@ figure.dmock{margin:48px auto 0;max-width:1040px;display:flex;flex-direction:col
 .crumb{font-size:.88em;color:var(--ink3);margin-bottom:.35em}
 .dh1{font:600 2.5em/1.1 var(--serif);margin:0 0 .3em;letter-spacing:-.01em;display:flex;align-items:center;gap:.25em}
 .dh1 .i{width:.8em;height:.8em;color:var(--accent);stroke-width:1.5}
-.dindex{color:var(--ink2);max-width:46em;margin:0 0 1.1em;font-size:1.06em;line-height:1.55}
 .dtools{display:flex;align-items:center;gap:.6em;margin-bottom:1.2em;font-size:.92em;flex-wrap:nowrap}
 .tool{display:inline-flex;align-items:center;gap:.4em;padding:.4em .75em;border-radius:.55em;color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
 .tool .i{width:1.1em;height:1.1em}
@@ -339,7 +361,7 @@ footer ul{padding-left:1.1em}
 </svg>
 
 <main>
-  <div class="eyebrow">Notes app · spec sketch · 11 December 2026</div>
+  <div class="eyebrow">Notes app · spec sketch · updated 12 December 2026</div>
   <h1>Folders that work like databases</h1>
   <p class="lede">The explorer, its views, properties and tags, and the look. Notes stay plain Markdown; everything database-like lives in how folders show them. Builds on the earlier plan (Expo on phones, Tauri on desktop, Markdown files as the source of truth) and the editor spike, where Lexical pulled ahead.</p>
 
@@ -347,24 +369,24 @@ footer ul{padding-left:1.1em}
   <div class="box">
     <ol>
       <li><b>Six words make up the whole interface:</b> note, folder, smart folder, tag, property, view.</li>
-      <li><b>A folder is a page.</b> Its own optional note sits on top (<code>index.md</code>) and its contents sit below, as a List or a Board. With nothing written, it's just a folder.</li>
+      <li><b>A folder has three views: Page, List and Board.</b> Page shows the folder's own text with its notes linked where they belong; List and Board show only its contents. You switch from the ⋯ menu on phones, as in Apple Notes, and from a control above the contents on desktop.</li>
       <li><b>Properties: values in each note, types global by name, and each folder picks which ones it shows.</b> Obsidian underneath, Notion on the surface, and no schema files to keep in sync.</li>
       <li><b>Tags are a built-in multi-select property,</b> with the same chips, suggestions and colours as any other choice.</li>
       <li><b>"Apply to nested folders" is a switch stored on the folder, not a one-off copy,</b> so subfolders you add later follow too.</li>
       <li><b>Filters are temporary. Saving one makes a smart folder.</b></li>
       <li><b>No Table view.</b> On desktop, List shows the folder's properties as columns.</li>
-      <li><b>On phones, the folder's note is a preview rather than a live editor,</b> because a WebView editor and a native list don't share one scroll well.</li>
+      <li><b>Moving a long section to its own page turns the note into a folder.</b> Notes never contain notes, so there are only two kinds of thing: notes and folders.</li>
     </ol>
   </div>
 
   <h2>Six concepts</h2>
   <div class="concepts">
     <div class="concept"><h4>Note</h4><p>A Markdown file. Its first line is the title. Properties and tags only appear once you add one.</p><code>Boiler service.md</code></div>
-    <div class="concept"><h4>Folder</h4><p>A directory with an optional note of its own, shown above its contents. Nests without limit.</p><code>Home/index.md</code></div>
+    <div class="concept"><h4>Folder</h4><p>A directory of notes and folders, nesting without limit. It can have text of its own, shown in Page view.</p><code>Spec/index.md</code></div>
     <div class="concept"><h4>Smart folder</h4><p>A saved filter that looks and behaves like a folder but holds nothing. It gathers notes from where it sits, downwards.</p><code>This week.md</code> <span class="muted">with</span> <code>query:</code></div>
     <div class="concept"><h4>Tag</h4><p>A coloured label, suggested from the tags you've already used.</p><code>tags: [garden]</code></div>
     <div class="concept"><h4>Property</h4><p>A typed field on a note: text, number, date, checkbox, select, multi-select or link.</p><code>status: Active</code></div>
-    <div class="concept"><h4>View</h4><p>How a folder shows its contents: List or Board, the sort, which properties show, and the font.</p><code>view:</code> <span class="muted">in</span> <code>index.md</code></div>
+    <div class="concept"><h4>View</h4><p>How a folder shows itself: Page, List or Board, plus the sort, which properties show, and the font.</p><code>view:</code> <span class="muted">in</span> <code>index.md</code></div>
   </div>
 </main>
 
@@ -383,8 +405,7 @@ footer ul{padding-left:1.1em}
         <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
         <div class="scr">
           <div class="ptitle">Home</div>
-          <div class="idx-empty">Add a note to this folder</div>
-          <div class="search"><svg class="i sm"><use href="#i-search"/></svg>Search</div>
+                    <div class="search"><svg class="i sm"><use href="#i-search"/></svg>Search</div>
           <div class="sec">Folders</div>
           <div class="grp">
             <div class="row f"><svg class="i chev"><use href="#i-chev-d"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">Garden</span><span class="cnt">5</span></div>
@@ -402,9 +423,10 @@ footer ul{padding-left:1.1em}
             <div class="row"><div class="body"><div class="t">Window measurements</div><div class="s"><b>Sun</b>Living room 142 × 160</div></div></div>
           </div>
         </div>
+        <div class="menu"><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>Page<svg class="i"><use href="#i-note"/></svg></div><div class="mi"><svg class="i ck"><use href="#i-check"/></svg>List<svg class="i"><use href="#i-list"/></svg></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>Board<svg class="i"><use href="#i-board"/></svg></div><div class="msep"></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>View options…<svg class="i"><use href="#i-sliders"/></svg></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>New folder<svg class="i"><use href="#i-folder"/></svg></div></div>
         <div class="tb"><span style="width:20px"></span><span class="tbc">2 folders · 12 notes</span><svg class="i"><use href="#i-compose"/></svg></div>
       </div>
-      <figcaption><b>1 · Folder page, List, nothing written.</b> The folder's note is one faint line until you type in it, so the page reads as a plain folder. The chevron opens Garden in place; tapping the row opens its page. Subfolders come first, then pinned notes and date sections, as in Apple Notes.</figcaption>
+      <figcaption><b>1 · A folder as a List.</b> Just its contents, with no text on top. The ⋯ menu, open here, switches between Page, List and Board. The chevron opens Garden in place; tapping the row opens it. Subfolders come first, then pinned notes and date sections, as in Apple Notes.</figcaption>
     </figure>
 
     <!-- 2 · folder page, board, written index -->
@@ -414,8 +436,6 @@ footer ul{padding-left:1.1em}
         <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Notes</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
         <div class="scr">
           <div class="ptitle">Projects</div>
-          <div class="idx">Everything with a finish line. Each project is a folder, and its status lives on the folder's own note, so it lands in the right column. Review on Sundays; anything stuck for a month goes to Archive.</div>
-          <span class="more">More</span>
           <div class="vbar"><span><svg class="i xs"><use href="#i-board"/></svg>Board · Status</span><span><svg class="i xs"><use href="#i-sort"/></svg>Due</span></div>
           <div class="board">
             <div class="col">
@@ -439,10 +459,57 @@ footer ul{padding-left:1.1em}
         </div>
         <div class="tb"><span style="width:20px"></span><span class="tbc">5 projects</span><svg class="i"><use href="#i-compose"/></svg></div>
       </div>
-      <figcaption><b>2 · Folder page, Board, with a written note.</b> The note shows three lines and More, so the board stays in reach. Projects are folders here; each one's status sits on its own note. Columns page sideways; long-press a card for <i>Move to…</i> instead of dragging off-screen.</figcaption>
+      <figcaption><b>2 · A folder as a Board.</b> Projects are folders here, and each one's status is a property of the folder, so it lands in the right column. The Projects text is still there, in Page view. Columns page sideways; long-press a card for <i>Move to…</i> instead of dragging off-screen.</figcaption>
     </figure>
 
-    <!-- 3 · note with properties and tags -->
+    <!-- 3 · move a section to its own page -->
+    <figure class="mock">
+      <div class="phone ed">
+        <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
+        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Notes app</span><span class="acts"><svg class="i"><use href="#i-more"/></svg><span class="done">Done</span></span></div>
+        <div class="scr">
+          <div class="ptitle">Spec</div>
+          <p class="pt">The feel of Apple Notes, on plain Markdown files.</p>
+          <div class="eh">Goals</div>
+          <p class="pt">Offline first. Fast on a phone. Nothing to keep in sync by hand.</p>
+          <div style="height:52px"></div>
+          <div class="tsel">
+            <div class="emenu"><span>Cut</span><span>Copy</span><span class="go">Move to new page</span></div>
+            <div class="eh">Editor</div>
+            <p class="pt">Lexical in a WebView, picked after the spike. The page does its own scrolling, header included.</p>
+            <p class="pt">Toolbar above the keyboard: style, checklist, list, link, tag.</p>
+            <p class="pt" style="margin-bottom:0">Still open: tables, images, paste from the web.</p>
+          </div>
+          <div class="eh">Sync</div>
+          <p class="pt">File-level three-way merge on the server. No CRDT.</p>
+        </div>
+      </div>
+      <figcaption><b>3 · Moving a section to its own page.</b> Spec is a note so far. Select a section and choose <i>Move to new page</i>; a heading at the top of the selection becomes the new note's title. Typing <code>/page</code> starts an empty one at the cursor.</figcaption>
+    </figure>
+
+    <!-- 4 · folder as a page -->
+    <figure class="mock">
+      <div class="phone ed">
+        <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
+        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Notes app</span><span class="acts"><svg class="i"><use href="#i-more"/></svg></span></div>
+        <div class="scr">
+          <div class="ptitle">Spec</div>
+          <p class="pt">The feel of Apple Notes, on plain Markdown files.</p>
+          <div class="eh">Goals</div>
+          <p class="pt">Offline first. Fast on a phone. Nothing to keep in sync by hand.</p>
+          <div class="pb"><svg class="i"><use href="#i-note"/></svg><b>Editor</b><span class="n">Just now</span><svg class="i ch"><use href="#i-chev-r"/></svg></div>
+          <div class="eh">Sync</div>
+          <p class="pt">File-level three-way merge on the server. No CRDT. Conflicts show both versions side by side.</p>
+          <div class="pb"><svg class="i"><use href="#i-note"/></svg><b>Server and MCP</b><span class="n">Tue</span><svg class="i ch"><use href="#i-chev-r"/></svg></div>
+          <div class="eh">Look</div>
+          <p class="pt">Muted, earthy, warm. Serif titles, sans body.</p>
+        </div>
+        <div class="toast"><span>Spec is now a folder</span><b>Undo</b></div>
+      </div>
+      <figcaption><b>4 · The same Spec, now a folder shown as a Page.</b> Its text is the folder's own, and Editor is a note inside it, linked where the section was. The ⋯ menu switches it to List or Board, and in its parent Spec now sits with the folders.</figcaption>
+    </figure>
+
+    <!-- 5 · note with properties and tags -->
     <figure class="mock">
       <div class="phone ed">
         <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
@@ -470,18 +537,17 @@ footer ul{padding-left:1.1em}
           <div class="kr" style="padding:0 3px"><i class="k n"></i><i class="k sp"></i><i class="k r"></i></div>
         </div>
       </div>
-      <figcaption><b>3 · A note with properties and tags.</b> Properties stay hidden until the first one is added, then sit in one line under the serif title. Typing a tag suggests the ones you use most, each in its colour. The body is in the default Sans.</figcaption>
+      <figcaption><b>5 · A note with properties and tags.</b> Properties stay hidden until the first one is added, then sit in one line under the serif title. Typing a tag suggests the ones you use most, each in its colour. The body is in the default Sans.</figcaption>
     </figure>
 
-    <!-- 4 · sort & filter -->
+    <!-- 6 · sort & filter -->
     <figure class="mock">
       <div class="phone">
         <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
         <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
         <div class="scr">
           <div class="ptitle">Home</div>
-          <div class="idx-empty">Add a note to this folder</div>
-          <div class="grp">
+                    <div class="grp">
             <div class="row f"><svg class="i chev"><use href="#i-chev-r"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">Garden</span><span class="cnt">5</span></div>
             <div class="row f"><svg class="i chev"><use href="#i-chev-r"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">Repairs</span><span class="cnt">4</span></div>
           </div>
@@ -510,18 +576,17 @@ footer ul{padding-left:1.1em}
           <div class="shf"><span class="cnt">2 of 12 notes</span><span class="btn">Save as smart folder</span></div>
         </div>
       </div>
-      <figcaption><b>4 · Sort and filter.</b> Filters are temporary and clear when you leave the folder. <i>Save as smart folder</i> keeps them, so every saved filter lives in one kind of place. <i>Include subfolders</i> flattens everything below into one list.</figcaption>
+      <figcaption><b>6 · Sort and filter.</b> Filters are temporary and clear when you leave the folder. <i>Save as smart folder</i> keeps them, so every saved filter lives in one kind of place. <i>Include subfolders</i> flattens everything below into one list.</figcaption>
     </figure>
 
-    <!-- 5 · view settings + apply to nested -->
+    <!-- 7 · view settings + apply to nested -->
     <figure class="mock">
       <div class="phone">
         <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
         <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
         <div class="scr">
           <div class="ptitle">Journal</div>
-          <div class="idx-empty">Add a note to this folder</div>
-          <div class="grp">
+                    <div class="grp">
             <div class="row f"><svg class="i chev"><use href="#i-chev-r"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">2025</span><span class="cnt">214</span></div>
             <div class="row f"><svg class="i chev"><use href="#i-chev-r"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">Travel</span><span class="cnt">31</span></div>
           </div>
@@ -530,7 +595,7 @@ footer ul{padding-left:1.1em}
         <div class="sheet" style="height:80%">
           <div class="grab"></div>
           <div class="shh"><span class="sht">View<small>Journal</small></span><span class="done">Done</span></div>
-          <div class="seg full"><span class="on"><svg class="i"><use href="#i-list"/></svg>List</span><span><svg class="i"><use href="#i-board"/></svg>Board</span></div>
+          <div class="seg full"><span><svg class="i"><use href="#i-note"/></svg>Page</span><span class="on"><svg class="i"><use href="#i-list"/></svg>List</span><span><svg class="i"><use href="#i-board"/></svg>Board</span></div>
           <div class="grp mt">
             <div class="opt">Sort<span class="v">Date created<svg class="i"><use href="#i-chev-r"/></svg></span></div>
             <div class="opt">Show<span class="v inh">Tags · from Notes<svg class="i"><use href="#i-chev-r"/></svg></span></div>
@@ -547,12 +612,12 @@ footer ul{padding-left:1.1em}
           <div class="alo">Cancel</div>
         </div>
       </div>
-      <figcaption><b>5 · View settings and "apply to nested".</b> Values set on this folder are dark; inherited ones are grey and say where they come from. Turning on <i>Apply to nested folders</i> names the folders below that have their own settings before replacing them.</figcaption>
+      <figcaption><b>7 · View settings and "apply to nested".</b> Values set on this folder are dark; inherited ones are grey and say where they come from. Turning on <i>Apply to nested folders</i> names the folders below that have their own settings before replacing them.</figcaption>
     </figure>
 
   </div>
 
-  <!-- 6 · desktop board -->
+  <!-- 8 · desktop board -->
   <figure class="dmock">
     <div class="dwrap"><div class="desk">
       <div class="tbar"><i></i><i></i><i></i><span class="ttl">Notes</span></div>
@@ -575,9 +640,8 @@ footer ul{padding-left:1.1em}
         <div class="main">
           <div class="crumb">Notes / Projects</div>
           <div class="dh1">Projects</div>
-          <p class="dindex">Everything with a finish line. Each project is a folder, and its status lives on the folder's own note, so it lands in the right column. Review on Sundays; anything stuck for a month goes to Archive.</p>
           <div class="dtools">
-            <span class="seg"><span><svg class="i"><use href="#i-list"/></svg>List</span><span class="on"><svg class="i"><use href="#i-board"/></svg>Board</span></span>
+            <span class="seg"><span><svg class="i"><use href="#i-note"/></svg>Page</span><span><svg class="i"><use href="#i-list"/></svg>List</span><span class="on"><svg class="i"><use href="#i-board"/></svg>Board</span></span>
             <span class="tool">Group <b>Status</b></span>
             <span class="tool"><svg class="i"><use href="#i-sort"/></svg>Due</span>
             <span class="tool"><svg class="i"><use href="#i-sliders"/></svg>Filter</span>
@@ -609,10 +673,10 @@ footer ul{padding-left:1.1em}
         </div>
       </div>
     </div></div>
-    <figcaption><b>6 · Desktop: a folder page with a Board.</b> The sidebar lists folders and smart folders only, like Apple Notes, and expands in place. Smart folders sit in the tree where they search: <i>Waiting</i> inside Projects searches Projects. On desktop the folder's note is edited right on the page. Tags at the bottom open a filter of everything with that tag.</figcaption>
+    <figcaption><b>8 · Desktop: a folder as a Board.</b> The sidebar lists folders and smart folders only, like Apple Notes, and expands in place. Smart folders sit in the tree where they search: <i>Waiting</i> inside Projects searches Projects. Tags at the bottom open a filter of everything with that tag.</figcaption>
   </figure>
 
-  <!-- 7 · desktop smart folder list with columns -->
+  <!-- 9 · desktop smart folder list with columns -->
   <figure class="dmock">
     <div class="dwrap"><div class="desk short">
       <div class="tbar"><i></i><i></i><i></i><span class="ttl">Notes</span></div>
@@ -634,7 +698,6 @@ footer ul{padding-left:1.1em}
         <div class="main">
           <div class="crumb">Smart folder · searches everything</div>
           <div class="dh1"><svg class="i"><use href="#i-smart"/></svg>This week</div>
-          <p class="dindex">Everything due in the next seven days.</p>
           <div class="qchips"><span class="lab">Shows notes where</span><span class="fchip">Due is <b>within 7 days</b></span><span class="fchip">Status isn't <b>Done</b></span><span class="fchip add"><svg class="i"><use href="#i-plus"/></svg>Add</span></div>
           <div class="dtools">
             <span class="seg"><span class="on"><svg class="i"><use href="#i-list"/></svg>List</span><span><svg class="i"><use href="#i-board"/></svg>Board</span></span>
@@ -652,23 +715,25 @@ footer ul{padding-left:1.1em}
       </div>
     </div></div>
     <p class="narrow-hint">Desktop mockups shrink to fit; turn the phone sideways or zoom in for detail.</p>
-    <figcaption><b>7 · Desktop: a smart folder as a List with property columns.</b> This is the same List view as on a phone, with the folder's chosen properties as sortable columns. It replaces a separate Table view. The saved filter shows as chips you can edit. Website relaunch is a folder that matched through its own note.</figcaption>
+    <figcaption><b>9 · Desktop: a smart folder as a List with property columns.</b> This is the same List view as on a phone, with the folder's chosen properties as sortable columns. It replaces a separate Table view. The saved filter shows as chips you can edit. Website relaunch is a folder that matched through its own properties.</figcaption>
   </figure>
 </section>
 
 <main>
   <h2>Spec</h2>
 
-  <h3>Folders and folder pages</h3>
+  <h3>Folders and their views</h3>
   <ul>
-    <li>Opening a folder shows its page: the name as a serif title, the folder's own note (<code>index.md</code>), then its contents in the folder's view.</li>
-    <li><b>Empty folder note:</b> one faint line, "Add a note to this folder", with no border or toolbar, so the page reads as a plain folder.</li>
-    <li><b>Written folder note:</b> shown up to three or four lines, then <i>More</i>, so a long project brief doesn't bury the contents. On phones it's a preview that opens in the normal note screen; on desktop it's edited in place (see hole 1).</li>
-    <li><b>Expand in place:</b> the chevron opens a subfolder inside the list; tapping the row opens its page. Which folders are open is remembered on each device and never synced.</li>
+    <li>Opening a folder shows it in its view, <b>Page, List or Board</b>, under its name as a serif title. On phones you switch from the ⋯ menu, the way Apple Notes switches between List and Gallery; on desktop a control sits above the contents. The first time you pick Board, it asks which property to group by.</li>
+    <li><b>Page</b> shows the folder's own text (its <code>index.md</code>), edited like any note. Notes and subfolders appear as page links wherever the text links to them; anything it doesn't link to is listed after the text. Removing a link never deletes the note; it just moves to that list.</li>
+    <li><b>List and Board</b> show only the contents, never the text, so nothing sits on top of a list.</li>
+    <li><b>Moving a section to its own page:</b> select it and choose <i>Move to new page</i>, or type <code>/page</code> for an empty one. A heading at the top of the selection becomes the new note's title. If you're in a note, the note becomes a folder of the same name, opened as a Page: <code>Spec.md</code> moves to <code>Spec/index.md</code>, the new note goes beside it, and links to Spec are rewritten, all in one commit. The undo message says "Spec is now a folder".</li>
+    <li><b>A folder with no text</b> is just a folder. Picking Page on it opens an empty page to write in.</li>
+    <li><b>Expand in place:</b> the chevron opens a subfolder inside the list; tapping the row opens it. Which folders are open is remembered on each device and never synced.</li>
     <li><b>Nesting</b> has no limit. On phones the indent stops growing after three levels, and deeper rows show a short path above them.</li>
-    <li><b>Order:</b> List shows subfolders first, then notes. On a board, subfolders are cards like notes.</li>
-    <li><b>A folder's own properties live on its note.</b> So a project can be a folder full of notes and still sit in the Active column of the Projects board. That's the PARA shape you already use.</li>
-    <li><b>Desktop:</b> a sidebar with folders and smart folders only, and one main pane with the folder page or a note.</li>
+    <li><b>Order:</b> List shows subfolders first, then notes. On a board, subfolders are cards like notes. In Page view the text sets the order, which is the one place you get an order made by hand.</li>
+    <li><b>A folder's own properties live in its <code>index.md</code>.</b> They show under its title in every view, so a project can be a folder full of notes and still sit in the Active column of the Projects board. That's the PARA shape you already use.</li>
+    <li><b>Desktop:</b> a sidebar with folders and smart folders only, and one main pane with a folder or a note.</li>
   </ul>
 
   <h3>Views</h3>
@@ -676,13 +741,14 @@ footer ul{padding-left:1.1em}
     <li><b>List</b> (default, as in Apple Notes): the title, then the date and first line of text, plus up to two chips. Pinned notes on top. When sorted by date it adds Today / Previous 7 days / month sections.</li>
     <li><b>Board:</b> one column per value of a single-value property (select or checkbox). Dragging a card writes that property into the note's frontmatter. Column order belongs to the folder's view; values that aren't placed yet go at the end, and notes without a value collect in a "No status" column.</li>
     <li><b>On phones,</b> columns page sideways, and long-pressing a card opens <i>Move to…</i>.</li>
-    <li><b>No Table.</b> On desktop, List shows the folder's chosen properties as right-aligned, sortable columns (mockup 7). That covers what a table does for notes, phones show the same properties as chips, and there's no desktop-only view to fall back from.</li>
-    <li>Smart folders get the same two views.</li>
+    <li><b>No Table.</b> On desktop, List shows the folder's chosen properties as right-aligned, sortable columns (mockup 9). That covers what a table does for notes, phones show the same properties as chips, and there's no desktop-only view to fall back from.</li>
+    <li><b>Page:</b> the folder's text with its contents linked inline, described above.</li>
+    <li>Smart folders get List and Board. They have no contents of their own to place in a text, so no Page.</li>
   </ul>
 
   <h3>Settings and "apply to nested folders"</h3>
   <ul>
-    <li>A folder's view has five settings: layout, board grouping, sort, shown properties and font.</li>
+    <li>A folder's view has five settings: layout (Page, List or Board), board grouping, sort, shown properties and font.</li>
     <li><b>Each setting is looked up in this order:</b> set on this folder → set on the nearest parent that applies to nested folders → the global default.</li>
     <li><b>"Apply to nested folders" is a switch stored on the folder.</b> Turning it on first names any folders below with their own settings and asks: <i>Replace theirs</i> or <i>Keep theirs</i>.</li>
     <li><b>Global</b> is the top folder, which always applies to nested folders. You edit it in Settings → Defaults.</li>
@@ -710,8 +776,8 @@ footer ul{padding-left:1.1em}
   <ul>
     <li>A Markdown file with a <code>query:</code> in its frontmatter, shown with a ✦ folder icon. It can sit anywhere in the tree.</li>
     <li><b>It searches where it sits:</b> by default its parent folder and everything below it. <i>Waiting</i> inside Projects means waiting projects; at the top it means everything.</li>
-    <li>Its body is its own note, shown on top like a folder's.</li>
-    <li>Results can include folders, matched through their notes, and those expand in place as usual. A smart folder never matches itself or other smart folders.</li>
+    <li>Any text under the query is a description. It shows in the view sheet, not above the results.</li>
+    <li>Results can include folders, matched through their own properties, and those expand in place as usual. A smart folder never matches itself or other smart folders.</li>
     <li><b>A new note made inside a smart folder</b> goes into the folder it searches (Inbox when it searches everything) with the values its filters imply, such as <code>status: Waiting</code>, so it shows up where you made it.</li>
     <li><b>A board in a smart folder:</b> a drag can move a card out of the query, for example to Done in "not done". The card fades out with Undo instead of vanishing.</li>
   </ul>
@@ -752,11 +818,15 @@ footer ul{padding-left:1.1em}
 ├─ Inbox/
 ├─ This week.md              <span class="c">smart folder</span>
 ├─ Projects/
-│  ├─ index.md               <span class="c">the folder's note and view</span>
+│  ├─ index.md               <span class="c">the folder's text and view</span>
 │  ├─ Waiting.md             <span class="c">smart folder, searches Projects</span>
 │  ├─ Website relaunch/
 │  │  ├─ index.md            <span class="c">status: Active, so it's a card</span>
 │  │  └─ Launch checklist.md
+│  ├─ Notes app/
+│  │  └─ Spec/
+│  │     ├─ index.md         <span class="c">layout: page, links to Editor.md</span>
+│  │     └─ Editor.md        <span class="c">moved out of the Spec text</span>
 │  └─ Tax return 2026.md
 └─ Areas/Home/Boiler service.md</code></pre>
   <div class="two">
@@ -770,9 +840,9 @@ footer ul{padding-left:1.1em}
   sort: due
   show: [status, due, tags]
 ---
-Everything with a finish line. Each
-project is a folder, and its status
-lives on the folder's own note.</code></pre>
+Everything with a finish line.
+Review on Sundays; anything stuck
+for a month goes to Archive.</code></pre>
     </div>
     <div>
       <div class="fname">Projects/Website relaunch/index.md</div>
@@ -784,6 +854,23 @@ created: 2026-11-02T09:14
 ---
 Launch checklist, copy deck and
 the hosting notes live in here.</code></pre>
+    </div>
+    <div>
+      <div class="fname">Projects/Notes app/Spec/index.md</div>
+<pre><code>---
+view:
+  layout: page
+---
+The feel of Apple Notes, on plain
+Markdown files.
+
+## Goals
+Offline first. Fast on a phone.
+
+[Editor](Editor.md)
+
+## Sync
+File-level three-way merge.</code></pre>
     </div>
     <div>
       <div class="fname">This week.md</div>
@@ -833,8 +920,9 @@ colours:
     </div>
   </div>
   <ul>
-    <li>A note's first line is <code># Title</code> and the file name follows it (see hole 4). A folder's note has no title line; the folder name is its title.</li>
-    <li>A folder whose note you never wrote in, but whose view you changed, gets an <code>index.md</code> with frontmatter only (the Journal example). Its page still looks empty.</li>
+    <li>A note's first line is <code># Title</code> and the file name follows it (see hole 4). A folder's text has no title line; the folder name is its title.</li>
+    <li>A folder you never wrote in, but whose view you changed, gets an <code>index.md</code> with frontmatter only (the Journal example).</li>
+    <li><b>Page links are plain Markdown links on a line of their own,</b> like <code>[Editor](Editor.md)</code>, so other apps and GitHub show them as working links. A link inside a sentence stays an ordinary link.</li>
     <li>A single note can override the font with <code>font: mono</code> in its frontmatter.</li>
   </ul>
 
@@ -924,7 +1012,7 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
     <tbody>
       <tr><td data-label="Tool"><code>search(text, in?)</code></td><td data-label="What it does">Full-text search; returns paths, titles and snippets</td></tr>
       <tr><td data-label="Tool"><code>query(where, in?, sort?)</code></td><td data-label="What it does">A smart-folder query; returns items with their properties</td></tr>
-      <tr><td data-label="Tool"><code>list(folder)</code></td><td data-label="What it does">A folder's contents, its note and its view</td></tr>
+      <tr><td data-label="Tool"><code>list(folder)</code></td><td data-label="What it does">A folder's contents, its text and its view</td></tr>
       <tr><td data-label="Tool"><code>read(path)</code></td><td data-label="What it does">A note as Markdown, with frontmatter</td></tr>
       <tr><td data-label="Tool"><code>write(path, markdown)</code>, <code>append(path, text)</code></td><td data-label="What it does">Create or change a note</td></tr>
       <tr><td data-label="Tool"><code>set_properties(path, values)</code></td><td data-label="What it does">Merge values into frontmatter, checking types against <code>vault.yml</code>. Moving a card is this call.</td></tr>
@@ -937,9 +1025,9 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
   <p class="muted">Roughly in order of how much they'd hurt if found late.</p>
   <ol class="holes">
     <li>
-      <h4>On phones, the folder page fights the editor.</h4>
-      <p>A note editor with a native list below it, in one scroll, means sizing the editor's WebView to its content, turning off its own scrolling and passing scroll and keyboard events across. That's the same kind of glue the spike just worked through: the Lexical header fix made the WebView page do its own scrolling. A long folder note would also bury the contents.</p>
-      <p class="fix">On phones, show the folder's note as a native, read-only preview (a few lines, then More) and edit it in the normal note screen. Desktop edits it in place.</p>
+      <h4>Moving a section to its own page changes what the note is.</h4>
+      <p>The note becomes a folder: its file moves from <code>Spec.md</code> to <code>Spec/index.md</code>, its row moves to the folders in its parent, and every link to it has to follow.</p>
+      <p class="fix">One commit that moves the file and rewrites the links, with Undo. Links to <code>Spec/</code> and <code>Spec/index.md</code> both open the folder. The undo message says "Spec is now a folder", so the move is never silent.</p>
     </li>
     <li>
       <h4>A per-folder schema can't survive your own features.</h4>
@@ -964,7 +1052,7 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
     <li>
       <h4>Manual order has no good home.</h4>
       <p>Dragging cards up and down a column needs a stored order. An <code>order:</code> property rewrites notes and conflicts on every drag, and a list of names in the folder breaks when notes are renamed.</p>
-      <p class="fix">No manual order in v1: pin to top, and sort by a property or date. If you miss it, add an ordered list to the folder's view later.</p>
+      <p class="fix">No manual order in List or Board in v1: pin to top, and sort by a property or date. Where order matters, use Page view, where the text sets it.</p>
     </li>
     <li>
       <h4>"Notes stay simple" vs. "filter by custom properties".</h4>
@@ -1002,8 +1090,9 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
     <ol>
       <li><b>Drop the Table view</b> and give desktop List property columns? <span class="muted">Recommended: yes.</span></li>
       <li><b>No manual card order in v1,</b> with pinning and sorting instead? <span class="muted">Recommended: yes, and revisit if you miss it.</span></li>
-      <li><b>Folder note file name:</b> <code>index.md</code>, or the folder's own name (<code>Projects/Projects.md</code>, the Obsidian folder-notes convention, which is easier to spot in other apps)? <span class="muted">Recommended: <code>index.md</code>, because renaming a folder never touches it.</span></li>
+      <li><b>File for a folder's text:</b> <code>index.md</code>, or the folder's own name (<code>Spec/Spec.md</code>, the Obsidian folder-notes convention, which is easier to spot in other apps)? <span class="muted">Recommended: <code>index.md</code>, because renaming a folder never touches it.</span></li>
       <li><b>Bundle one serif for titles</b> on Android and Linux? <span class="muted">Recommended: yes, titles only.</span></li>
+      <li><b>Switching views:</b> saved on the folder and synced, or remembered per device, with the folder's default set in the view sheet? <span class="muted">Recommended: saved on the folder. One setting, and your phone and laptop never disagree.</span></li>
     </ol>
   </div>
 </main>
