@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes app · Folders, views &amp; properties</title>
+<meta name="description" content="Spec sketch, mockups and open holes for the explorer, views, properties, tags and look of a Markdown notes app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:#F3EEE4;--screen:#F0E9DD;--card:#FCFAF5;--fill:rgba(112,88,58,.085);--line:#E3D9C7;
+  --ink:#2A251F;--ink2:#685E52;--ink3:#9A8E7E;
+  --accent:#9C5333;--accent-ink:#FFF9F2;--accent-soft:rgba(156,83,51,.12);
+  --frame:#221E19;--kbd:#DCD3C5;--key:#FBF8F2;--dim:rgba(40,28,16,.30);
+  --shadow:0 1px 2px rgba(60,40,20,.06),0 18px 40px -12px rgba(60,40,20,.25);
+  --clay:#A4552F;--ochre:#9A7420;--olive:#6B7634;--moss:#4D6E4E;--sage:#3F716B;--slate:#55687E;--plum:#7A546C;--rose:#A3525C;
+  --serif:ui-serif,"New York","Newsreader","Iowan Old Style",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#15120F;--screen:#1C1915;--card:#27231E;--fill:rgba(236,214,182,.075);--line:#3A342C;
+  --ink:#EDE5D7;--ink2:#B3A895;--ink3:#7E7466;
+  --accent:#D38D66;--accent-ink:#1C1712;--accent-soft:rgba(211,141,102,.16);
+  --frame:#3B352D;--kbd:#2C2823;--key:#4A443B;--dim:rgba(0,0,0,.45);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -12px rgba(0,0,0,.65);
+  --clay:#DA9673;--ochre:#D4B166;--olive:#B1BB77;--moss:#93B593;--sage:#86B6AF;--slate:#9DAEC2;--plum:#C69CB6;--rose:#DC979F;
+}}
+.theme-light{
+  --paper:#F3EEE4;--screen:#F0E9DD;--card:#FCFAF5;--fill:rgba(112,88,58,.085);--line:#E3D9C7;
+  --ink:#2A251F;--ink2:#685E52;--ink3:#9A8E7E;--accent:#9C5333;--accent-soft:rgba(156,83,51,.12);
+  --clay:#A4552F;--ochre:#9A7420;--olive:#6B7634;--moss:#4D6E4E;--sage:#3F716B;--slate:#55687E;--plum:#7A546C;--rose:#A3525C;
+}
+.theme-dark{
+  --paper:#15120F;--screen:#1C1915;--card:#27231E;--fill:rgba(236,214,182,.075);--line:#3A342C;
+  --ink:#EDE5D7;--ink2:#B3A895;--ink3:#7E7466;--accent:#D38D66;--accent-soft:rgba(211,141,102,.16);
+  --clay:#DA9673;--ochre:#D4B166;--olive:#B1BB77;--moss:#93B593;--sage:#86B6AF;--slate:#9DAEC2;--plum:#C69CB6;--rose:#DC979F;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:56px 20px 40px}
+.wide{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.012em;line-height:1.15;color:var(--ink)}
+h1{font-size:clamp(36px,6.4vw,56px);margin:.25em 0 .3em}
+h2{font-size:clamp(27px,4.4vw,36px);margin:2.2em 0 .5em}
+h3{font-size:22px;margin:1.9em 0 .45em}
+p{margin:.6em 0}
+ul,ol{padding-left:1.25em}
+li{margin:.35em 0}
+li::marker{color:var(--ink3)}
+a{color:var(--accent);text-underline-offset:2px}
+b,strong{font-weight:600}
+.eyebrow{font:600 12px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:19px;line-height:1.55;color:var(--ink2);max-width:40em}
+.muted{color:var(--ink2)}
+code{font:.86em var(--mono);background:var(--fill);padding:.12em .38em;border-radius:5px;overflow-wrap:anywhere}
+pre{font:12.5px/1.6 var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:.8em 0;color:var(--ink)}
+pre code{background:none;padding:0;font:inherit}
+pre .c{color:var(--ink3)}
+pre .k{color:var(--accent)}
+.fname{font:600 12px/1 var(--mono);color:var(--ink2);margin:1.2em 0 -.3em}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+.box ol{margin:.4em 0 0}
+.box li{margin:.55em 0}
+.why{border-left:3px solid var(--accent-soft);padding:.2em 0 .2em 1em;color:var(--ink2);margin:1em 0}
+hr{border:0;border-top:1px solid var(--line);margin:3em 0}
+
+.concepts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:1em}
+.concept{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.concept h4{font:500 21px/1.2 var(--serif);margin:0 0 4px}
+.concept p{margin:0 0 8px;font-size:15px;color:var(--ink2);line-height:1.5}
+
+table.rt{width:100%;border-collapse:collapse;font-size:15px;margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rt th{text-align:left;font:600 12px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);padding:10px 14px;border-bottom:1px solid var(--line)}
+.rt td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.rt tr:last-child td{border-bottom:0}
+@media (max-width:640px){
+  table.rt,.rt thead,.rt tbody,.rt tr,.rt td{display:block;width:100%}
+  .rt thead{display:none}
+  .rt tr{border-bottom:1px solid var(--line);padding:6px 0}
+  .rt tr:last-child{border-bottom:0}
+  .rt td{border:0;padding:4px 14px}
+  .rt td::before{content:attr(data-label);display:block;font:600 11px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+}
+
+.holes{counter-reset:h;list-style:none;padding:0;margin:1em 0;display:grid;gap:12px}
+.holes>li{counter-increment:h;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 18px 15px 58px;position:relative;margin:0}
+.holes>li::before{content:counter(h);position:absolute;left:17px;top:15px;width:27px;height:27px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 13px/27px var(--sans);text-align:center}
+.holes h4{margin:0 0 4px;font:600 16.5px/1.4 var(--sans)}
+.holes p{margin:.35em 0;font-size:15px;line-height:1.55;color:var(--ink2)}
+.holes p.fix{color:var(--ink)}
+.holes p.fix::before{content:"Fix  ";font-weight:600;color:var(--moss)}
+
+/* icons */
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.i.sm{width:16px;height:16px}.i.xs{width:14px;height:14px}
+.fi{fill:currentColor;stroke:none;display:block}
+
+/* shared mock components (em-based) */
+.chip{--c:var(--slate);display:inline-flex;align-items:center;gap:.32em;font:500 .8em/1 var(--sans);padding:.4em .64em;border-radius:999px;color:color-mix(in srgb,var(--c) 78%,var(--ink));background:color-mix(in srgb,var(--c) 16%,transparent);white-space:nowrap}
+.chip.st::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--c)}
+.dot{--c:var(--slate);width:.6em;height:.6em;border-radius:50%;background:var(--c);flex:none;display:inline-block}
+.clay{--c:var(--clay)}.ochre{--c:var(--ochre)}.olive{--c:var(--olive)}.moss{--c:var(--moss)}.sage{--c:var(--sage)}.slate{--c:var(--slate)}.plum{--c:var(--plum)}.rose{--c:var(--rose)}
+.cs{display:flex;gap:.3em;flex-wrap:wrap}
+.colh{font-weight:600;font-size:.88em;color:var(--ink2);display:flex;align-items:center;gap:.45em;padding:.3em .35em .7em}
+.colh .n{color:var(--ink3);font-weight:500}
+.card{background:var(--card);border-radius:.7em;padding:.65em .75em;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(40,25,10,.05);margin-bottom:.5em}
+.card .t{font-weight:600;display:flex;align-items:center;gap:.4em;line-height:1.25}
+.card .t .i{width:1.15em;height:1.15em;color:var(--accent)}
+.card .t .i.nt{color:var(--ink3)}
+.card .m{font-size:.84em;color:var(--ink2);margin:.3em 0 .5em;display:flex;gap:.7em;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--fill);border-radius:.6em;padding:.2em}
+.seg span{display:flex;align-items:center;gap:.35em;padding:.32em .75em;border-radius:.45em;color:var(--ink2)}
+.seg span.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(40,25,10,.14)}
+.seg .i{width:1.1em;height:1.1em}
+.fchip{display:inline-flex;align-items:center;gap:.4em;padding:.4em .7em;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.fchip b{font-weight:600}
+.fchip .i{width:1em;height:1em;color:var(--ink3)}
+.fchip.add{color:var(--accent);border-style:dashed}
+.fchip.add .i{color:var(--accent)}
+
+/* gallery */
+.gallery{display:flex;flex-wrap:wrap;gap:44px 36px;justify-content:center;margin:36px 0 12px}
+figure.mock{margin:0;width:300px;display:flex;flex-direction:column;gap:16px}
+figure.mock figcaption,figure.dmock figcaption{font-size:14.5px;line-height:1.55;color:var(--ink2)}
+figcaption b{color:var(--ink)}
+figure.dmock{margin:48px auto 0;max-width:1040px;display:flex;flex-direction:column;gap:16px}
+@media (max-width:350px){.phone{zoom:.9}}
+.narrow-hint{display:none;font-size:13px;color:var(--ink3);margin:-6px 0 0}
+@media (max-width:700px){.narrow-hint{display:block}}
+.desk.short{height:38em}
+
+/* phone */
+.phone{width:300px;height:620px;border-radius:44px;background:var(--screen);box-shadow:0 0 0 7px var(--frame),0 0 0 8px var(--line),var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;font:14px/1.35 var(--sans);color:var(--ink);margin:8px auto 0;isolation:isolate}
+.phone::before{content:"";position:absolute;top:11px;left:50%;width:86px;height:25px;margin-left:-43px;border-radius:14px;background:#0c0a08;z-index:20}
+.phone.ed{background:var(--card)}
+.sb{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 24px 0 34px;font:600 14px/1 var(--sans)}
+.sb .fi{width:56px;height:12px}
+.nav{height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 6px;color:var(--accent)}
+.nav .back{display:flex;align-items:center;gap:1px;font-size:16px}
+.nav .acts{display:flex;gap:16px;align-items:center}
+.nav .done{font-weight:600;font-size:16px}
+.scr{flex:1;overflow:hidden;padding:0 14px;position:relative;min-height:0}
+.ptitle{font:600 31px/1.1 var(--serif);letter-spacing:-.01em;margin:0 2px 6px}
+.ed .ptitle{font-size:26px;margin:4px 2px 8px}
+.idx-empty{color:var(--ink3);font-size:15px;margin:0 2px 12px}
+.idx{font-size:14.5px;line-height:1.45;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 2px}
+.more{color:var(--accent);font-size:13.5px;font-weight:500;margin:2px 2px 12px;display:block}
+.search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;height:34px;padding:0 10px;color:var(--ink3);font-size:15px;margin-bottom:6px}
+.vbar{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--ink2);margin:2px 4px 9px}
+.vbar span{display:flex;align-items:center;gap:5px}
+.sec{font:600 13px/1 var(--sans);color:var(--ink2);margin:15px 4px 7px;display:flex;align-items:center;gap:5px}
+.grp{background:var(--card);border-radius:12px;overflow:hidden}
+.grp.mt{margin-top:10px}
+.row{display:flex;gap:8px;padding:9px 12px;align-items:flex-start;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:12px;right:0;height:1px;background:var(--line)}
+.row .body{flex:1;min-width:0}
+.row .t{font-weight:600;font-size:14.5px;line-height:1.3}
+.row .s{color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.row .s b{font-weight:500;color:var(--ink);margin-right:5px}
+.row .cs{margin-top:5px}
+.row.f{align-items:center;padding:10px 12px 10px 8px}
+.row.f .fo{color:var(--accent)}
+.row.f .chev{width:16px;height:16px;color:var(--ink3)}
+.row .cnt{margin-left:auto;color:var(--ink3);font-size:13.5px}
+.row.nest{padding-left:46px}
+.row.nest::before{left:46px}
+.tb{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px 8px;color:var(--accent);font-size:12px}
+.tb .tbc{color:var(--ink2)}
+.board{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px 10px;scrollbar-width:none}
+.board::-webkit-scrollbar{display:none}
+.col{flex:0 0 214px;scroll-snap-align:start;scroll-margin-left:14px;background:var(--fill);border-radius:14px;padding:8px}
+.props{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;color:var(--ink);margin:0 2px 8px}
+.prop{display:inline-flex;gap:6px;align-items:center}
+.prop .pk{color:var(--ink3)}
+.prop.add{color:var(--ink3);gap:3px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:0 2px 11px;border-bottom:1px solid var(--line);margin-bottom:11px;position:relative}
+.tagin{font-size:13.5px;margin-left:3px}
+.caret{display:inline-block;width:1.5px;height:16px;background:var(--accent);vertical-align:-3px;margin-left:1px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}}
+.pop{position:absolute;top:calc(100% - 6px);left:118px;width:168px;background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(30,18,8,.22);padding:5px;z-index:5}
+.pop .o{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;font-size:13.5px}
+.pop .o.on{background:var(--fill)}
+.pop .o .n{margin-left:auto;color:var(--ink3);font-size:12px}
+.pop .o.new{color:var(--accent)}
+.bt{font-size:15px;line-height:1.5;margin:0 2px 8px}
+.todo{display:flex;gap:9px;align-items:flex-start;margin:7px 2px;font-size:15px;line-height:1.4}
+.todo .bx{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink3);flex:none;margin-top:1px;display:grid;place-items:center}
+.todo .bx.on{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.todo .bx .i{width:12px;height:12px;stroke-width:2.4}
+.todo.done span{color:var(--ink3)}
+.kbar{flex:none;display:flex;justify-content:space-around;align-items:center;height:42px;border-top:1px solid var(--line);background:var(--screen);color:var(--ink2)}
+.kbar .aa{font:600 16px/1 var(--serif);color:var(--ink2)}
+.kbd{flex:none;height:200px;background:var(--kbd);padding:9px 3px 0;display:flex;flex-direction:column;gap:10px}
+.kr{display:flex;gap:5px;justify-content:center}
+.kbd .k{height:37px;flex:0 0 23.5px;border-radius:5px;background:var(--key);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.kbd .k.w{flex-basis:36px;opacity:.75}.kbd .k.sp{flex:1 1 auto}.kbd .k.r{flex-basis:72px;opacity:.75}.kbd .k.n{flex-basis:60px;opacity:.75}
+.dimmer{position:absolute;inset:0;background:var(--dim);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--screen);border-radius:18px 18px 0 0;padding:8px 14px 16px;z-index:4;box-shadow:0 -8px 30px rgba(0,0,0,.15)}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--ink3);opacity:.45;margin:0 auto 10px}
+.shh{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px}
+.sht{font:600 20px/1.2 var(--serif)}
+.sht small{display:block;font:400 12.5px/1.3 var(--sans);color:var(--ink3);margin-top:1px}
+.shh .done{color:var(--accent);font-weight:600;font-size:15.5px}
+.lbl{font:600 11px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:14px 4px 7px}
+.opt{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;font-size:14.5px;position:relative;gap:8px}
+.opt+.opt::before{content:"";position:absolute;top:0;left:12px;right:0;height:1px;background:var(--line)}
+.opt .i{color:var(--accent);width:17px;height:17px}
+.opt .hint{color:var(--ink3);font-size:12.5px;margin-left:6px}
+.opt .v{display:flex;align-items:center;gap:3px;color:var(--ink);font-size:13.5px}
+.opt .v.inh{color:var(--ink3)}
+.opt .v .i{color:var(--ink3);width:14px;height:14px}
+.tog{width:40px;height:24px;border-radius:12px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tog.on{background:var(--accent);box-shadow:none}
+.tog.on::after{left:18px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.shf{position:absolute;left:14px;right:14px;bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.shf .cnt{color:var(--ink2);font-size:13px}
+.btn{background:var(--accent);color:var(--accent-ink);border-radius:11px;padding:10px 13px;font:600 13.5px/1 var(--sans)}
+.seg.full{display:flex;font-size:14px}
+.seg.full span{flex:1;justify-content:center;padding:.45em}
+.snote{font-size:12.5px;color:var(--ink3);margin:7px 6px 0;line-height:1.45}
+.alert{position:absolute;left:36px;right:36px;top:170px;background:var(--card);border-radius:15px;text-align:center;overflow:hidden;z-index:7;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.alb{padding:17px 16px 14px}
+.alt{font-weight:600;font-size:15.5px;line-height:1.3}
+.alb p{font-size:13px;color:var(--ink2);margin:5px 0 0;line-height:1.45}
+.alo{border-top:1px solid var(--line);padding:11px;font-size:15.5px;color:var(--accent)}
+.alo.strong{font-weight:600}
+.dimmer.top{z-index:6}
+
+/* desktop */
+.dwrap{container-type:inline-size;width:100%}
+.desk{font-size:min(13px,calc(100cqw / 80));width:80em;height:47em;border-radius:.9em;background:var(--card);box-shadow:0 0 0 1px var(--line),var(--shadow);overflow:hidden;display:grid;grid-template-rows:2.6em minmax(0,1fr);font-family:var(--sans);color:var(--ink);line-height:1.35}
+.tbar{display:flex;align-items:center;gap:.5em;padding:0 1em;background:var(--screen);border-bottom:1px solid var(--line);font-size:.92em;color:var(--ink3)}
+.tbar i{width:.9em;height:.9em;border-radius:50%;background:var(--line);display:inline-block}
+.tbar .ttl{position:absolute;left:50%;transform:translateX(-50%);font-weight:600;color:var(--ink2)}
+.tbar{position:relative}
+.dbody{display:grid;grid-template-columns:17em minmax(0,1fr);min-height:0}
+.side{background:var(--screen);border-right:1px solid var(--line);padding:1em .8em;display:flex;flex-direction:column;gap:.1em;min-height:0;overflow:hidden}
+.dsearch{display:flex;align-items:center;gap:.45em;background:var(--fill);border-radius:.55em;height:2.3em;padding:0 .7em;color:var(--ink3);margin-bottom:.8em}
+.dsearch .i{width:1.1em;height:1.1em}
+.si{display:flex;align-items:center;gap:.45em;padding:.36em .5em;border-radius:.45em;color:var(--ink)}
+.si .i{width:1.25em;height:1.25em;color:var(--accent)}
+.si .ch{width:.95em;height:.95em;color:var(--ink3)}
+.si .sp{width:.95em;flex:none}
+.si .n{margin-left:auto;color:var(--ink3);font-size:.9em}
+.si.sel{background:var(--accent-soft)}
+.si.l1{padding-left:1.7em}
+.side .h{font:600 .76em/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:1.3em .5em .6em}
+.side .cs{padding:0 .4em;gap:.35em}
+.main{padding:1.7em 2.4em;min-width:0;overflow:hidden}
+.crumb{font-size:.88em;color:var(--ink3);margin-bottom:.35em}
+.dh1{font:600 2.5em/1.1 var(--serif);margin:0 0 .3em;letter-spacing:-.01em;display:flex;align-items:center;gap:.25em}
+.dh1 .i{width:.8em;height:.8em;color:var(--accent);stroke-width:1.5}
+.dindex{color:var(--ink2);max-width:46em;margin:0 0 1.1em;font-size:1.06em;line-height:1.55}
+.dtools{display:flex;align-items:center;gap:.6em;margin-bottom:1.2em;font-size:.92em;flex-wrap:nowrap}
+.tool{display:inline-flex;align-items:center;gap:.4em;padding:.4em .75em;border-radius:.55em;color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.tool .i{width:1.1em;height:1.1em}
+.tool b{color:var(--ink);font-weight:500}
+.dsrch{margin-left:auto;display:inline-flex;align-items:center;gap:.4em;padding:.4em .75em;border-radius:.55em;background:var(--fill);color:var(--ink3);width:12em}
+.dsrch .i{width:1.1em;height:1.1em}
+.dbtn{background:var(--accent);color:var(--accent-ink);border-radius:.55em;padding:.45em .9em;font-weight:600;display:inline-flex;gap:.3em;align-items:center;white-space:nowrap}
+.dbtn .i{width:1.05em;height:1.05em;stroke-width:2.2}
+.dboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8em}
+.dcol{background:var(--fill);border-radius:.85em;padding:.6em;min-height:23em}
+.dcol .add{color:var(--ink3);font-size:.88em;padding:.4em .5em;display:flex;gap:.3em;align-items:center}
+.dcol .add .i{width:1em;height:1em}
+.qchips{display:flex;gap:.45em;flex-wrap:wrap;margin:0 0 1em;font-size:.92em;align-items:center}
+.qchips .lab{color:var(--ink3);margin-right:.2em}
+.dtable{font-size:.95em}
+.dtr{display:grid;grid-template-columns:2.1fr 1fr 1fr .75fr 1.5fr .7fr;gap:1em;align-items:center;padding:.66em .5em;border-bottom:1px solid var(--line)}
+.dtr.h{color:var(--ink3);font-size:.84em;font-weight:600;padding:.5em .5em;border-top:1px solid var(--line)}
+.dtr.h span{display:flex;align-items:center;gap:.25em}
+.dtr.h .i{width:1em;height:1em}
+.dtr .tt{font-weight:600;display:flex;gap:.45em;align-items:center}
+.dtr .tt .i{width:1.15em;height:1.15em;color:var(--ink3)}
+.dtr .tt .i.fo{color:var(--accent)}
+.dtr .mu{color:var(--ink2)}
+
+/* look */
+.pals{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:1.2em 0}
+.pal{background:var(--paper);color:var(--ink);border-radius:16px;padding:18px;box-shadow:0 0 0 1px var(--line);font-size:14px}
+.pal .ph{font:600 11.5px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:12px}
+.sws{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px}
+.sw{display:flex;flex-direction:column;gap:5px;font-size:10.5px;color:var(--ink2)}
+.sw i{height:34px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);display:block}
+.pal .cs{gap:5px;margin-bottom:14px;font-size:14px}
+.pal .smp{background:var(--card);border-radius:12px;padding:12px 14px;box-shadow:0 0 0 1px var(--line)}
+.pal .smp .st{font:600 22px/1.15 var(--serif);margin-bottom:3px}
+.pal .smp p{margin:0;color:var(--ink2);font-size:14px;line-height:1.45}
+.fonts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:1em 0}
+.font{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.font .fl{font:600 11.5px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+.font .ft{font-size:23px;line-height:1.2;margin-bottom:6px}
+.font .fb{font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.f-serif{font-family:var(--serif)}.f-sans{font-family:var(--sans)}.f-mono{font-family:var(--mono)}
+.f-mono.ft{font-size:20px}
+.f-mono.fb{font-size:13px}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 18px}
+footer{max-width:860px;margin:0 auto;padding:10px 20px 70px;color:var(--ink3);font-size:14px}
+footer ul{padding-left:1.1em}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2c0-.9.7-1.7 1.6-1.7h4.1l2 2.1h7.7c.9 0 1.6.7 1.6 1.6v8.6c0 .9-.7 1.7-1.6 1.7H5.1c-.9 0-1.6-.8-1.6-1.7z"/></symbol>
+<symbol id="i-smart" viewBox="0 0 24 24"><path d="M3.5 7.2c0-.9.7-1.7 1.6-1.7h4.1l2 2.1h7.7c.9 0 1.6.7 1.6 1.6v8.6c0 .9-.7 1.7-1.6 1.7H5.1c-.9 0-1.6-.8-1.6-1.7z"/><path d="M12 10l.95 2.15 2.15.95-2.15.95L12 16.2l-.95-2.15-2.15-.95 2.15-.95z"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M14 3.5v4h4M9.5 12h5M9.5 15.5h5"/></symbol>
+<symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+<symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5L7.5 12l7.5 7.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.8"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="4.5" height="15" rx="1.2"/><rect x="9.75" y="4.5" width="4.5" height="10" rx="1.2"/><rect x="16" y="4.5" width="4.5" height="12.5" rx="1.2"/></symbol>
+<symbol id="i-compose" viewBox="0 0 24 24"><path d="M12 4.5H6.2c-.9 0-1.7.8-1.7 1.7v11.6c0 .9.8 1.7 1.7 1.7h11.6c.9 0 1.7-.8 1.7-1.7V12"/><path d="M17.8 3.8a1.6 1.6 0 0 1 2.4 2.3l-7.7 7.7-3 .7.7-3z"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.4"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3.5h6M10 3.5v6l-3 3.5h10l-3-3.5v-6M12 13v7.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+<symbol id="i-checklist" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.4"/><circle cx="6" cy="17" r="2.4"/><path d="M11.5 7h9M11.5 17h9"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1"/><path d="M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.8 12.2V4.5c0-.4.3-.7.7-.7h7.7l8 8-8.4 8.4z"/><circle cx="8.2" cy="8.2" r="1.4"/></symbol>
+<symbol id="i-kbd" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M7 7.8h.01M10.5 7.8h.01M14 7.8h.01M17.5 7.8h.01M8 11.4h8" stroke-width="1.8"/><path d="M9.5 18.5l2.5 2 2.5-2"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M7.5 4.5v15M4.5 16.5l3 3 3-3M16.5 19.5v-15M13.5 7.5l3-3 3 3"/></symbol>
+<symbol id="i-status" viewBox="0 0 66 14"><rect x="0" y="9" width="3" height="4" rx=".8"/><rect x="5" y="6.5" width="3" height="6.5" rx=".8"/><rect x="10" y="4" width="3" height="9" rx=".8"/><rect x="15" y="1.5" width="3" height="11.5" rx=".8"/><path d="M29.6 4.6a10 10 0 0 1 13.4 0l-1.5 1.6a7.8 7.8 0 0 0-10.4 0zM32.6 7.7a5.6 5.6 0 0 1 7.4 0l-1.5 1.6a3.4 3.4 0 0 0-4.4 0zM36.3 10.4l1.5 1.6-1.5 1.5-1.5-1.5z"/><rect x="47.5" y="1.5" width="16" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/><rect x="49" y="3" width="11.5" height="7.5" rx="1.6"/><rect x="64.4" y="5" width="1.4" height="3.5" rx=".6" opacity=".45"/></symbol>
+</defs>
+</svg>
+
+<main>
+  <div class="eyebrow">Notes app · spec sketch · 11 December 2026</div>
+  <h1>Folders that work like databases</h1>
+  <p class="lede">The explorer, its views, properties and tags, and the look. Notes stay plain Markdown; everything database-like lives in how folders show them. Builds on the earlier plan (Expo on phones, Tauri on desktop, Markdown files as the source of truth) and the editor spike, where Lexical pulled ahead.</p>
+
+  <h2>The short version</h2>
+  <div class="box">
+    <ol>
+      <li><b>Six words make up the whole interface:</b> note, folder, smart folder, tag, property, view.</li>
+      <li><b>A folder is a page.</b> Its own optional note sits on top (<code>index.md</code>) and its contents sit below, as a List or a Board. With nothing written, it's just a folder.</li>
+      <li><b>Properties: values in each note, types global by name, and each folder picks which ones it shows.</b> Obsidian underneath, Notion on the surface, and no schema files to keep in sync.</li>
+      <li><b>Tags are a built-in multi-select property,</b> with the same chips, suggestions and colours as any other choice.</li>
+      <li><b>"Apply to nested folders" is a switch stored on the folder, not a one-off copy,</b> so subfolders you add later follow too.</li>
+      <li><b>Filters are temporary. Saving one makes a smart folder.</b></li>
+      <li><b>No Table view.</b> On desktop, List shows the folder's properties as columns.</li>
+      <li><b>On phones, the folder's note is a preview rather than a live editor,</b> because a WebView editor and a native list don't share one scroll well.</li>
+    </ol>
+  </div>
+
+  <h2>Six concepts</h2>
+  <div class="concepts">
+    <div class="concept"><h4>Note</h4><p>A Markdown file. Its first line is the title. Properties and tags only appear once you add one.</p><code>Boiler service.md</code></div>
+    <div class="concept"><h4>Folder</h4><p>A directory with an optional note of its own, shown above its contents. Nests without limit.</p><code>Home/index.md</code></div>
+    <div class="concept"><h4>Smart folder</h4><p>A saved filter that looks and behaves like a folder but holds nothing. It gathers notes from where it sits, downwards.</p><code>This week.md</code> <span class="muted">with</span> <code>query:</code></div>
+    <div class="concept"><h4>Tag</h4><p>A coloured label, suggested from the tags you've already used.</p><code>tags: [garden]</code></div>
+    <div class="concept"><h4>Property</h4><p>A typed field on a note: text, number, date, checkbox, select, multi-select or link.</p><code>status: Active</code></div>
+    <div class="concept"><h4>View</h4><p>How a folder shows its contents: List or Board, the sort, which properties show, and the font.</p><code>view:</code> <span class="muted">in</span> <code>index.md</code></div>
+  </div>
+</main>
+
+<section class="wide">
+  <main style="padding:0 0 0;max-width:860px">
+    <h2 style="margin-top:1.6em">Mockups</h2>
+    <p class="muted">These follow your device's light or dark setting. Titles use the system serif: New York on Apple devices, and Newsreader elsewhere, standing in for the bundled font suggested under <a href="#look">Look</a>. The board in mockup 2 scrolls sideways.</p>
+  </main>
+
+  <div class="gallery">
+
+    <!-- 1 · folder page, list, empty index -->
+    <figure class="mock">
+      <div class="phone">
+        <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
+        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
+        <div class="scr">
+          <div class="ptitle">Home</div>
+          <div class="idx-empty">Add a note to this folder</div>
+          <div class="search"><svg class="i sm"><use href="#i-search"/></svg>Search</div>
+          <div class="sec">Folders</div>
+          <div class="grp">
+            <div class="row f"><svg class="i chev"><use href="#i-chev-d"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">Garden</span><span class="cnt">5</span></div>
+            <div class="row nest"><div class="body"><div class="t">Tomato varieties</div><div class="s"><b>Yesterday</b>San Marzano did best again</div></div></div>
+            <div class="row nest"><div class="body"><div class="t">Compost log</div><div class="s"><b>Sun</b>Turned the left bay</div></div></div>
+            <div class="row f"><svg class="i chev"><use href="#i-chev-r"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">Repairs</span><span class="cnt">4</span></div>
+          </div>
+          <div class="sec"><svg class="i xs"><use href="#i-pin"/></svg>Pinned</div>
+          <div class="grp">
+            <div class="row"><div class="body"><div class="t">House manual</div><div class="s"><b>12 Nov</b>Stopcock is under the kitchen sink</div></div></div>
+          </div>
+          <div class="sec">Previous 7 days</div>
+          <div class="grp">
+            <div class="row"><div class="body"><div class="t">Boiler service</div><div class="s"><b>Tue</b>Annual check booked for the 14th</div><div class="cs"><span class="chip st plum">Waiting</span><span class="chip rose">repairs</span></div></div></div>
+            <div class="row"><div class="body"><div class="t">Window measurements</div><div class="s"><b>Sun</b>Living room 142 × 160</div></div></div>
+          </div>
+        </div>
+        <div class="tb"><span style="width:20px"></span><span class="tbc">2 folders · 12 notes</span><svg class="i"><use href="#i-compose"/></svg></div>
+      </div>
+      <figcaption><b>1 · Folder page, List, nothing written.</b> The folder's note is one faint line until you type in it, so the page reads as a plain folder. The chevron opens Garden in place; tapping the row opens its page. Subfolders come first, then pinned notes and date sections, as in Apple Notes.</figcaption>
+    </figure>
+
+    <!-- 2 · folder page, board, written index -->
+    <figure class="mock">
+      <div class="phone">
+        <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
+        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Notes</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
+        <div class="scr">
+          <div class="ptitle">Projects</div>
+          <div class="idx">Everything with a finish line. Each project is a folder, and its status lives on the folder's own note, so it lands in the right column. Review on Sundays; anything stuck for a month goes to Archive.</div>
+          <span class="more">More</span>
+          <div class="vbar"><span><svg class="i xs"><use href="#i-board"/></svg>Board · Status</span><span><svg class="i xs"><use href="#i-sort"/></svg>Due</span></div>
+          <div class="board">
+            <div class="col">
+              <div class="colh"><span class="dot slate"></span>Planning<span class="n">1</span></div>
+              <div class="card"><div class="t"><svg class="i"><use href="#i-folder"/></svg>Garden shed</div><div class="m"><span>3 notes</span><span>Due Mar</span></div><div class="cs"><span class="chip olive">garden</span></div></div>
+            </div>
+            <div class="col">
+              <div class="colh"><span class="dot ochre"></span>Active<span class="n">2</span></div>
+              <div class="card"><div class="t"><svg class="i"><use href="#i-folder"/></svg>Website relaunch</div><div class="m"><span>6 notes</span><span>Due 17 Dec</span></div><div class="cs"><span class="chip clay">work</span></div></div>
+              <div class="card"><div class="t"><svg class="i"><use href="#i-folder"/></svg>Notes app</div><div class="m"><span>12 notes</span></div><div class="cs"><span class="chip sage">side project</span></div></div>
+            </div>
+            <div class="col">
+              <div class="colh"><span class="dot plum"></span>Waiting<span class="n">1</span></div>
+              <div class="card"><div class="t"><svg class="i nt"><use href="#i-note"/></svg>Tax return 2026</div><div class="m"><span>Due 31 Mar</span></div><div class="cs"><span class="chip slate">money</span></div></div>
+            </div>
+            <div class="col">
+              <div class="colh"><span class="dot moss"></span>Done<span class="n">1</span></div>
+              <div class="card"><div class="t"><svg class="i nt"><use href="#i-note"/></svg>Kitchen lights</div><div class="m"><span>2 Dec</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tb"><span style="width:20px"></span><span class="tbc">5 projects</span><svg class="i"><use href="#i-compose"/></svg></div>
+      </div>
+      <figcaption><b>2 · Folder page, Board, with a written note.</b> The note shows three lines and More, so the board stays in reach. Projects are folders here; each one's status sits on its own note. Columns page sideways; long-press a card for <i>Move to…</i> instead of dragging off-screen.</figcaption>
+    </figure>
+
+    <!-- 3 · note with properties and tags -->
+    <figure class="mock">
+      <div class="phone ed">
+        <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
+        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Home</span><span class="acts"><svg class="i"><use href="#i-more"/></svg><span class="done">Done</span></span></div>
+        <div class="scr">
+          <div class="ptitle">Boiler service</div>
+          <div class="props"><span class="prop"><span class="pk">Status</span><span class="chip st plum">Waiting</span></span><span class="prop"><span class="pk">Due</span>14 Dec</span><span class="prop add"><svg class="i xs"><use href="#i-plus"/></svg>Property</span></div>
+          <div class="tags">
+            <span class="chip rose">repairs</span><span class="chip moss">home</span><span class="tagin">ga<span class="caret"></span></span>
+            <div class="pop">
+              <div class="o on"><span class="dot olive"></span>garden<span class="n">12</span></div>
+              <div class="o"><span class="dot slate"></span>garage<span class="n">3</span></div>
+              <div class="o new"><svg class="i xs"><use href="#i-plus"/></svg>Create “ga”</div>
+            </div>
+          </div>
+          <p class="bt">Annual check booked for the 14th. Ask about the pressure drop since October.</p>
+          <div class="todo done"><span class="bx on"><svg class="i"><use href="#i-check"/></svg></span><span>Find last year's invoice</span></div>
+          <div class="todo"><span class="bx"></span><span>Clear the boiler cupboard</span></div>
+        </div>
+        <div class="kbar"><span class="aa">Aa</span><svg class="i"><use href="#i-checklist"/></svg><svg class="i"><use href="#i-list"/></svg><svg class="i"><use href="#i-link"/></svg><svg class="i"><use href="#i-tag"/></svg><svg class="i"><use href="#i-kbd"/></svg></div>
+        <div class="kbd">
+          <div class="kr"><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i></div>
+          <div class="kr"><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i></div>
+          <div class="kr"><i class="k w"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k"></i><i class="k w"></i></div>
+          <div class="kr" style="padding:0 3px"><i class="k n"></i><i class="k sp"></i><i class="k r"></i></div>
+        </div>
+      </div>
+      <figcaption><b>3 · A note with properties and tags.</b> Properties stay hidden until the first one is added, then sit in one line under the serif title. Typing a tag suggests the ones you use most, each in its colour. The body is in the default Sans.</figcaption>
+    </figure>
+
+    <!-- 4 · sort & filter -->
+    <figure class="mock">
+      <div class="phone">
+        <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
+        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
+        <div class="scr">
+          <div class="ptitle">Home</div>
+          <div class="idx-empty">Add a note to this folder</div>
+          <div class="grp">
+            <div class="row f"><svg class="i chev"><use href="#i-chev-r"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">Garden</span><span class="cnt">5</span></div>
+            <div class="row f"><svg class="i chev"><use href="#i-chev-r"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">Repairs</span><span class="cnt">4</span></div>
+          </div>
+        </div>
+        <div class="dimmer"></div>
+        <div class="sheet" style="top:60px">
+          <div class="grab"></div>
+          <div class="shh"><span class="sht">Sort &amp; filter<small>Home</small></span><span class="done">Done</span></div>
+          <div class="lbl">Sort by</div>
+          <div class="grp">
+            <div class="opt">Date edited<svg class="i"><use href="#i-check"/></svg></div>
+            <div class="opt">Date created</div>
+            <div class="opt">Title</div>
+            <div class="opt"><span>Due<span class="hint">property</span></span></div>
+          </div>
+          <div class="grp mt">
+            <div class="opt">Newest first<span class="tog on"></span></div>
+          </div>
+          <div class="lbl">Filter</div>
+          <div class="fchips">
+            <span class="fchip">Tag is <b>repairs</b><svg class="i"><use href="#i-x"/></svg></span>
+            <span class="fchip">Status isn't <b>Done</b><svg class="i"><use href="#i-x"/></svg></span>
+            <span class="fchip add"><svg class="i"><use href="#i-plus"/></svg>Add filter</span>
+          </div>
+          <div class="grp mt"><div class="opt">Include subfolders<span class="tog"></span></div></div>
+          <div class="shf"><span class="cnt">2 of 12 notes</span><span class="btn">Save as smart folder</span></div>
+        </div>
+      </div>
+      <figcaption><b>4 · Sort and filter.</b> Filters are temporary and clear when you leave the folder. <i>Save as smart folder</i> keeps them, so every saved filter lives in one kind of place. <i>Include subfolders</i> flattens everything below into one list.</figcaption>
+    </figure>
+
+    <!-- 5 · view settings + apply to nested -->
+    <figure class="mock">
+      <div class="phone">
+        <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
+        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
+        <div class="scr">
+          <div class="ptitle">Journal</div>
+          <div class="idx-empty">Add a note to this folder</div>
+          <div class="grp">
+            <div class="row f"><svg class="i chev"><use href="#i-chev-r"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">2025</span><span class="cnt">214</span></div>
+            <div class="row f"><svg class="i chev"><use href="#i-chev-r"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">Travel</span><span class="cnt">31</span></div>
+          </div>
+        </div>
+        <div class="dimmer"></div>
+        <div class="sheet" style="height:80%">
+          <div class="grab"></div>
+          <div class="shh"><span class="sht">View<small>Journal</small></span><span class="done">Done</span></div>
+          <div class="seg full"><span class="on"><svg class="i"><use href="#i-list"/></svg>List</span><span><svg class="i"><use href="#i-board"/></svg>Board</span></div>
+          <div class="grp mt">
+            <div class="opt">Sort<span class="v">Date created<svg class="i"><use href="#i-chev-r"/></svg></span></div>
+            <div class="opt">Show<span class="v inh">Tags · from Notes<svg class="i"><use href="#i-chev-r"/></svg></span></div>
+            <div class="opt">Font<span class="v">Serif<svg class="i"><use href="#i-chev-r"/></svg></span></div>
+          </div>
+          <div class="grp mt"><div class="opt">Apply to nested folders<span class="tog on"></span></div></div>
+          <div class="snote">Folders inside Journal use these settings unless they set their own, including folders you add later.</div>
+        </div>
+        <div class="dimmer top"></div>
+        <div class="alert">
+          <div class="alb"><div class="alt">2 folders have their own settings</div><p>2025 is sorted by Title.<br>Travel uses the Sans font.</p></div>
+          <div class="alo strong">Replace theirs</div>
+          <div class="alo">Keep theirs</div>
+          <div class="alo">Cancel</div>
+        </div>
+      </div>
+      <figcaption><b>5 · View settings and "apply to nested".</b> Values set on this folder are dark; inherited ones are grey and say where they come from. Turning on <i>Apply to nested folders</i> names the folders below that have their own settings before replacing them.</figcaption>
+    </figure>
+
+  </div>
+
+  <!-- 6 · desktop board -->
+  <figure class="dmock">
+    <div class="dwrap"><div class="desk">
+      <div class="tbar"><i></i><i></i><i></i><span class="ttl">Notes</span></div>
+      <div class="dbody">
+        <div class="side">
+          <div class="dsearch"><svg class="i"><use href="#i-search"/></svg>Search</div>
+          <div class="si"><span class="sp"></span><svg class="i"><use href="#i-folder"/></svg>Inbox<span class="n">3</span></div>
+          <div class="si"><span class="sp"></span><svg class="i"><use href="#i-smart"/></svg>This week<span class="n">4</span></div>
+          <div class="si sel"><svg class="i ch"><use href="#i-chev-d"/></svg><svg class="i"><use href="#i-folder"/></svg>Projects<span class="n">5</span></div>
+          <div class="si l1"><span class="sp"></span><svg class="i"><use href="#i-smart"/></svg>Waiting<span class="n">1</span></div>
+          <div class="si l1"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Website relaunch<span class="n">6</span></div>
+          <div class="si l1"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Garden shed<span class="n">3</span></div>
+          <div class="si l1"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Notes app<span class="n">12</span></div>
+          <div class="si"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Areas</div>
+          <div class="si"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Resources</div>
+          <div class="si"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Archive</div>
+          <div class="h">Tags</div>
+          <div class="cs"><span class="chip clay">work</span><span class="chip moss">home</span><span class="chip olive">garden</span><span class="chip ochre">errands</span><span class="chip slate">money</span><span class="chip sage">side project</span><span class="chip rose">repairs</span></div>
+        </div>
+        <div class="main">
+          <div class="crumb">Notes / Projects</div>
+          <div class="dh1">Projects</div>
+          <p class="dindex">Everything with a finish line. Each project is a folder, and its status lives on the folder's own note, so it lands in the right column. Review on Sundays; anything stuck for a month goes to Archive.</p>
+          <div class="dtools">
+            <span class="seg"><span><svg class="i"><use href="#i-list"/></svg>List</span><span class="on"><svg class="i"><use href="#i-board"/></svg>Board</span></span>
+            <span class="tool">Group <b>Status</b></span>
+            <span class="tool"><svg class="i"><use href="#i-sort"/></svg>Due</span>
+            <span class="tool"><svg class="i"><use href="#i-sliders"/></svg>Filter</span>
+            <span class="dsrch"><svg class="i"><use href="#i-search"/></svg>Search Projects</span>
+            <span class="dbtn"><svg class="i"><use href="#i-plus"/></svg>New</span>
+          </div>
+          <div class="dboard">
+            <div class="dcol">
+              <div class="colh"><span class="dot slate"></span>Planning<span class="n">1</span></div>
+              <div class="card"><div class="t"><svg class="i"><use href="#i-folder"/></svg>Garden shed</div><div class="m"><span>3 notes</span><span>Due Mar</span></div><div class="cs"><span class="chip olive">garden</span></div></div>
+              <div class="add"><svg class="i"><use href="#i-plus"/></svg>New</div>
+            </div>
+            <div class="dcol">
+              <div class="colh"><span class="dot ochre"></span>Active<span class="n">2</span></div>
+              <div class="card"><div class="t"><svg class="i"><use href="#i-folder"/></svg>Website relaunch</div><div class="m"><span>6 notes</span><span>Due 17 Dec</span></div><div class="cs"><span class="chip clay">work</span></div></div>
+              <div class="card"><div class="t"><svg class="i"><use href="#i-folder"/></svg>Notes app</div><div class="m"><span>12 notes</span></div><div class="cs"><span class="chip sage">side project</span></div></div>
+              <div class="add"><svg class="i"><use href="#i-plus"/></svg>New</div>
+            </div>
+            <div class="dcol">
+              <div class="colh"><span class="dot plum"></span>Waiting<span class="n">1</span></div>
+              <div class="card"><div class="t"><svg class="i nt"><use href="#i-note"/></svg>Tax return 2026</div><div class="m"><span>Due 31 Mar</span></div><div class="cs"><span class="chip slate">money</span></div></div>
+              <div class="add"><svg class="i"><use href="#i-plus"/></svg>New</div>
+            </div>
+            <div class="dcol">
+              <div class="colh"><span class="dot moss"></span>Done<span class="n">1</span></div>
+              <div class="card"><div class="t"><svg class="i nt"><use href="#i-note"/></svg>Kitchen lights</div><div class="m"><span>2 Dec</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <figcaption><b>6 · Desktop: a folder page with a Board.</b> The sidebar lists folders and smart folders only, like Apple Notes, and expands in place. Smart folders sit in the tree where they search: <i>Waiting</i> inside Projects searches Projects. On desktop the folder's note is edited right on the page. Tags at the bottom open a filter of everything with that tag.</figcaption>
+  </figure>
+
+  <!-- 7 · desktop smart folder list with columns -->
+  <figure class="dmock">
+    <div class="dwrap"><div class="desk short">
+      <div class="tbar"><i></i><i></i><i></i><span class="ttl">Notes</span></div>
+      <div class="dbody">
+        <div class="side">
+          <div class="dsearch"><svg class="i"><use href="#i-search"/></svg>Search</div>
+          <div class="si"><span class="sp"></span><svg class="i"><use href="#i-folder"/></svg>Inbox<span class="n">3</span></div>
+          <div class="si sel"><span class="sp"></span><svg class="i"><use href="#i-smart"/></svg>This week<span class="n">4</span></div>
+          <div class="si"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Projects<span class="n">5</span></div>
+          <div class="si"><svg class="i ch"><use href="#i-chev-d"/></svg><svg class="i"><use href="#i-folder"/></svg>Areas</div>
+          <div class="si l1"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Home<span class="n">12</span></div>
+          <div class="si l1"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Health<span class="n">7</span></div>
+          <div class="si l1"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Journal<span class="n">245</span></div>
+          <div class="si"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Resources</div>
+          <div class="si"><svg class="i ch"><use href="#i-chev-r"/></svg><svg class="i"><use href="#i-folder"/></svg>Archive</div>
+          <div class="h">Tags</div>
+          <div class="cs"><span class="chip clay">work</span><span class="chip moss">home</span><span class="chip olive">garden</span><span class="chip ochre">errands</span><span class="chip slate">money</span><span class="chip plum">health</span><span class="chip rose">repairs</span></div>
+        </div>
+        <div class="main">
+          <div class="crumb">Smart folder · searches everything</div>
+          <div class="dh1"><svg class="i"><use href="#i-smart"/></svg>This week</div>
+          <p class="dindex">Everything due in the next seven days.</p>
+          <div class="qchips"><span class="lab">Shows notes where</span><span class="fchip">Due is <b>within 7 days</b></span><span class="fchip">Status isn't <b>Done</b></span><span class="fchip add"><svg class="i"><use href="#i-plus"/></svg>Add</span></div>
+          <div class="dtools">
+            <span class="seg"><span class="on"><svg class="i"><use href="#i-list"/></svg>List</span><span><svg class="i"><use href="#i-board"/></svg>Board</span></span>
+            <span class="tool">Columns <b>Folder, Status, Due, Tags</b></span>
+            <span class="dsrch"><svg class="i"><use href="#i-search"/></svg>Search This week</span>
+          </div>
+          <div class="dtable">
+            <div class="dtr h"><span>Title</span><span>Folder</span><span>Status</span><span>Due<svg class="i"><use href="#i-chev-d"/></svg></span><span>Tags</span><span>Edited</span></div>
+            <div class="dtr"><span class="tt"><svg class="i"><use href="#i-note"/></svg>Boiler service</span><span class="mu">Home</span><span><span class="chip st plum">Waiting</span></span><span>14 Dec</span><span class="cs"><span class="chip rose">repairs</span><span class="chip moss">home</span></span><span class="mu">Tue</span></div>
+            <div class="dtr"><span class="tt"><svg class="i"><use href="#i-note"/></svg>Book dentist</span><span class="mu">Health</span><span><span class="chip st slate">Planning</span></span><span>16 Dec</span><span class="cs"><span class="chip plum">health</span></span><span class="mu">Mon</span></div>
+            <div class="dtr"><span class="tt"><svg class="i fo"><use href="#i-folder"/></svg>Website relaunch</span><span class="mu">Projects</span><span><span class="chip st ochre">Active</span></span><span>17 Dec</span><span class="cs"><span class="chip clay">work</span></span><span class="mu">Today</span></div>
+            <div class="dtr"><span class="tt"><svg class="i"><use href="#i-note"/></svg>Christmas presents</span><span class="mu">Home</span><span><span class="chip st ochre">Active</span></span><span>18 Dec</span><span class="cs"><span class="chip ochre">errands</span></span><span class="mu">Yesterday</span></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <p class="narrow-hint">Desktop mockups shrink to fit; turn the phone sideways or zoom in for detail.</p>
+    <figcaption><b>7 · Desktop: a smart folder as a List with property columns.</b> This is the same List view as on a phone, with the folder's chosen properties as sortable columns. It replaces a separate Table view. The saved filter shows as chips you can edit. Website relaunch is a folder that matched through its own note.</figcaption>
+  </figure>
+</section>
+
+<main>
+  <h2>Spec</h2>
+
+  <h3>Folders and folder pages</h3>
+  <ul>
+    <li>Opening a folder shows its page: the name as a serif title, the folder's own note (<code>index.md</code>), then its contents in the folder's view.</li>
+    <li><b>Empty folder note:</b> one faint line, "Add a note to this folder", with no border or toolbar, so the page reads as a plain folder.</li>
+    <li><b>Written folder note:</b> shown up to three or four lines, then <i>More</i>, so a long project brief doesn't bury the contents. On phones it's a preview that opens in the normal note screen; on desktop it's edited in place (see hole 1).</li>
+    <li><b>Expand in place:</b> the chevron opens a subfolder inside the list; tapping the row opens its page. Which folders are open is remembered on each device and never synced.</li>
+    <li><b>Nesting</b> has no limit. On phones the indent stops growing after three levels, and deeper rows show a short path above them.</li>
+    <li><b>Order:</b> List shows subfolders first, then notes. On a board, subfolders are cards like notes.</li>
+    <li><b>A folder's own properties live on its note.</b> So a project can be a folder full of notes and still sit in the Active column of the Projects board. That's the PARA shape you already use.</li>
+    <li><b>Desktop:</b> a sidebar with folders and smart folders only, and one main pane with the folder page or a note.</li>
+  </ul>
+
+  <h3>Views</h3>
+  <ul>
+    <li><b>List</b> (default, as in Apple Notes): the title, then the date and first line of text, plus up to two chips. Pinned notes on top. When sorted by date it adds Today / Previous 7 days / month sections.</li>
+    <li><b>Board:</b> one column per value of a single-value property (select or checkbox). Dragging a card writes that property into the note's frontmatter. Column order belongs to the folder's view; values that aren't placed yet go at the end, and notes without a value collect in a "No status" column.</li>
+    <li><b>On phones,</b> columns page sideways, and long-pressing a card opens <i>Move to…</i>.</li>
+    <li><b>No Table.</b> On desktop, List shows the folder's chosen properties as right-aligned, sortable columns (mockup 7). That covers what a table does for notes, phones show the same properties as chips, and there's no desktop-only view to fall back from.</li>
+    <li>Smart folders get the same two views.</li>
+  </ul>
+
+  <h3>Settings and "apply to nested folders"</h3>
+  <ul>
+    <li>A folder's view has five settings: layout, board grouping, sort, shown properties and font.</li>
+    <li><b>Each setting is looked up in this order:</b> set on this folder → set on the nearest parent that applies to nested folders → the global default.</li>
+    <li><b>"Apply to nested folders" is a switch stored on the folder.</b> Turning it on first names any folders below with their own settings and asks: <i>Replace theirs</i> or <i>Keep theirs</i>.</li>
+    <li><b>Global</b> is the top folder, which always applies to nested folders. You edit it in Settings → Defaults.</li>
+    <li><b>A board with nothing to group by shows as a list.</b> If a board reaches a folder whose notes don't use the grouping property, it shows a List with a hint, not one "No status" column.</li>
+    <li>Filters aren't part of this, and neither are open folders or scroll positions, which stay on each device.</li>
+  </ul>
+  <p class="why"><b>Why a stored switch:</b> copying settings down misses subfolders you create later. Making every folder follow its parent goes wrong the other way: Website relaunch would become a board just because Projects is one.</p>
+<pre><code>Notes                  List · Sans               <span class="c">global</span>
+├─ Journal             Serif · applies to nested
+│  ├─ 2025             <span class="c">← Serif, from Journal</span>
+│  └─ Travel           <span class="c">← Serif, from Journal</span>
+└─ Projects            Board by Status           <span class="c">this folder only</span>
+   └─ Website relaunch <span class="c">← List, from Notes</span></code></pre>
+
+  <h3>Sort and filter</h3>
+  <ul>
+    <li><b>Sort:</b> Date edited, Date created, Title or any property, in either direction. Sorting by date adds the date sections.</li>
+    <li><b>Filter:</b> search within the folder, plus chips. Tag is / isn't. Property is / isn't / is empty / before / after / within N days. Created or edited within N days.</li>
+    <li><b>Logic:</b> values of the same property combine with OR, different properties with AND. The UI has no nested groups; agents can write them in YAML.</li>
+    <li><b>Include subfolders</b> flattens the folder and everything under it into one list.</li>
+    <li><b>Filters are temporary.</b> They clear when you leave the folder, and <i>Save as smart folder</i> keeps them. Folders stay plain folders, and every saved filter lives in one kind of place.</li>
+  </ul>
+
+  <h3>Smart folders</h3>
+  <ul>
+    <li>A Markdown file with a <code>query:</code> in its frontmatter, shown with a ✦ folder icon. It can sit anywhere in the tree.</li>
+    <li><b>It searches where it sits:</b> by default its parent folder and everything below it. <i>Waiting</i> inside Projects means waiting projects; at the top it means everything.</li>
+    <li>Its body is its own note, shown on top like a folder's.</li>
+    <li>Results can include folders, matched through their notes, and those expand in place as usual. A smart folder never matches itself or other smart folders.</li>
+    <li><b>A new note made inside a smart folder</b> goes into the folder it searches (Inbox when it searches everything) with the values its filters imply, such as <code>status: Waiting</code>, so it shows up where you made it.</li>
+    <li><b>A board in a smart folder:</b> a drag can move a card out of the query, for example to Done in "not done". The card fades out with Undo instead of vanishing.</li>
+  </ul>
+
+  <h3 id="properties">Properties and tags</h3>
+  <p><b>How Obsidian Bases does it</b></p>
+  <ul>
+    <li>Property values live only in each note's YAML frontmatter.</li>
+    <li><b>Types are vault-wide: one name, one type.</b> Once <code>status</code> is a type, it's that type in every note. Obsidian keeps the types you set by hand in <code>.obsidian/types.json</code> and guesses the rest from the values. Its types are Text, List, Number, Checkbox, Date, Date &amp; time and Tags.</li>
+    <li><b>A base is a saved query, not a container.</b> A <code>.base</code> file (YAML) holds filters, formulas, display names and views (table, cards, list). It doesn't own notes; its scope is a filter such as <code>file.inFolder("Projects")</code>.</li>
+    <li>So Obsidian is schema-free notes, one global list of types, and saved queries, which are your smart folders. What it lacks is a folder saying "these are my fields", the part of Notion you'd miss.</li>
+  </ul>
+  <p><b>Why Notion's per-database approach doesn't transfer.</b> In Notion each database owns its pages and declares their fields. That works because a page belongs to exactly one database, and databases neither nest nor pull from each other. Your design has unlimited nesting and smart folders, so a per-folder schema has no good answer to three questions. Which schema applies in a smart folder that spans three folders? What happens to <code>status</code> when a note moves? Does <code>Projects/Client/Site</code> get the fields of <code>Projects</code>?</p>
+
+  <p><b>Recommendation: four layers, none written by hand</b></p>
+  <table class="rt">
+    <thead><tr><th>What</th><th>Lives in</th><th>Written by</th></tr></thead>
+    <tbody>
+      <tr><td data-label="What">Values</td><td data-label="Lives in">Each note's frontmatter</td><td data-label="Written by">You, agents, any text editor</td></tr>
+      <tr><td data-label="What">Types (name → type)</td><td data-label="Lives in"><code>.notes/vault.yml</code>, one line per property name</td><td data-label="Written by">The app, when a property is first created</td></tr>
+      <tr><td data-label="What">Which properties a folder shows</td><td data-label="Lives in">The folder's <code>view.show</code></td><td data-label="Written by">You, in the view sheet; follows "apply to nested"</td></tr>
+      <tr><td data-label="What">Colours of tags and choices</td><td data-label="Lives in"><code>.notes/vault.yml</code></td><td data-label="Written by">The app picks one from the name; you can change it</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>This removes your sync worry.</b> The one shared file is small and only the app writes it. Two devices adding different properties merge by key. If a value doesn't match its type, the value is kept and a warning shows, as in Obsidian.</li>
+    <li><b>What you keep from Notion:</b> a folder's chosen properties show as empty slots on new notes in it, in that order, and as card lines and columns.</li>
+    <li><b>Choice values aren't declared up front.</b> Suggestions come from values already in use, starting with the current folder, so Projects' Planning / Active / Done doesn't get Reading's "To read" mixed in. Board column order is a folder setting.</li>
+    <li><b>Types:</b> Text, Number, Date, Checkbox, Select, Multi-select and Link (to a note). Built in and read-only: Title, Created, Edited, Folder.</li>
+    <li><b>Tags are the built-in multi-select called <code>tags</code>.</b> A chip field sits under the title, and typing suggests existing tags, most used first; Enter creates a new one. Each tag gets one of eight earthy colours, picked from its name and changeable with a long press.</li>
+    <li><b>In v1, <code>#words</code> in the text stay plain text.</b> Treating them as tags as well means two places to add and remove a tag. Nested tags are out too; folders are the hierarchy.</li>
+    <li><b>In a note,</b> properties stay hidden until the first one is added. Then they sit in one compact line under the title, and tapping it shows them all.</li>
+  </ul>
+
+  <h3>On disk</h3>
+<pre><code>Notes/
+├─ .notes/vault.yml          <span class="c">property types, colours</span>
+├─ Inbox/
+├─ This week.md              <span class="c">smart folder</span>
+├─ Projects/
+│  ├─ index.md               <span class="c">the folder's note and view</span>
+│  ├─ Waiting.md             <span class="c">smart folder, searches Projects</span>
+│  ├─ Website relaunch/
+│  │  ├─ index.md            <span class="c">status: Active, so it's a card</span>
+│  │  └─ Launch checklist.md
+│  └─ Tax return 2026.md
+└─ Areas/Home/Boiler service.md</code></pre>
+  <div class="two">
+    <div>
+      <div class="fname">Projects/index.md</div>
+<pre><code>---
+<span class="k">view</span>:
+  layout: board
+  group: status
+  columns: [Planning, Active, Waiting, Done]
+  sort: due
+  show: [status, due, tags]
+---
+Everything with a finish line. Each
+project is a folder, and its status
+lives on the folder's own note.</code></pre>
+    </div>
+    <div>
+      <div class="fname">Projects/Website relaunch/index.md</div>
+<pre><code>---
+status: Active
+due: 2026-12-17
+tags: [work]
+created: 2026-11-02T09:14
+---
+Launch checklist, copy deck and
+the hosting notes live in here.</code></pre>
+    </div>
+    <div>
+      <div class="fname">This week.md</div>
+<pre><code>---
+<span class="k">query</span>:
+  where:
+    due: { within: 7d }
+    status: { not: Done }
+view:
+  show: [folder, status, due, tags]
+---
+Everything due in the next seven days.</code></pre>
+    </div>
+    <div>
+      <div class="fname">Areas/Home/Boiler service.md</div>
+<pre><code>---
+status: Waiting
+due: 2026-12-14
+tags: [repairs, home]
+created: 2026-12-02T18:40
+---
+# Boiler service
+
+Annual check booked for the 14th.
+
+- [x] Find last year's invoice
+- [ ] Clear the boiler cupboard</code></pre>
+    </div>
+    <div>
+      <div class="fname">Areas/Journal/index.md</div>
+<pre><code>---
+view:
+  sort: created
+  font: serif
+  <span class="k">nested</span>: true   <span class="c"># apply to nested folders</span>
+---</code></pre>
+    </div>
+    <div>
+      <div class="fname">.notes/vault.yml</div>
+<pre><code>properties:
+  status: select
+  due: date
+  effort: number
+colours:
+  tags: { work: clay, garden: olive }
+  status: { Active: ochre, Done: moss }</code></pre>
+    </div>
+  </div>
+  <ul>
+    <li>A note's first line is <code># Title</code> and the file name follows it (see hole 4). A folder's note has no title line; the folder name is its title.</li>
+    <li>A folder whose note you never wrote in, but whose view you changed, gets an <code>index.md</code> with frontmatter only (the Journal example). Its page still looks empty.</li>
+    <li>A single note can override the font with <code>font: mono</code> in its frontmatter.</li>
+  </ul>
+
+  <h3>Index and speed</h3>
+  <ul>
+    <li>Each device keeps a SQLite index built from the files. It's a cache: never synced, rebuilt from scratch if lost, and updated only for files whose content hash changed after a save or sync.</li>
+    <li><b>Paths stored as text keys make nesting free.</b> Everything under Projects is one range scan on the path index (<code>'Projects/' ≤ path &lt; 'Projects0'</code>, since <code>0</code> is the character after <code>/</code>). No recursive queries at any depth.</li>
+    <li><b>One narrow property table</b>, one row per value (a multi-select has several) with typed columns. Each filter chip is an indexed lookup, and a board is one <code>GROUP BY</code>.</li>
+    <li><b>Search</b> uses SQLite's built-in full-text index (FTS5).</li>
+    <li>The settings a folder actually uses are worked out by walking up its parents, cached per folder, and recalculated for a subtree when a setting changes.</li>
+  </ul>
+<pre><code>CREATE TABLE item (
+  id      INTEGER PRIMARY KEY,
+  path    TEXT UNIQUE,   <span class="c">-- 'Projects/Website relaunch'</span>
+  parent  TEXT,          <span class="c">-- 'Projects'</span>
+  kind    TEXT,          <span class="c">-- note | folder | smart</span>
+  title   TEXT,  snippet TEXT,
+  created INTEGER, edited INTEGER,
+  hash    TEXT           <span class="c">-- skip unchanged files</span>
+);
+CREATE TABLE prop (
+  item INTEGER REFERENCES item,
+  key  TEXT,
+  txt  TEXT,             <span class="c">-- text, select, tags, link</span>
+  num  REAL              <span class="c">-- number, checkbox, date</span>
+);
+CREATE INDEX prop_txt ON prop(key, txt);
+CREATE INDEX prop_num ON prop(key, num);
+CREATE VIRTUAL TABLE body USING fts5(title, text);
+
+<span class="c">-- under Projects, status is Waiting</span>
+SELECT i.* FROM item i JOIN prop p ON p.item = i.id
+WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
+  AND p.key = 'status' AND p.txt = 'Waiting';</code></pre>
+  <p class="muted">For a personal notes app (thousands of notes, not millions), these are index lookups rather than scans, so sorting and filtering can rerun on every keystroke.</p>
+
+  <h3 id="look">Look</h3>
+  <div class="pals">
+    <div class="pal theme-light">
+      <div class="ph">Paper · light</div>
+      <div class="sws">
+        <span class="sw"><i style="background:var(--paper)"></i>Paper</span>
+        <span class="sw"><i style="background:var(--card)"></i>Card</span>
+        <span class="sw"><i style="background:var(--line)"></i>Line</span>
+        <span class="sw"><i style="background:var(--ink3)"></i>Faint</span>
+        <span class="sw"><i style="background:var(--ink)"></i>Ink</span>
+        <span class="sw"><i style="background:var(--accent)"></i>Accent</span>
+      </div>
+      <div class="cs"><span class="chip clay">clay</span><span class="chip ochre">ochre</span><span class="chip olive">olive</span><span class="chip moss">moss</span><span class="chip sage">sage</span><span class="chip slate">slate</span><span class="chip plum">plum</span><span class="chip rose">rose</span></div>
+      <div class="smp"><div class="st">Projects</div><p>Everything with a finish line.</p></div>
+    </div>
+    <div class="pal theme-dark">
+      <div class="ph">Charcoal · dark</div>
+      <div class="sws">
+        <span class="sw"><i style="background:var(--paper)"></i>Paper</span>
+        <span class="sw"><i style="background:var(--card)"></i>Card</span>
+        <span class="sw"><i style="background:var(--line)"></i>Line</span>
+        <span class="sw"><i style="background:var(--ink3)"></i>Faint</span>
+        <span class="sw"><i style="background:var(--ink)"></i>Ink</span>
+        <span class="sw"><i style="background:var(--accent)"></i>Accent</span>
+      </div>
+      <div class="cs"><span class="chip clay">clay</span><span class="chip ochre">ochre</span><span class="chip olive">olive</span><span class="chip moss">moss</span><span class="chip sage">sage</span><span class="chip slate">slate</span><span class="chip plum">plum</span><span class="chip rose">rose</span></div>
+      <div class="smp"><div class="st">Projects</div><p>Everything with a finish line.</p></div>
+    </div>
+  </div>
+  <div class="fonts">
+    <div class="font"><div class="fl">Serif · titles, always</div><div class="ft f-serif">Boiler service</div><div class="fb f-serif">Annual check booked for the 14th. Ask about the pressure drop.</div></div>
+    <div class="font"><div class="fl">Sans · default body</div><div class="ft f-sans">Boiler service</div><div class="fb f-sans">Annual check booked for the 14th. Ask about the pressure drop.</div></div>
+    <div class="font"><div class="fl">Mono · per folder or note</div><div class="ft f-mono">Boiler service</div><div class="fb f-mono">Annual check booked for the 14th. Ask about the pressure drop.</div></div>
+  </div>
+  <ul>
+    <li><b>Warm and muted:</b> paper and charcoal instead of white and black. One terracotta accent, used only for the main action, selection and the caret. Chips are tinted at about 15%.</li>
+    <li><b>Titles are always serif:</b> note titles, folder names, sheet headings. It's the app's signature.</li>
+    <li><b>The font setting changes the body text:</b> Serif, Sans (the default) or Mono, per folder (following "apply to nested") or per note. Headings inside a note follow the body font. I read "mini" in your message as mono.</li>
+    <li><b>OS defaults:</b> New York, SF and SF Mono on Apple devices; Noto Serif and Roboto on Android; on Linux, whatever the system's font settings pick (often DejaVu). See hole 11.</li>
+    <li><b>Motion:</b> only what explains a change. Expanding a folder or moving a card animates briefly; nothing else does.</li>
+  </ul>
+
+  <h3>MCP</h3>
+  <ul>
+    <li>Runs on the self-hosted server, which is always on. It writes into the server's git copy, so every agent change is a commit you can see and revert, and it reaches your devices like any other edit.</li>
+    <li><code>query</code> takes the same YAML as a smart folder, so an agent can also make a smart folder by writing a file.</li>
+    <li>Tokens can be limited to a folder, so a side-project agent only sees <code>Projects/</code>.</li>
+  </ul>
+  <table class="rt">
+    <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Tool"><code>search(text, in?)</code></td><td data-label="What it does">Full-text search; returns paths, titles and snippets</td></tr>
+      <tr><td data-label="Tool"><code>query(where, in?, sort?)</code></td><td data-label="What it does">A smart-folder query; returns items with their properties</td></tr>
+      <tr><td data-label="Tool"><code>list(folder)</code></td><td data-label="What it does">A folder's contents, its note and its view</td></tr>
+      <tr><td data-label="Tool"><code>read(path)</code></td><td data-label="What it does">A note as Markdown, with frontmatter</td></tr>
+      <tr><td data-label="Tool"><code>write(path, markdown)</code>, <code>append(path, text)</code></td><td data-label="What it does">Create or change a note</td></tr>
+      <tr><td data-label="Tool"><code>set_properties(path, values)</code></td><td data-label="What it does">Merge values into frontmatter, checking types against <code>vault.yml</code>. Moving a card is this call.</td></tr>
+      <tr><td data-label="Tool"><code>move(path, to)</code></td><td data-label="What it does">Rename or move, and rewrite links to it</td></tr>
+      <tr><td data-label="Tool"><code>vault()</code></td><td data-label="What it does">Property types, tags with counts, and the folder tree</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Holes and inconsistencies</h2>
+  <p class="muted">Roughly in order of how much they'd hurt if found late.</p>
+  <ol class="holes">
+    <li>
+      <h4>On phones, the folder page fights the editor.</h4>
+      <p>A note editor with a native list below it, in one scroll, means sizing the editor's WebView to its content, turning off its own scrolling and passing scroll and keyboard events across. That's the same kind of glue the spike just worked through: the Lexical header fix made the WebView page do its own scrolling. A long folder note would also bury the contents.</p>
+      <p class="fix">On phones, show the folder's note as a native, read-only preview (a few lines, then More) and edit it in the normal note screen. Desktop edits it in place.</p>
+    </li>
+    <li>
+      <h4>A per-folder schema can't survive your own features.</h4>
+      <p>Smart folders mix folders, notes move, and folders nest without limit. Each of these asks which schema wins, and Notion only avoids the question because its databases don't do any of them.</p>
+      <p class="fix">The four layers above: values in notes, types global by name, shown properties per folder, colours in one app-written file.</p>
+    </li>
+    <li>
+      <h4>"Apply to nested" as a one-off copy breaks later.</h4>
+      <p>A copy misses subfolders created afterwards, and changing the parent again doesn't reach the children. Making every folder follow its parent instead surprises you the other way.</p>
+      <p class="fix">A switch stored on the folder, plus the lookup order: this folder → nearest parent that applies to nested → global.</p>
+    </li>
+    <li>
+      <h4>Titles and file names can drift apart.</h4>
+      <p>Apple Notes uses the first line as the title, and Markdown files need a file name. If the two disagree, links break and agents get confused.</p>
+      <p class="fix">The first line is <code># Title</code>, and the file is renamed to match when you leave the note. The app and the MCP <code>move</code> tool rewrite links. A rename made outside the app is recognised by content hash.</p>
+    </li>
+    <li>
+      <h4>File dates are wrong after sync.</h4>
+      <p>Sync rewrites files, so on every other device their modification time becomes the sync time, and git doesn't store file times at all. "Date edited" and "Date created" would be right on one device only.</p>
+      <p class="fix">Write <code>created:</code> into frontmatter once and hide it. Take the edited time from the server's git history and send it with each sync.</p>
+    </li>
+    <li>
+      <h4>Manual order has no good home.</h4>
+      <p>Dragging cards up and down a column needs a stored order. An <code>order:</code> property rewrites notes and conflicts on every drag, and a list of names in the folder breaks when notes are renamed.</p>
+      <p class="fix">No manual order in v1: pin to top, and sort by a property or date. If you miss it, add an ordered list to the folder's view later.</p>
+    </li>
+    <li>
+      <h4>"Notes stay simple" vs. "filter by custom properties".</h4>
+      <p>The values have to live on notes, so the database does reach into them.</p>
+      <p class="fix">Apple Notes' rule: nothing appears until it's used. A note without properties looks exactly like a plain note.</p>
+    </li>
+    <li>
+      <h4>A desktop-only Table would make one synced setting mean different things per device.</h4>
+      <p class="fix">Drop Table; desktop List gets property columns.</p>
+    </li>
+    <li>
+      <h4>Boards can't group by tags.</h4>
+      <p>A note with two tags would sit in two columns, and a drag would have to guess which tag to remove.</p>
+      <p class="fix">Group by single-value properties only: select or checkbox.</p>
+    </li>
+    <li>
+      <h4>Smart folders need explicit rules for editing.</h4>
+      <p>Where a new note goes, what happens when a drag takes a card out of the query, and whether a smart folder can match itself.</p>
+      <p class="fix">Answered in the spec above; each one has to be built on purpose rather than fall out of the code.</p>
+    </li>
+    <li>
+      <h4>"OS default serif" is only elegant on Apple devices.</h4>
+      <p>Android gives Noto Serif and Linux usually DejaVu Serif. Chromium, which powers Android's WebView, doesn't support the <code>ui-serif</code> keyword, so the editor needs an explicit font list.</p>
+      <p class="fix">Bundle one open-licence serif for titles only, used off Apple devices. This page does that with Newsreader. Body text stays on OS fonts.</p>
+    </li>
+    <li>
+      <h4>MCP sees everything by default.</h4>
+      <p>Personal notes and agent access don't mix well.</p>
+      <p class="fix">Tokens limited to a folder, and agent writes as git commits you can revert.</p>
+    </li>
+  </ol>
+
+  <h2>Decisions for you</h2>
+  <div class="box">
+    <ol>
+      <li><b>Drop the Table view</b> and give desktop List property columns? <span class="muted">Recommended: yes.</span></li>
+      <li><b>No manual card order in v1,</b> with pinning and sorting instead? <span class="muted">Recommended: yes, and revisit if you miss it.</span></li>
+      <li><b>Folder note file name:</b> <code>index.md</code>, or the folder's own name (<code>Projects/Projects.md</code>, the Obsidian folder-notes convention, which is easier to spot in other apps)? <span class="muted">Recommended: <code>index.md</code>, because renaming a folder never touches it.</span></li>
+      <li><b>Bundle one serif for titles</b> on Android and Linux? <span class="muted">Recommended: yes, titles only.</span></li>
+    </ol>
+  </div>
+</main>
+
+<footer>
+  <hr style="margin:0 0 1.4em">
+  <b style="color:var(--ink2)">Sources</b>
+  <ul>
+    <li><a href="https://obsidian.md/help/bases/syntax">Obsidian Help: Bases syntax</a></li>
+    <li><a href="https://obsidian.md/help/bases/views">Obsidian Help: Bases views</a></li>
+    <li><a href="https://obsidian.md/help/properties">Obsidian Help: Properties</a></li>
+    <li><a href="https://www.dsebastien.net/the-complete-guide-to-obsidian-properties/">The Complete Guide to Obsidian Properties (types.json)</a></li>
+    <li><a href="https://forum.obsidian.md/t/not-all-properties-present-in-types-json/96646">Obsidian Forum: Not all properties present in types.json</a></li>
+  </ul>
+</footer>
+</body>
+</html>
