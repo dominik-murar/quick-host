@@ -396,7 +396,7 @@ footer ul{padding-left:1.1em}
 <main>
   <div class="eyebrow">Notes app · spec sketch · updated 12 December 2026</div>
   <h1>Folders that work like databases</h1>
-  <p class="lede">The explorer, its views, properties and tags, sync, and the look. Notes stay plain Markdown; everything database-like lives in how folders show them. Builds on the earlier plan: Expo on phones, Tauri on desktop, and peer-to-peer sync with any-sync and your own nodes. The editor is Lexical in a WebView on every platform, decided after the spike.</p>
+  <p class="lede">The explorer, its views, properties and tags, sync, and the look. Notes read as plain Markdown wherever they leave the app; everything database-like lives in how folders show them. Builds on the earlier plan: Expo on phones, Tauri on desktop, and peer-to-peer sync with any-sync and your own nodes. The editor is Lexical in a WebView on every platform, decided after the spike.</p>
 
   <h2>The short version</h2>
   <div class="box">
@@ -410,14 +410,14 @@ footer ul{padding-left:1.1em}
       <li><b>Filters are temporary. Saving one makes a smart folder.</b></li>
       <li><b>No Table view.</b> On desktop, List shows the folder's properties as columns.</li>
       <li><b>Moving a long section to its own page turns the note into a folder.</b> Notes never contain notes, so there are only two kinds of thing: notes and folders.</li>
-      <li><b>Sync is any-sync, peer to peer.</b> Each note is its own encrypted history of Markdown edits, synced directly over Wi‑Fi or through your own nodes. Merging stays a three-way merge on the text, with no CRDT.</li>
+      <li><b>Sync is any-sync, peer to peer, through Anytype's any-sync-sdk.</b> Each note is an encrypted history of Yjs updates from the editor, synced directly over Wi‑Fi or through your own nodes. Yjs merges edits from different devices, even in the same paragraph, so there are no conflicts to sort out.</li>
       <li><b>Lexical in a WebView everywhere, quick capture included.</b> Real use will show whether capture needs anything faster.</li>
     </ol>
   </div>
 
   <h2>Six concepts</h2>
   <div class="concepts">
-    <div class="concept"><h4>Note</h4><p>Markdown text. Its first line is the title. Properties and tags only appear once you add one.</p><code>Boiler service.md</code></div>
+    <div class="concept"><h4>Note</h4><p>Text that reads as Markdown. Its first line is the title. Properties and tags only appear once you add one.</p><code>Boiler service.md</code></div>
     <div class="concept"><h4>Folder</h4><p>Holds notes and folders, nesting without limit. It can have text of its own, shown in Page view.</p><code>Spec/index.md</code></div>
     <div class="concept"><h4>Smart folder</h4><p>A saved filter that looks and behaves like a folder but holds nothing. It gathers notes from where it sits, downwards.</p><code>This week.md</code> <span class="muted">with</span> <code>query:</code></div>
     <div class="concept"><h4>Tag</h4><p>A coloured label, suggested from the tags you've already used.</p><code>tags: [garden]</code></div>
@@ -505,7 +505,7 @@ footer ul{padding-left:1.1em}
         <div class="nav"><span class="lft"><span class="back"><svg class="i"><use href="#i-back"/></svg></span><span class="undo"><svg class="i"><use href="#i-undo"/></svg></span></span><span class="rgt"><span class="acts"><svg class="i"><use href="#i-share"/></svg><svg class="i"><use href="#i-more"/></svg></span><span class="done"><svg class="i"><use href="#i-check"/></svg></span></span></div>
         <div class="scr">
           <div class="ptitle">Spec</div>
-          <p class="pt">The feel of Apple Notes, on plain Markdown.</p>
+          <p class="pt">The feel of Apple Notes, readable as plain Markdown.</p>
           <div class="eh">Goals</div>
           <p class="pt">Offline first. Fast on a phone. Nothing to keep in sync by hand.</p>
           <div style="height:52px"></div>
@@ -530,12 +530,12 @@ footer ul{padding-left:1.1em}
         <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg></span><span class="acts"><svg class="i"><use href="#i-share"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
         <div class="scr">
           <div class="ptitle">Spec</div>
-          <p class="pt">The feel of Apple Notes, on plain Markdown.</p>
+          <p class="pt">The feel of Apple Notes, readable as plain Markdown.</p>
           <div class="eh">Goals</div>
           <p class="pt">Offline first. Fast on a phone. Nothing to keep in sync by hand.</p>
           <div class="pb"><svg class="i"><use href="#i-note"/></svg><b>Editor</b></div>
           <div class="eh">Sync</div>
-          <p class="pt">any-sync: straight over Wi‑Fi, through my own nodes when away. Conflicts show both versions side by side.</p>
+          <p class="pt">any-sync: straight over Wi‑Fi, through my own nodes when away. Offline edits on two devices merge.</p>
           <div class="pb"><svg class="i"><use href="#i-note"/></svg><b>Server and MCP</b></div>
           <div class="eh fold">Look</div>
         </div>
@@ -889,25 +889,27 @@ footer ul{padding-left:1.1em}
   <h3 id="sync">Sync: any-sync</h3>
   <ul>
     <li><b>Peer to peer first.</b> Devices on the same Wi‑Fi sync directly; elsewhere, changes go through your own self-hosted any-sync nodes. Everything is end-to-end encrypted, so the nodes keep changes they can't read.</li>
-    <li><b>Each note, folder and smart folder is an any-sync object:</b> a history of signed changes. A change carries a patch to the Markdown text, plus any new name, parent folder or kind. A full copy of the text goes in now and then, so opening a note never replays its whole history. Typing makes one change per pause, not one per keystroke.</li>
-    <li><b>Merging stays a three-way merge on the text, with no CRDT.</b> Two devices that edited offline leave two branches, and the history shows where they split, so each device merges from that point. When both changed the same lines, both versions are kept and the note shows them side by side. This only works if every device merges the same way (hole 2).</li>
+    <li><b>Built on <a href="https://github.com/anyproto/any-sync-sdk">any-sync-sdk</a>,</b> Anytype's own Go SDK over any-sync (MIT, and the base of their new Any database). It brings objects with typed properties, queries that update live, version history, files, account keys from a recovery phrase, and direct sync over Wi‑Fi and the internet. That's most of what this spec planned to write by hand on raw any-sync.</li>
+    <li><b>Each note, folder and smart folder is an object with properties:</b> its name, parent folder, kind, view and your own properties. Each property merges on its own, and tags merge as a set, so tagging a note on two devices keeps both tags.</li>
+    <li><b>A note's text is a Yjs document,</b> written by Lexical's Yjs binding (<code>@lexical/y</code>). Typing makes one Yjs update per pause, saved as one record on the note, and every device that has the same updates shows the same text, whatever order they arrived in. Now and then a device folds a note's updates into one, so opening a note stays fast.</li>
+    <li><b>No conflicts to sort out.</b> Yjs keeps both sides' typing, even in the same paragraph. The one case it handles badly is moving a block while someone types in it on another device: the typing stays at the old place or is lost.</li>
     <li><b>Links and moves use IDs.</b> A note's place is its parent folder's ID, and a link holds the target's ID. Moving or renaming is one change to one object and never edits other notes. Wherever Markdown leaves the app, in the Markdown copy and through MCP, links are written as relative paths.</li>
     <li><b>Created, Edited and Edited by come from the history,</b> so they match on every device, and agent edits show as the agent's.</li>
-    <li><b>A space is a vault.</b> any-sync grants access per space, so sharing a folder with someone means giving it a space of its own (hole 3).</li>
+    <li><b>A space is a vault.</b> any-sync grants access per space, so sharing a folder with someone means giving it a space of its own (hole 4).</li>
     <li><b>Phones sync only while the app is open;</b> iOS doesn't keep peer connections alive in the background. Two phones on the same Wi‑Fi only meet when both are open, so the always-on server is what makes sync feel automatic. Wi‑Fi is the fast path, not the only one.</li>
   </ul>
   <table class="rt">
     <thead><tr><th>Where</th><th>What runs</th></tr></thead>
     <tbody>
-      <tr><td data-label="Where">Every device</td><td data-label="What runs">One Go core that owns sync, storage, merging, the index and queries. The interface only asks it for lists and notes.</td></tr>
+      <tr><td data-label="Where">Every device</td><td data-label="What runs">One Go core, built on any-sync-sdk, that owns sync, storage, the index and queries. The interface only asks it for lists and notes. Note text is the exception: only Lexical code reads it (hole 2).</td></tr>
       <tr><td data-label="Where">Phones</td><td data-label="What runs">The core built with gomobile into an Expo native module, the way Anytype ships its own</td></tr>
       <tr><td data-label="Where">Desktop</td><td data-label="What runs">The core as a sidecar process next to Tauri</td></tr>
-      <tr><td data-label="Where">Server</td><td data-label="What runs">The any-sync nodes from Anytype's docker-compose setup: a coordinator with MongoDB, three sync nodes, a file node with Garage and Redis for images and attachments, and a consensus node. Next to them, a headless peer running the core: a member of the space, like Anytype's own anytype-cli, which runs MCP and writes the Markdown copy.</td></tr>
+      <tr><td data-label="Where">Server</td><td data-label="What runs">The any-sync nodes from Anytype's docker-compose setup: a coordinator with MongoDB, three sync nodes, a file node with Garage and Redis for images and attachments, and a consensus node. Next to them, a headless peer running the core, with Node for reading and editing note text: a member of the space, like Anytype's own anytype-cli, which runs MCP and writes the Markdown copy.</td></tr>
     </tbody>
   </table>
 
   <h3>The Markdown copy</h3>
-  <p>The server's peer writes each space out as a folder of plain Markdown files and commits it to git after each sync, so there's always a backup you can read without the app. In v1 it's read-only (decision 6). The rest of this spec names things the way the copy does, such as <code>index.md</code>.</p>
+  <p>The server's peer writes each space out as a folder of plain Markdown files and commits it to git after each sync, so there's always a backup you can read without the app. In v1 it's read-only and only on the server. The rest of this spec names things the way the copy does, such as <code>index.md</code>.</p>
 <pre><code>Notes/
 ├─ .notes/vault.yml          <span class="c">property types, colours</span>
 ├─ Inbox/
@@ -1013,7 +1015,7 @@ colours:
     </div>
   </div>
   <ul>
-    <li>A note's first line is <code># Title</code> and the file name follows it (see hole 7). A folder's text has no title line; the folder name is its title.</li>
+    <li>A note's first line is <code># Title</code> and the file name follows it (see hole 8). A folder's text has no title line; the folder name is its title.</li>
     <li>A folder you never wrote in, but whose view you changed, gets an <code>index.md</code> with frontmatter only (the Journal example).</li>
     <li><b>Page links are plain Markdown links on a line of their own,</b> like <code>[Editor](Editor.md)</code>, so other apps and GitHub show them as working links. A link inside a sentence stays an ordinary link. Inside sync, both kinds hold the note's ID.</li>
     <li>A single note can override the font with <code>font: mono</code> in its frontmatter.</li>
@@ -1021,7 +1023,7 @@ colours:
 
   <h3>Index and speed</h3>
   <ul>
-    <li>Each device keeps a SQLite index, built by the Go core from the notes it holds. It's a cache: never synced, rebuilt from scratch if lost, and updated only for notes with new changes.</li>
+    <li>Each device keeps a local index. It's a cache: never synced, rebuilt from scratch if lost, and updated only for notes with new changes. any-sync-sdk already keeps properties queryable with live updates; the Go core adds the folder paths and the full-text index below, with the text read out by Lexical (hole 2).</li>
     <li><b>Paths stored as text keys make nesting free.</b> Everything under Projects is one range scan on the path index (<code>'Projects/' ≤ path &lt; 'Projects0'</code>, since <code>0</code> is the character after <code>/</code>). No recursive queries at any depth.</li>
     <li><b>One narrow property table</b>, one row per value (a multi-select has several) with typed columns. Each filter chip is an indexed lookup, and a board is one <code>GROUP BY</code>.</li>
     <li><b>Search</b> uses SQLite's built-in full-text index (FTS5).</li>
@@ -1056,6 +1058,7 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
   <h3 id="editor">Editor and quick capture</h3>
   <ul>
     <li><b>Lexical in a WebView on every platform, quick capture included.</b> Decided after the spike. One WebView stays loaded and moves between screens, so a note opens in about 50–100 ms; the first open after launch took 100–380 ms.</li>
+    <li><b>Bound to Yjs with <code>@lexical/y</code>,</b> Lexical's newer Yjs binding (in the Lexical version the spike uses). It needs no React, reads notes headless for the index, and has a server API that MCP uses to edit a note the way a person would, so an agent's edit merges with your typing.</li>
     <li><b>Quick capture</b> opens a new note in Inbox in that same WebView, with the keyboard up.</li>
     <li><b>What real use has to show:</b> whether capture feels instant right after launch, and whether text typed in the first moment is ever lost, the problem you had with Anytype. If it falls short, the fallback is a plain native text field for capture only, moved into Lexical when you leave it.</li>
     <li><b>Still open from the spike:</b> recovering when iOS kills the WebView in the background, a note of about 1,000 blocks, a cheap Android phone, and a callout and a table saved to Markdown and loaded back.</li>
@@ -1101,7 +1104,7 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
     <li><b>Nine pastel colours,</b> Notion's set tuned warmer: grey, brown, orange, yellow, green, blue, purple, pink and red. Each has a text colour and a background, used for coloured text, highlights, callouts, tags and choices. It's one palette everywhere, so a yellow tag and a yellow highlight match. Every text colour keeps at least 3.5:1 contrast against its own background.</li>
     <li><b>Titles are always serif:</b> note titles, folder names, sheet headings. It's the app's signature. Headings inside a note are bold, in the note's own font.</li>
     <li><b>The font setting changes the body text:</b> Serif, Sans (the default) or Mono, per folder (following "apply to nested") or per note. I read "mini" in your message as mono.</li>
-    <li><b>OS defaults:</b> New York, SF and SF Mono on Apple devices; Noto Serif and Roboto on Android; on Linux, whatever the system's font settings pick (often DejaVu). See hole 13.</li>
+    <li><b>OS defaults:</b> New York, SF and SF Mono on Apple devices; Noto Serif and Roboto on Android; on Linux, whatever the system's font settings pick (often DejaVu). See hole 14.</li>
     <li><b>Motion:</b> only what explains a change. Expanding a folder or moving a card animates briefly; nothing else does.</li>
   </ul>
   <p><b>The iOS editor takes its layout and controls from Apple Notes, as your Anytype fork does</b> (mockups 4–6):</p>
@@ -1117,7 +1120,7 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
 
   <h3>MCP</h3>
   <ul>
-    <li>Runs on the server's headless peer: the Go core, always on, as its own member of the space. Agent edits are signed as the agent's, show in a note's history, can be reverted, and reach your devices like any other edit.</li>
+    <li>Runs on the server's headless peer: the Go core, always on, as its own member of the space, with Node reading and editing note text through <code>@lexical/y</code>'s server API. Agent edits are signed as the agent's, show in a note's history, can be reverted, and reach your devices like any other edit.</li>
     <li><code>query</code> takes the same YAML as a smart folder, so an agent can also make a smart folder by writing a note.</li>
     <li>Tokens can be limited to a folder, so a side-project agent only sees <code>Projects/</code>.</li>
   </ul>
@@ -1128,7 +1131,7 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
       <tr><td data-label="Tool"><code>query(where, in?, sort?)</code></td><td data-label="What it does">A smart-folder query; returns items with their properties</td></tr>
       <tr><td data-label="Tool"><code>list(folder)</code></td><td data-label="What it does">A folder's contents, its text and its view</td></tr>
       <tr><td data-label="Tool"><code>read(path)</code></td><td data-label="What it does">A note as Markdown, with frontmatter</td></tr>
-      <tr><td data-label="Tool"><code>write(path, markdown)</code>, <code>append(path, text)</code></td><td data-label="What it does">Create or change a note</td></tr>
+      <tr><td data-label="Tool"><code>write(path, markdown)</code>, <code>append(path, text)</code></td><td data-label="What it does">Create or change a note. A change is applied as edits to the text, so it merges with typing elsewhere</td></tr>
       <tr><td data-label="Tool"><code>set_properties(path, values)</code></td><td data-label="What it does">Merge values into frontmatter, checking types against <code>vault.yml</code>. Moving a card is this call.</td></tr>
       <tr><td data-label="Tool"><code>move(path, to)</code></td><td data-label="What it does">Rename or move; links follow, because they hold IDs</td></tr>
       <tr><td data-label="Tool"><code>vault()</code></td><td data-label="What it does">Property types, tags with counts, and the folder tree</td></tr>
@@ -1139,14 +1142,19 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
   <p class="muted">Roughly in order of how much they'd hurt if found late.</p>
   <ol class="holes">
     <li>
-      <h4>any-sync is a Go library with one real user.</h4>
-      <p>Anytype is the only big app built on it. Its docs say little about building your own objects on top, and the code that shows how is in anytype-heart, which is under Anytype's source-available licence, not MIT. Anytype says its rebuild, Anytwo, still uses any-sync, but plans can change. Phones need gomobile bindings and desktop a sidecar process.</p>
-      <p class="fix">Keep any-sync behind a small interface in the Go core (add a change, read a history, hear about new ones), pin a version, and be ready to keep a fork. Spike it before building anything else: two phones and a laptop editing one note over Wi‑Fi and through your nodes, including a conflict.</p>
+      <h4>any-sync-sdk is young.</h4>
+      <p>It started in February 2026 and isn't at 1.0. Any, Anytype's database built on it, warns that APIs and data formats can still change without a migration, and few other apps use it yet. It also only creates the newer <code>any.*</code> kind of space, which your self-hosted coordinator has to accept.</p>
+      <p class="fix">Pin a version and keep the SDK behind a small interface in the Go core. The server's Markdown copy is the backup that never depends on it. Spike it before building anything else: two peers and a phone editing one note over Wi‑Fi and through your nodes, offline on both sides.</p>
     </li>
     <li>
-      <h4>Every device has to merge the same way.</h4>
-      <p>No device writes down the result of a merge; each one works it out from the history. If two devices ever merge the same branches differently, say after a library update or because they saw changes in a different order, their copies drift apart and nobody notices.</p>
-      <p class="fix">Merge only in the Go core, so it's the same code everywhere, and take branches in order of change ID. Each change records a hash of the text it was based on, so a device that got a different result notices and shows a conflict instead of drifting.</p>
+      <h4>Only JavaScript can read a note.</h4>
+      <p>The text is stored as Yjs updates in Lexical's own layout. The Go core can store and sync them but not read them, yet search, the Markdown copy and MCP all need the text.</p>
+      <p class="fix">Each device reads changed notes in the background with the same Lexical code the editor uses: the WebView on phones, Node on the server. The result (title, plain text, Markdown, links) goes into the local index and never back into sync.</p>
+    </li>
+    <li>
+      <h4>The Yjs binding is experimental.</h4>
+      <p><code>@lexical/y</code> is marked experimental, and Yjs 14 underneath it is a release candidate. A later release may stop reading an older document layout, and notes stored in it then need a migration.</p>
+      <p class="fix">Pin both. Each note records its layout version, so an older app opens a newer note read-only instead of breaking it, and the Markdown copy is the way out. The stable <code>@lexical/yjs</code> stays the fallback if the spike goes badly.</p>
     </li>
     <li>
       <h4>Sharing works per space, not per folder.</h4>
@@ -1156,7 +1164,7 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
     <li>
       <h4>Moving a section to its own page changes what the note is.</h4>
       <p>The note becomes a folder: its row moves to the folders in its parent, and in the Markdown copy <code>Spec.md</code> becomes <code>Spec/index.md</code>.</p>
-      <p class="fix">The new note is created first, then one change to Spec makes it a folder and replaces the section with a link. Links point at IDs, so no other note changes. The undo message says "Spec is now a folder", so the change is never silent.</p>
+      <p class="fix">The new note is created first, then Spec becomes a folder and the section becomes a link. Links point at IDs, so no other note changes. The undo message says "Spec is now a folder", so the change is never silent. Typing into that section on another device at the same moment stays behind in Spec, which for one person is rare.</p>
     </li>
     <li>
       <h4>A per-folder schema can't survive your own features.</h4>
@@ -1216,8 +1224,8 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
       <li><b>No manual card order in v1,</b> with pinning and sorting instead? <span class="muted">Recommended: yes, and revisit if you miss it.</span></li>
       <li><b>File for a folder's text:</b> <code>index.md</code>, or the folder's own name (<code>Spec/Spec.md</code>, the Obsidian folder-notes convention, which is easier to spot in other apps)? <span class="muted">Recommended: <code>index.md</code>, because renaming a folder never touches it.</span></li>
       <li><b>Bundle one serif for titles</b> on Android and Linux? <span class="muted">Recommended: yes, titles only.</span></li>
-      <li><b>What an any-sync change carries:</b> a patch to the Markdown text, or a Yjs update from Lexical's collaboration plugin? <span class="muted">Recommended: Markdown patches. The Go core, MCP and the Markdown copy then only handle text, and the server needs no JavaScript. Yjs merges better when two people type in the same paragraph at once, which is rare in personal notes.</span></li>
-      <li><b>Markdown copy read-only and on the server only in v1,</b> with agents going through MCP? <span class="muted">Recommended: yes. Editing the files from outside the app, on desktop, can come later.</span></li>
+      <li><b>What an any-sync change carries:</b> a patch to the Markdown text, or a Yjs update? <span class="muted">Decided: Yjs updates, through <code>@lexical/y</code>.</span></li>
+      <li><b>Markdown copy read-only and on the server only in v1,</b> with agents going through MCP? <span class="muted">Decided: yes. Editing the files from outside the app can come later.</span></li>
     </ol>
   </div>
 </main>
@@ -1234,6 +1242,10 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
     <li><a href="https://github.com/anyproto/any-sync">anyproto/any-sync</a></li>
     <li><a href="https://github.com/anyproto/any-sync-dockercompose">anyproto/any-sync-dockercompose</a></li>
     <li><a href="https://developers.anytype.io/docs/examples/featured/cli">Anytype CLI: a headless peer for servers</a></li>
+    <li><a href="https://github.com/anyproto/any-sync-sdk">anyproto/any-sync-sdk</a></li>
+    <li><a href="https://github.com/anyproto/any">anyproto/any: Any, a local-first database on any-sync-sdk</a></li>
+    <li><a href="https://lexical.dev/docs/collaboration/y">Lexical: Yjs 14 (@lexical/y)</a></li>
+    <li><a href="https://lexical.dev/docs/collaboration/y-server">Lexical: server-side editing with @lexical/y</a></li>
   </ul>
 </footer>
 </body>

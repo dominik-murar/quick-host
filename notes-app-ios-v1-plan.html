@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes app · iOS v1 build plan</title>
+<meta name="description" content="Build plan for the first iPhone version of a Markdown notes app on any-sync-sdk, Lexical and Yjs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:#FAFAF9;--card:#FFFFFF;--fill:rgba(60,55,50,.07);--line:#E6E4E1;
+  --ink:#434343;--ink2:#7A7874;--ink3:#A9A6A2;
+  --accent:#9C5333;--accent-soft:rgba(156,83,51,.12);
+  --green:#57784A;--green-bg:#ECF2E8;--yellow:#9E7A1F;--yellow-bg:#F9F1D9;--blue:#4A7190;--blue-bg:#E7EFF4;
+  --serif:ui-serif,"New York","Newsreader","Iowan Old Style",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#0D0D0D;--card:#1C1C1B;--fill:rgba(255,255,255,.08);--line:#2E2D2B;
+  --ink:#CCCCCC;--ink2:#9A9894;--ink3:#6D6B68;
+  --accent:#D38D66;--accent-soft:rgba(211,141,102,.16);
+  --green:#93B282;--green-bg:#25311F;--yellow:#D6B05E;--yellow-bg:#433820;--blue:#88AAC4;--blue-bg:#1C2C38;
+}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:56px 20px 40px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.012em;line-height:1.15;color:var(--ink)}
+h1{font-size:clamp(36px,6.4vw,56px);margin:.25em 0 .3em}
+h2{font-size:clamp(27px,4.4vw,36px);margin:2.2em 0 .5em}
+h3{font-size:22px;margin:1.9em 0 .45em}
+p{margin:.6em 0}
+ul,ol{padding-left:1.25em}
+li{margin:.35em 0}
+li::marker{color:var(--ink3)}
+a{color:var(--accent);text-underline-offset:2px}
+.eyebrow{font:600 12px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:19px;line-height:1.55;color:var(--ink2);max-width:40em}
+.muted{color:var(--ink2)}
+code{font:.86em var(--mono);background:var(--fill);padding:.12em .38em;border-radius:5px;overflow-wrap:anywhere}
+pre{font:12.5px/1.55 var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:.8em 0;color:var(--ink)}
+pre code{background:none;padding:0;font:inherit}
+pre .c{color:var(--ink3)}
+pre .k{color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+.box ol{margin:.4em 0 0}
+.box li{margin:.55em 0}
+table.rt{width:100%;border-collapse:collapse;font-size:15px;margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rt th{text-align:left;font:600 12px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);padding:10px 14px;border-bottom:1px solid var(--line)}
+.rt td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.rt tr:last-child td{border-bottom:0}
+.rt td:first-child{font-weight:600;width:24%}
+@media (max-width:640px){
+  table.rt,.rt thead,.rt tbody,.rt tr,.rt td{display:block;width:100%;box-sizing:border-box}
+  .rt thead{display:none}
+  .rt tr{border-bottom:1px solid var(--line);padding:6px 0}
+  .rt tr:last-child{border-bottom:0}
+  .rt td{border:0;padding:4px 14px;width:auto!important}
+  .rt td::before{content:attr(data-label);display:block;font:600 11px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+  .box{padding:16px 18px}
+}
+.finds{display:grid;gap:12px;margin:1em 0}
+.find{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 18px}
+.find h4{margin:0 0 4px;font:600 16.5px/1.4 var(--sans)}
+.find p{margin:.35em 0;font-size:15px;line-height:1.55;color:var(--ink2)}
+.find p.so{color:var(--ink)}
+.find p.so::before{content:"So  ";font-weight:600;color:var(--green)}
+.ms{counter-reset:m;list-style:none;padding:0;margin:1em 0;display:grid;gap:14px}
+.ms>li{counter-increment:m;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 14px 62px;position:relative;margin:0}
+.ms>li::before{content:"M" counter(m);position:absolute;left:16px;top:16px;width:32px;height:27px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font:600 13px/27px var(--sans);text-align:center}
+.ms.from0{counter-reset:m -1}
+.ms h4{margin:0 0 2px;font:600 17px/1.4 var(--sans)}
+.ms .why{margin:0 0 .4em;color:var(--ink2);font-size:15px}
+.ms ul{margin:.3em 0;font-size:15px}
+.ms li li{margin:.25em 0}
+.done{margin:.6em 0 0;font-size:15px;padding:8px 12px;border-radius:10px;background:var(--green-bg);color:var(--ink)}
+.done b{color:var(--green)}
+.tag{display:inline-block;font:600 11px/1.6 var(--sans);letter-spacing:.04em;padding:0 7px;border-radius:6px;vertical-align:1px;margin-right:4px}
+.tag.mac{background:var(--blue-bg);color:var(--blue)}
+.tag.linux{background:var(--yellow-bg);color:var(--yellow)}
+hr{border:0;border-top:1px solid var(--line);margin:3em 0}
+footer{max-width:860px;margin:0 auto;padding:10px 20px 70px;color:var(--ink3);font-size:14px}
+footer ul{padding-left:1.1em}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Notes app · build plan · 12 December 2026</div>
+  <h1>iOS v1, from spike to daily notes</h1>
+  <p class="lede">How to build <a href="notes-app-explorer-spec.html">the spec</a> on iPhone first. Now decided: changes carry Yjs updates, and the Markdown copy is read-only and lives only on the server. Two things found while planning change the work: Anytype's any-sync-sdk already does most of what the spec's sync layer had to build by hand, and Lexical's newer Yjs binding has a server API that MCP can use.</p>
+
+  <h2>The short version</h2>
+  <div class="box">
+    <ol>
+      <li><b>v1 is an iPhone app plus your server.</b> Android, desktop and sharing with other people come after it.</li>
+      <li><b>One Go core on any-sync-sdk,</b> built with gomobile into an Expo native module. It owns sync, storage, queries and the local index.</li>
+      <li><b>Note text is a Yjs document,</b> written by <code>@lexical/y</code> in the spike's persistent Lexical WebView. Folders, properties and tags are SDK fields that merge one at a time.</li>
+      <li><b>Only Lexical code can read a note's text,</b> so the WebView reads changed notes in the background for search. On the server, Node does the same for the Markdown copy and MCP.</li>
+      <li><b>Five milestones:</b> prove the stack, a notes app on one phone, sync, the database features, then the server with MCP. Each one ends with something you can use.</li>
+      <li><b>Linux for most of the work, the Mac for iOS builds.</b> The Go core, the editor and the server are built and tested on Linux. gomobile, Xcode and installing on the iPhone run on the linked MacBook Air.</li>
+    </ol>
+  </div>
+
+  <h2>What changed while planning</h2>
+  <div class="finds">
+    <div class="find">
+      <h4>any-sync-sdk: Anytype's own Go SDK over any-sync</h4>
+      <p>MIT, started in February 2026 and updated daily, and the base of Anytype's new Any database. It has objects with typed properties, MongoDB-style queries with live subscriptions, version history, files, account keys from a recovery phrase, and direct sync between devices on the same Wi‑Fi and across the internet. It already has hooks for gomobile and for the iOS Local Network permission.</p>
+      <p class="so">The core uses it instead of raw any-sync. Most of the spec's change format, property index and Wi‑Fi discovery is already written. The risk moves from "we build it" to "it's young and its formats still change" (spec hole 1).</p>
+    </div>
+    <div class="find">
+      <h4><code>@lexical/y</code>: Lexical's binding for Yjs 14</h4>
+      <p>It's already in Lexical 0.54, the version the spike uses. When two people type in the same paragraph, or one splits or joins a paragraph while the other types in it, both keep their text. It needs no React, runs headless, and has a server API (<code>editYState</code>, <code>readYState</code>) for edits made by code. It's marked experimental, and Yjs 14 is a release candidate.</p>
+      <p class="so">Use it rather than the older, stable <code>@lexical/yjs</code>, and pin both versions. Agent edits through MCP then merge like typing. <code>@lexical/yjs</code> stays the fallback (spec hole 3).</p>
+    </div>
+    <div class="find">
+      <h4>Any itself: looked at, not used</h4>
+      <p>Any has its own editor document type, but it stores each paragraph as Markdown and the last write to a paragraph wins. Yjs merges inside a paragraph, which is why you picked it. Any also runs as a local HTTP server and calls itself a developer preview.</p>
+      <p class="so">We use the SDK underneath Any, not Any. Its docs are still a good map of how to use the SDK.</p>
+    </div>
+  </div>
+
+  <h2>Architecture</h2>
+<pre><code><span class="k">iPhone</span>
+  Screens          React Native, Expo Router
+   │ props, callbacks             │ calls, events
+   ▼                              ▼
+  Lexical page     one WebView   Core module   Swift, Expo
+   editor, @lexical/y             │ gomobile
+   background reader              ▼
+                                 Go core
+                                  any-sync-sdk  <span class="c">objects, sync, queries</span>
+                                  local index   <span class="c">paths, full text</span>
+                                  │
+        ┌─────────────────────────┼──────────────────────┐
+        ▼                         ▼                      ▼
+  phones on the same Wi‑Fi   your any-sync nodes    <span class="k">server peer</span>
+                                                     Go core + Node
+                                                     Markdown copy → git
+                                                     MCP</code></pre>
+
+  <h3>How the spec maps onto the SDK</h3>
+  <table class="rt">
+    <thead><tr><th>What</th><th>Stored as</th><th>How two devices merge</th></tr></thead>
+    <tbody>
+      <tr><td data-label="What">Vault</td><td data-label="Stored as">One space</td><td data-label="How two devices merge">—</td></tr>
+      <tr><td data-label="What">Note, folder, smart folder</td><td data-label="Stored as">One object of type <code>item</code>, with <code>kind</code>, <code>parent</code>, <code>name</code> and <code>pinned</code>. A smart folder adds <code>query</code> and a folder adds <code>view</code>.</td><td data-label="How two devices merge">Each field on its own, last write wins. Turning a note into a folder is one change to <code>kind</code>.</td></tr>
+      <tr><td data-label="What">Note text</td><td data-label="Stored as">A <code>ydoc</code> dataset on the item: one record per typing pause, each holding a Yjs update</td><td data-label="How two devices merge">Yjs, so the order records arrive in doesn't matter. Every few hundred updates a device folds them into one record. If two devices do it at once, that's harmless, because applying a Yjs update twice changes nothing.</td></tr>
+      <tr><td data-label="What">Properties</td><td data-label="Stored as">SDK property definitions, global by name; values on the item</td><td data-label="How two devices merge">Each property on its own</td></tr>
+      <tr><td data-label="What">Tags</td><td data-label="Stored as">A multi-select property, added to and removed from as a set</td><td data-label="How two devices merge">Tags added on both devices are kept</td></tr>
+      <tr><td data-label="What">Tag and choice colours</td><td data-label="Stored as">One settings object, the spec's <code>vault.yml</code></td><td data-label="How two devices merge">Each key on its own</td></tr>
+      <tr><td data-label="What">Created, Edited, Edited by</td><td data-label="Stored as">The SDK's <code>createdAt</code>, <code>modifiedAt</code> and <code>modifiedBy</code></td><td data-label="How two devices merge">Taken from the history, so the same everywhere</td></tr>
+      <tr><td data-label="What">This device's view, folded headings, last open note</td><td data-label="Stored as">Local storage on the phone</td><td data-label="How two devices merge">Not synced</td></tr>
+      <tr><td data-label="What">Photos and files</td><td data-label="Stored as">SDK files</td><td data-label="How two devices merge">—</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>Folders are items with a parent, not SDK collections.</b> The SDK's nested collections can't hold text, and the spec turns a note into a folder in one step. The core keeps the paths in its local index. If two devices make a loop (A moved into B on one, B into A on the other), every device breaks it the same way: the item with the lowest ID goes to the top level.</li>
+    <li><b>Reading text outside the editor.</b> When a note changes and isn't open, the core hands its updates to the Lexical page, which reads them without showing anything and returns the title, plain text, Markdown and links. The core puts those in its full-text index (SQLite FTS5), which is never synced. The server does the same with Node and <code>@lexical/y/headless</code>.</li>
+    <li><b>The bridges stay small.</b> Go to Swift: gomobile builds <code>Core.xcframework</code> with a few calls (open, call a method with JSON, listen for events) and Yjs updates passed as bytes. Swift to JavaScript: an Expo module that sends events. JavaScript to the Lexical page: the spike's persistent DOM component, with updates passed as base64.</li>
+    <li><b>One repo, working name <code>notes</code>,</b> private on your personal GitHub: <code>app/</code> (Expo), <code>core/</code> (Go), <code>server/</code> (compose files, the peer and MCP) and <code>docs/</code>. The spike stays as it is. The app starts from its persistent Lexical page, theme and screens.</li>
+  </ul>
+
+  <h2>Milestones</h2>
+  <ol class="ms from0">
+    <li>
+      <h4>Prove the stack</h4>
+      <p class="why">The two new libraries carry the most risk, so test them first, before anything is built on them.</p>
+      <ul>
+        <li><span class="tag linux">Linux</span>Go 1.27 in your home folder, so no sudo. Your any-sync network running in podman from any-sync-dockercompose. Check that its coordinator accepts the <code>any.*</code> spaces the SDK creates.</li>
+        <li><span class="tag linux">Linux</span>Two Go peers sync a note through the nodes and directly over the local network. Edit offline on both sides, then kill one in the middle of a sync and check they still end up the same.</li>
+        <li><span class="tag linux">Linux</span><code>@lexical/y</code> in the spike's Lexical page, tried in a browser:
+          <ul>
+            <li>typing makes updates;</li>
+            <li>updates from another device show up live;</li>
+            <li>undo works;</li>
+            <li>the spike's colours, highlights, folding and checklists still work;</li>
+            <li>a note read headless comes out as Markdown.</li>
+          </ul>
+        </li>
+        <li><span class="tag mac">Mac</span>gomobile builds <code>Core.xcframework</code>, an Expo module in the spike app calls it, and one note syncs between the iPhone and a Linux peer. Note the app's size and launch time.</li>
+        <li><span class="tag mac">Mac</span>The spike's open checks:
+          <ul>
+            <li>the WebView killed in the background and brought back;</li>
+            <li>a note with about 1,000 blocks;</li>
+            <li>a callout and a table saved to Markdown and back.</li>
+          </ul>
+        </li>
+      </ul>
+      <p class="done"><b>Done when</b> you've decided yes or no on the SDK and on <code>@lexical/y</code>. The fallbacks are raw any-sync behind the same core API, and <code>@lexical/yjs</code>.</p>
+    </li>
+    <li>
+      <h4>A notes app on one phone</h4>
+      <p class="why">It works offline on one device, and nothing syncs yet.</p>
+      <ul>
+        <li>The new repo, with the app built from the spike.</li>
+        <li>Make a new account or restore one from the recovery phrase. Keys are kept in the iOS Keychain, through the SDK's key provider.</li>
+        <li>The explorer, List and Page views, and making, renaming, moving, deleting and pinning notes.</li>
+        <li>The editor on the core: the title comes from the first line, page links point at IDs, and typing is saved at each pause.</li>
+        <li>Search through the background reader.</li>
+        <li>Quick capture into Inbox with the keyboard up, from a Home Screen quick action and a Shortcuts action, so the Action button and Control Center can run it too.</li>
+        <li>The look from the spec: the colours, fonts and iOS controls.</li>
+      </ul>
+      <p class="done"><b>Done when</b> you can use it every day on your phone.</p>
+    </li>
+    <li>
+      <h4>Sync</h4>
+      <p class="why">Your phone, your nodes and a second peer stay the same.</p>
+      <ul>
+        <li>The nodes on your server. The app gets the network settings from a QR code or a pasted file.</li>
+        <li>Sync while the app is open, directly on Wi‑Fi when possible, with status per note. iOS background refresh pulls changes when the system allows it.</li>
+        <li>A second device set up from the recovery phrase, and Yjs updates folded together.</li>
+      </ul>
+      <p class="done"><b>Done when</b> the phone and a second peer edit the same notes offline and then match.</p>
+    </li>
+    <li>
+      <h4>The database</h4>
+      <p class="why">The folders-as-databases part of the spec.</p>
+      <ul>
+        <li>The property line, with types global by name, and tags with colours.</li>
+        <li>Board, grouped by a select or checkbox property. Sort, funnel filters and smart folders.</li>
+        <li>A saved default view per folder, plus switching in ⋯ on this device only. Folder settings, "apply to nested", and a font per folder.</li>
+        <li>Moving a section to a new page, which turns the note into a folder.</li>
+        <li>Photos and files through SDK files.</li>
+      </ul>
+      <p class="done"><b>Done when</b> your Projects board and Inbox work on the phone.</p>
+    </li>
+    <li>
+      <h4>Server peer: the Markdown copy and MCP</h4>
+      <p class="why">Agents and a backup you can read without the app.</p>
+      <ul>
+        <li>A headless peer: the same Go core on Linux, as its own member of the space, with Node reading and editing note text through <code>@lexical/y/headless</code>.</li>
+        <li>A read-only Markdown copy, committed to git after each sync.</li>
+        <li>The spec's MCP tools, with tokens limited to folders. Agent edits are signed as the agent's.</li>
+      </ul>
+      <p class="done"><b>Done when</b> an agent can read and edit notes, and its edit shows on the phone as the agent's.</p>
+    </li>
+  </ol>
+  <p class="muted">After v1: Android, desktop with Tauri, sharing spaces with other people, editing the Markdown copy, and push notifications.</p>
+
+  <h2>How the work gets done</h2>
+  <ul>
+    <li><b>Models:</b> Opus wrote this plan. Once you approve it, the thread switches to Sonnet to write the code, and an Opus helper takes any real design question.</li>
+    <li><b>Linux:</b> the Go core, with tests that sync two peers through local nodes; the editor, in a browser; and the server.</li>
+    <li><b>Mac:</b> gomobile, Xcode and installing on the iPhone. This goes through T3's link to the MacBook Air, which needs your approval to run there.</li>
+    <li><b>Small pull requests</b> on the new repo, one piece of a milestone at a time.</li>
+  </ul>
+
+  <h2>Risks worth watching</h2>
+  <ul>
+    <li><b>The SDK is young,</b> and its formats can still change. Pin a version, keep it behind the core's API, and rely on the Markdown copy as the backup.</li>
+    <li><b>The Yjs binding is experimental.</b> Pin it. Notes record their layout version, so an older app opens a newer note read-only.</li>
+    <li><b>The SDK through gomobile on iOS</b> is new to us. The app's size, launch time, the Local Network prompt and limits in the background all get measured in M0.</li>
+    <li><b>A free Apple ID</b> signs builds for 7 days only, and rules out push and TestFlight.</li>
+  </ul>
+
+  <h2>Questions for you</h2>
+  <div class="box">
+    <ol>
+      <li><b>Where should the any-sync nodes run for real use?</b> <span class="muted">Until M2 they run on the Linux machine in podman.</span></li>
+      <li><b>Apple account:</b> keep the free Apple ID and re-sign every week, or pay for a developer account (TestFlight, push, installs that last a year)? <span class="muted">Needed by M2.</span></li>
+      <li><b>Can I install Go and gomobile on the MacBook Air</b> and build there, and is Xcode already on it?</li>
+      <li><b>Spec decisions 1–4:</b> unless you say otherwise, I'll take the recommended answers. That means no Table view, no manual card order in v1, and <code>index.md</code> for a folder's text. A bundled serif matters only off Apple devices, so it waits until after v1.</li>
+    </ol>
+  </div>
+</main>
+
+<footer>
+  <hr style="margin:0 0 1.4em">
+  <b style="color:var(--ink2)">Sources</b>
+  <ul>
+    <li><a href="https://github.com/anyproto/any-sync-sdk">anyproto/any-sync-sdk</a></li>
+    <li><a href="https://github.com/anyproto/any">anyproto/any</a></li>
+    <li><a href="https://github.com/anyproto/any-sync-dockercompose">anyproto/any-sync-dockercompose</a></li>
+    <li><a href="https://lexical.dev/docs/collaboration/y">Lexical: Yjs 14 (@lexical/y)</a></li>
+    <li><a href="https://lexical.dev/docs/collaboration/y-server">Lexical: server-side editing with @lexical/y</a></li>
+    <li><a href="https://lexical.dev/docs/collaboration/faq">Lexical: collaboration FAQ</a></li>
+  </ul>
+</footer>
+</body>
+</html>
