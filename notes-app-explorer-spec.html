@@ -257,6 +257,7 @@ figure.dmock{margin:48px auto 0;max-width:1040px;display:flex;flex-direction:col
 .mi .ck.off{visibility:hidden}
 .mi .i:last-child{margin-left:auto;width:17px;height:17px;color:var(--ink2)}
 .msep{height:7px;background:var(--fill)}
+.mi small{display:block;font-size:11.5px;color:var(--ink3);line-height:1.2}
 
 /* desktop */
 .dwrap{container-type:inline-size;width:100%}
@@ -369,7 +370,7 @@ footer ul{padding-left:1.1em}
   <div class="box">
     <ol>
       <li><b>Six words make up the whole interface:</b> note, folder, smart folder, tag, property, view.</li>
-      <li><b>A folder has three views: Page, List and Board.</b> Page shows the folder's own text with its notes linked where they belong; List and Board show only its contents. You switch from the ⋯ menu on phones, as in Apple Notes, and from a control above the contents on desktop.</li>
+      <li><b>A folder has three views: Page, List and Board.</b> Page shows the folder's own text with its notes linked where they belong; List and Board show only its contents. Each folder saves a default view; switching from the ⋯ menu, as in Apple Notes, changes only the device you're on.</li>
       <li><b>Properties: values in each note, types global by name, and each folder picks which ones it shows.</b> Obsidian underneath, Notion on the surface, and no schema files to keep in sync.</li>
       <li><b>Tags are a built-in multi-select property,</b> with the same chips, suggestions and colours as any other choice.</li>
       <li><b>"Apply to nested folders" is a switch stored on the folder, not a one-off copy,</b> so subfolders you add later follow too.</li>
@@ -423,10 +424,10 @@ footer ul{padding-left:1.1em}
             <div class="row"><div class="body"><div class="t">Window measurements</div><div class="s"><b>Sun</b>Living room 142 × 160</div></div></div>
           </div>
         </div>
-        <div class="menu"><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>Page<svg class="i"><use href="#i-note"/></svg></div><div class="mi"><svg class="i ck"><use href="#i-check"/></svg>List<svg class="i"><use href="#i-list"/></svg></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>Board<svg class="i"><use href="#i-board"/></svg></div><div class="msep"></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>View options…<svg class="i"><use href="#i-sliders"/></svg></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>New folder<svg class="i"><use href="#i-folder"/></svg></div></div>
+        <div class="menu"><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>Page<svg class="i"><use href="#i-note"/></svg></div><div class="mi"><svg class="i ck"><use href="#i-check"/></svg><span>List<small>Default</small></span><svg class="i"><use href="#i-list"/></svg></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>Board<svg class="i"><use href="#i-board"/></svg></div><div class="msep"></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>View options…<svg class="i"><use href="#i-sliders"/></svg></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>New folder<svg class="i"><use href="#i-folder"/></svg></div></div>
         <div class="tb"><span style="width:20px"></span><span class="tbc">2 folders · 12 notes</span><svg class="i"><use href="#i-compose"/></svg></div>
       </div>
-      <figcaption><b>1 · A folder as a List.</b> Just its contents, with no text on top. The ⋯ menu, open here, switches between Page, List and Board. The chevron opens Garden in place; tapping the row opens it. Subfolders come first, then pinned notes and date sections, as in Apple Notes.</figcaption>
+      <figcaption><b>1 · A folder as a List.</b> Just its contents, with no text on top. The ⋯ menu, open here, marks the folder's default view. Picking another changes this device only, and the menu then offers <i>Make default</i>. The chevron opens Garden in place; tapping the row opens it. Subfolders come first, then pinned notes and date sections, as in Apple Notes.</figcaption>
     </figure>
 
     <!-- 2 · folder page, board, written index -->
@@ -595,6 +596,7 @@ footer ul{padding-left:1.1em}
         <div class="sheet" style="height:80%">
           <div class="grab"></div>
           <div class="shh"><span class="sht">View<small>Journal</small></span><span class="done">Done</span></div>
+          <div class="lbl" style="margin-top:4px">Default view</div>
           <div class="seg full"><span><svg class="i"><use href="#i-note"/></svg>Page</span><span class="on"><svg class="i"><use href="#i-list"/></svg>List</span><span><svg class="i"><use href="#i-board"/></svg>Board</span></div>
           <div class="grp mt">
             <div class="opt">Sort<span class="v">Date created<svg class="i"><use href="#i-chev-r"/></svg></span></div>
@@ -673,7 +675,7 @@ footer ul{padding-left:1.1em}
         </div>
       </div>
     </div></div>
-    <figcaption><b>8 · Desktop: a folder as a Board.</b> The sidebar lists folders and smart folders only, like Apple Notes, and expands in place. Smart folders sit in the tree where they search: <i>Waiting</i> inside Projects searches Projects. Tags at the bottom open a filter of everything with that tag.</figcaption>
+    <figcaption><b>8 · Desktop: a folder as a Board.</b> The sidebar lists folders and smart folders only, like Apple Notes, and expands in place. Smart folders sit in the tree where they search: <i>Waiting</i> inside Projects searches Projects. Tags at the bottom open a filter of everything with that tag. The Page · List · Board control switches the view on this computer only.</figcaption>
   </figure>
 
   <!-- 9 · desktop smart folder list with columns -->
@@ -725,6 +727,7 @@ footer ul{padding-left:1.1em}
   <h3>Folders and their views</h3>
   <ul>
     <li>Opening a folder shows it in its view, <b>Page, List or Board</b>, under its name as a serif title. On phones you switch from the ⋯ menu, the way Apple Notes switches between List and Gallery; on desktop a control sits above the contents. The first time you pick Board, it asks which property to group by.</li>
+    <li><b>A saved default, and quick switching.</b> Each folder's default view is saved in its <code>index.md</code>, syncs, and follows "apply to nested". Switching from the ⋯ menu or the desktop control changes only the device you're on, and stays until you switch back. The menu marks the default, and <i>Make default</i> saves the view you're in as the new default. So the Projects board can be the default, with List on your phone.</li>
     <li><b>Page</b> shows the folder's own text (its <code>index.md</code>), edited like any note. Notes and subfolders appear as page links wherever the text links to them; anything it doesn't link to is listed after the text. Removing a link never deletes the note; it just moves to that list.</li>
     <li><b>List and Board</b> show only the contents, never the text, so nothing sits on top of a list.</li>
     <li><b>Moving a section to its own page:</b> select it and choose <i>Move to new page</i>, or type <code>/page</code> for an empty one. A heading at the top of the selection becomes the new note's title. If you're in a note, the note becomes a folder of the same name, opened as a Page: <code>Spec.md</code> moves to <code>Spec/index.md</code>, the new note goes beside it, and links to Spec are rewritten, all in one commit. The undo message says "Spec is now a folder".</li>
@@ -748,12 +751,12 @@ footer ul{padding-left:1.1em}
 
   <h3>Settings and "apply to nested folders"</h3>
   <ul>
-    <li>A folder's view has five settings: layout (Page, List or Board), board grouping, sort, shown properties and font.</li>
+    <li>A folder's view has five settings: default layout (Page, List or Board), board grouping, sort, shown properties and font.</li>
     <li><b>Each setting is looked up in this order:</b> set on this folder → set on the nearest parent that applies to nested folders → the global default.</li>
     <li><b>"Apply to nested folders" is a switch stored on the folder.</b> Turning it on first names any folders below with their own settings and asks: <i>Replace theirs</i> or <i>Keep theirs</i>.</li>
     <li><b>Global</b> is the top folder, which always applies to nested folders. You edit it in Settings → Defaults.</li>
     <li><b>A board with nothing to group by shows as a list.</b> If a board reaches a folder whose notes don't use the grouping property, it shows a List with a hint, not one "No status" column.</li>
-    <li>Filters aren't part of this, and neither are open folders or scroll positions, which stay on each device.</li>
+    <li>Filters aren't part of this, and neither are quick view switches, open folders or scroll positions, which stay on each device.</li>
   </ul>
   <p class="why"><b>Why a stored switch:</b> copying settings down misses subfolders you create later. Making every folder follow its parent goes wrong the other way: Website relaunch would become a board just because Projects is one.</p>
 <pre><code>Notes                  List · Sans               <span class="c">global</span>
@@ -1092,7 +1095,6 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
       <li><b>No manual card order in v1,</b> with pinning and sorting instead? <span class="muted">Recommended: yes, and revisit if you miss it.</span></li>
       <li><b>File for a folder's text:</b> <code>index.md</code>, or the folder's own name (<code>Spec/Spec.md</code>, the Obsidian folder-notes convention, which is easier to spot in other apps)? <span class="muted">Recommended: <code>index.md</code>, because renaming a folder never touches it.</span></li>
       <li><b>Bundle one serif for titles</b> on Android and Linux? <span class="muted">Recommended: yes, titles only.</span></li>
-      <li><b>Switching views:</b> saved on the folder and synced, or remembered per device, with the folder's default set in the view sheet? <span class="muted">Recommended: saved on the folder. One setting, and your phone and laptop never disagree.</span></li>
     </ol>
   </div>
 </main>
