@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes app · M0 findings</title>
+<meta name="description" content="Results of M0 for a Markdown notes app: any-sync-sdk, @lexical/y and the Go core on iOS through gomobile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:#FAFAF9;--card:#FFFFFF;--fill:rgba(60,55,50,.07);--line:#E6E4E1;
+  --ink:#434343;--ink2:#7A7874;--ink3:#A9A6A2;
+  --accent:#9C5333;--accent-soft:rgba(156,83,51,.12);
+  --green:#57784A;--green-bg:#ECF2E8;--yellow:#9E7A1F;--yellow-bg:#F9F1D9;--blue:#4A7190;--blue-bg:#E7EFF4;
+  --serif:ui-serif,"New York","Newsreader","Iowan Old Style",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#0D0D0D;--card:#1C1C1B;--fill:rgba(255,255,255,.08);--line:#2E2D2B;
+  --ink:#CCCCCC;--ink2:#9A9894;--ink3:#6D6B68;
+  --accent:#D38D66;--accent-soft:rgba(211,141,102,.16);
+  --green:#93B282;--green-bg:#25311F;--yellow:#D6B05E;--yellow-bg:#433820;--blue:#88AAC4;--blue-bg:#1C2C38;
+}}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:56px 20px 40px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.012em;line-height:1.15;color:var(--ink)}
+h1{font-size:clamp(36px,6.4vw,56px);margin:.25em 0 .3em}
+h2{font-size:clamp(27px,4.4vw,36px);margin:2.2em 0 .5em}
+h3{font-size:22px;margin:1.9em 0 .45em}
+p{margin:.6em 0}
+ul,ol{padding-left:1.25em}
+li{margin:.35em 0}
+li::marker{color:var(--ink3)}
+a{color:var(--accent);text-underline-offset:2px}
+.eyebrow{font:600 12px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:19px;line-height:1.55;color:var(--ink2);max-width:40em}
+.muted{color:var(--ink2)}
+code{font:.86em var(--mono);background:var(--fill);padding:.12em .38em;border-radius:5px;overflow-wrap:anywhere}
+pre{font:12.5px/1.55 var(--mono);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:.8em 0;color:var(--ink)}
+pre code{background:none;padding:0;font:inherit}
+pre .c{color:var(--ink3)}
+pre .k{color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+.box ol{margin:.4em 0 0}
+.box li{margin:.55em 0}
+table.rt{width:100%;border-collapse:collapse;font-size:15px;margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rt th{text-align:left;font:600 12px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);padding:10px 14px;border-bottom:1px solid var(--line)}
+.rt td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.rt tr:last-child td{border-bottom:0}
+.rt td:first-child{font-weight:600;width:24%}
+@media (max-width:640px){
+  table.rt,.rt thead,.rt tbody,.rt tr,.rt td{display:block;width:100%;box-sizing:border-box}
+  .rt thead{display:none}
+  .rt tr{border-bottom:1px solid var(--line);padding:6px 0}
+  .rt tr:last-child{border-bottom:0}
+  .rt td{border:0;padding:4px 14px;width:auto!important}
+  .rt td::before{content:attr(data-label);display:block;font:600 11px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+  .box{padding:16px 18px}
+}
+.finds{display:grid;gap:12px;margin:1em 0}
+.find{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 18px}
+.find h4{margin:0 0 4px;font:600 16.5px/1.4 var(--sans)}
+.find p{margin:.35em 0;font-size:15px;line-height:1.55;color:var(--ink2)}
+.find p.so{color:var(--ink)}
+.find p.so::before{content:"So  ";font-weight:600;color:var(--green)}
+.ms{counter-reset:m;list-style:none;padding:0;margin:1em 0;display:grid;gap:14px}
+.ms>li{counter-increment:m;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 14px 62px;position:relative;margin:0}
+.ms>li::before{content:"M" counter(m);position:absolute;left:16px;top:16px;width:32px;height:27px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font:600 13px/27px var(--sans);text-align:center}
+.ms.from0{counter-reset:m -1}
+.ms h4{margin:0 0 2px;font:600 17px/1.4 var(--sans)}
+.ms .why{margin:0 0 .4em;color:var(--ink2);font-size:15px}
+.ms ul{margin:.3em 0;font-size:15px}
+.ms li li{margin:.25em 0}
+.done{margin:.6em 0 0;font-size:15px;padding:8px 12px;border-radius:10px;background:var(--green-bg);color:var(--ink)}
+.done b{color:var(--green)}
+.tag{display:inline-block;font:600 11px/1.6 var(--sans);letter-spacing:.04em;padding:0 7px;border-radius:6px;vertical-align:1px;margin-right:4px}
+.tag.mac{background:var(--blue-bg);color:var(--blue)}
+.tag.linux{background:var(--yellow-bg);color:var(--yellow)}
+hr{border:0;border-top:1px solid var(--line);margin:3em 0}
+footer{max-width:860px;margin:0 auto;padding:10px 20px 70px;color:var(--ink3);font-size:14px}
+footer ul{padding-left:1.1em}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Notes app · M0 findings · 12 December 2026</div>
+  <h1>The stack holds</h1>
+  <p class="lede">M0 of the <a href="notes-app-ios-v1-plan.html">iOS v1 plan</a> was to prove the two young libraries before building on them. Both are a go. The whole path runs on the iOS simulator: a Lexical page in Yjs mode, the Go core through gomobile, local any-sync nodes, and a Linux peer that reads the note as Markdown and edits it back. The iPhone itself is still to do: the build is signed and ready, but the phone was unreachable.</p>
+
+  <h2>The short version</h2>
+  <div class="box">
+    <ol>
+      <li><b>any-sync-sdk: go, with conditions.</b> One space, one <code>item</code> type with four fields that merge one at a time, and an append-only dataset of opaque Yjs updates. Two peers converge through the nodes, after offline edits on both sides, after <code>kill -9</code> mid-sync, and directly over the LAN. None of our code is in the merge path.</li>
+      <li><b><code>@lexical/y</code>: go, pinned exactly.</b> Live updates, offline edits in the same paragraph, splits and joins against typing, and undo of local edits only all worked on first contact. A headless Node read gives the same Markdown the editor exports.</li>
+      <li><b>iOS: works on the simulator.</b> One Swift compile fix. Edits go both ways with Linux, and a third peer's edit shows in the open note without a tap. The note comes back after iOS kills the WebView.</li>
+      <li><b>Open risks:</b> "synced" doesn't mean the change reached the nodes, there's about 2 KB of overhead per record, the core adds 43 MB to the app, and the WebView page takes 3 to 4 s to load cold.</li>
+    </ol>
+  </div>
+
+  <h2>Go core on any-sync-sdk</h2>
+  <p>any-sync-sdk v0.9.4 (any-sync v0.13.12), Go 1.27.5, against a local any-sync network in rootless podman (coordinator v0.13.0, three sync nodes, consensus and file node). Each peer in the tests is its own process, so killing one is real.</p>
+  <table class="rt">
+    <thead><tr><th>Case</th><th>Result</th><th>Time to converge</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Case">Sync through the nodes</td><td data-label="Result">B, restored from A's recovery phrase into a new data dir, gets the same item and 200 records</td><td data-label="Time to converge">3.8 s cold, 3.5 s for 50 more</td></tr>
+      <tr><td data-label="Case">Offline edits on both sides</td><td data-label="Result">A renames and B pins the same item, each adds records; both keep both fields and all 12 records</td><td data-label="Time to converge">11.5 s after reconnecting</td></tr>
+      <tr><td data-label="Case"><code>kill -9</code> mid-sync</td><td data-label="Result">5,000 records; B killed twice while pulling, then restarted: same set, no duplicates, no corruption</td><td data-label="Time to converge">4.8 s after the last restart</td></tr>
+      <tr><td data-label="Case">LAN over mDNS, nodes down</td><td data-label="Result">a new item and 50 records arrive directly</td><td data-label="Time to converge">7 to 10 s; 81 s when the node addresses black-hole</td></tr>
+    </tbody>
+  </table>
+  <table class="rt">
+    <thead><tr><th>Number</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Number">CLI peer binary</td><td data-label="Value">36 MB stripped (linux/amd64); also builds without cgo</td></tr>
+      <tr><td data-label="Number">Data dir, 2,000 records of 100 B</td><td data-label="Value">4.5 MB, about 2 KB a record</td></tr>
+      <tr><td data-label="Number">Local append</td><td data-label="Value">1.6 to 1.9 ms each</td></tr>
+      <tr><td data-label="Number">Open an existing data dir</td><td data-label="Value">about 0.2 s</td></tr>
+    </tbody>
+  </table>
+
+  <h3>What surprised us</h3>
+  <div class="finds">
+    <div class="find">
+      <h4>Derive the vault, don't create it</h4>
+      <p>The README creates a space and finds it by name, which races between two new devices. <code>Spaces().Derive(seed)</code> gives every device of the account the same space id, offline.</p>
+      <p class="so">No "who creates the vault" race. The price: a derived space can never be deleted or shared, so a shared notebook later would be a separate space.</p>
+    </div>
+    <div class="find">
+      <h4>"Synced" is not "pushed"</h4>
+      <p>The space reported <code>synced</code> about 4 s after open while a 4 MB note was still uploading; a new device stalled at 1,649 of 2,000 records until the writer came back. <code>Close</code> doesn't wait for pushes either.</p>
+      <p class="so">The app can't use the flag for "backed up" or "safe to close". Decide how to show backup state.</p>
+    </div>
+    <div class="find">
+      <h4>About 2 KB per record</h4>
+      <p>Each record is a signed, encrypted change in the any-sync store plus a row in the SDK's database, with the update base64-encoded in both.</p>
+      <p class="so">Folding updates together (compaction) is part of the plan, not an optimisation.</p>
+    </div>
+    <div class="find">
+      <h4>Dead node addresses slow LAN sync by about 80 s</h4>
+      <p>With the nodes stopped and their UDP ports black-holing, LAN sync took 81 s instead of 8.5 s with addresses that refuse at once.</p>
+      <p class="so">Matters when the home server is down but the Wi‑Fi is up. Re-measure on the phone and try the dial timeout.</p>
+    </div>
+    <div class="find">
+      <h4>Defaults to watch</h4>
+      <p>LAN discovery is on unless switched off. The README's quick start leaves the account index at the Anytype account, not the <code>any</code> one, and the index sticks in the wallet file. The wallet file keeps the recovery phrase in plain JSON.</p>
+      <p class="so">The core sets both explicitly. On iOS, keys go in the Keychain through the SDK's key provider.</p>
+    </div>
+  </div>
+
+  <h2><code>@lexical/y</code> in the Lexical page</h2>
+  <p><code>@lexical/y@0.54.0</code> with <code>@y/y@14.0.0-rc.29</code>, the one version its peer dependency names. Checked in a browser with two editors on one note, relayed through the host, with an offline switch per side, and in plain Node.</p>
+  <table class="rt">
+    <thead><tr><th>Check</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Check">Typing makes updates</td><td data-label="Result">33 B a keystroke; about 320 B per 300 ms batch</td></tr>
+      <tr><td data-label="Check">Live and offline merging</td><td data-label="Result">pass: same paragraph on both sides, split or join against typing, offline then online</td></tr>
+      <tr><td data-label="Check">Undo and redo</td><td data-label="Result">pass, local edits only (the binding's undo manager)</td></tr>
+      <tr><td data-label="Check">Colour, highlight, checklists</td><td data-label="Result">pass, and they sync</td></tr>
+      <tr><td data-label="Check">Folding</td><td data-label="Result">pass, per device: kept out of the Y doc, because the binding syncs node state</td></tr>
+      <tr><td data-label="Check">Headless Markdown</td><td data-label="Result">pass: equal to the editor's own export; 35 ms for the long note</td></tr>
+      <tr><td data-label="Check">Callout and table</td><td data-label="Result">round-trip through Markdown and the Y doc with the same text; <code>[!important]</code> becomes <code>[!IMPORTANT]</code> and column alignment is dropped</td></tr>
+    </tbody>
+  </table>
+  <p>Size: the 4,773-word sample note is 26 KB of Markdown, 61 KB as Y state (2.4 times), 8 KB gzipped. Opening it from its updates painted in 140 to 330 ms in desktop Chromium.</p>
+  <div class="finds">
+    <div class="find">
+      <h4>An empty note copies what the editor shows</h4>
+      <p>Binding an empty Y doc seeds it with the editor's current content, so opening a new note after another would copy the old note into it.</p>
+      <p class="so">The page clears the editor before binding a note with no updates.</p>
+    </div>
+    <div class="find">
+      <h4>Yjs can't load in the app's JavaScript engine</h4>
+      <p><code>@y/y</code> fails in Hermes, the engine the React Native side runs on.</p>
+      <p class="so">Yjs stays inside the WebView; the app only passes base64 strings between the core and the page.</p>
+    </div>
+  </div>
+
+  <h2>iOS through gomobile</h2>
+  <p>The core's iOS surface is four calls: open, call a method with JSON, close, and one event callback. gomobile builds it into an xcframework, a local Expo module wraps it, and a Sync screen ties it to the Lexical page in Yjs mode.</p>
+  <table class="rt">
+    <thead><tr><th>What</th><th>Simulator</th><th>Phone build</th></tr></thead>
+    <tbody>
+      <tr><td data-label="What">gomobile build</td><td data-label="Simulator">1 min 28 s for both targets</td><td data-label="Phone build">same build</td></tr>
+      <tr><td data-label="What">Core binary</td><td data-label="Simulator">84 MB (two architectures)</td><td data-label="Phone build">43 MB</td></tr>
+      <tr><td data-label="What">App, zipped</td><td data-label="Simulator">195 MB, 63 MB zipped</td><td data-label="Phone build">93 MB, 30 MB zipped</td></tr>
+      <tr><td data-label="What">Launch to first log line</td><td data-label="Simulator">about 3.0 s</td><td data-label="Phone build">not measured yet</td></tr>
+      <tr><td data-label="What">Core open</td><td data-label="Simulator">68 to 94 ms</td><td data-label="Phone build">not measured yet</td></tr>
+      <tr><td data-label="What">Open to first synced</td><td data-label="Simulator">about 1.0 s</td><td data-label="Phone build">not measured yet</td></tr>
+      <tr><td data-label="What">Note painted from its records</td><td data-label="Simulator">94 to 150 ms; the page itself loads about 2.8 s after start</td><td data-label="Phone build">not measured yet</td></tr>
+      <tr><td data-label="What">1,000-block note</td><td data-label="Simulator">Yjs 292 ms; Markdown 2.2 s with a new WebView, 66 to 132 ms persistent (two 6 s outliers)</td><td data-label="Phone build">not measured yet</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>Both directions:</b> an edit made on Linux showed in the note on open, and the app's edits read back on Linux as Markdown.</li>
+    <li><b>Live:</b> a third peer's edit appeared in the open note 179 ms after that peer connected, with no tap.</li>
+    <li><b>WebView killed:</b> Expo reloads the page, which came back empty; the page now reopens the current note, in the foreground and after backgrounding, and typing still reaches the core.</li>
+    <li><b>Fixes on the way:</b> one Swift compile fix; the free Apple ID's team id is not the id in the certificate name; Hermes counts <code>performance.now()</code> from device boot.</li>
+  </ul>
+
+  <h2>Left to do</h2>
+  <div class="box">
+    <ol>
+      <li><b>The iPhone run.</b> The signed build is on the Mac. Unlock the phone on the same Wi‑Fi (or plug it in), install, allow Local Network on first launch, and fill in the phone column.</li>
+      <li><b>Decide on the open risks</b> before M1: backup state given that "synced" isn't "pushed", compaction for the per-record overhead, the core's size, and the WebView's cold load.</li>
+      <li><b>LAN sync on the phone</b> needs a Bonjour discovery driver in Swift (the SDK takes one), because its built-in mDNS needs an entitlement a free Apple ID can't get.</li>
+    </ol>
+  </div>
+</main>
+<footer>
+  Code: the <code>notes</code> repo (<code>core/</code>, <code>server/</code>, <code>docs/m0-findings.md</code>) and the <code>editor-spike</code> repo (Yjs mode, the Expo module, <code>docs/lexical-y-findings.md</code>, <code>docs/ios-m0.md</code>).
+</footer>
+</body>
+</html>
