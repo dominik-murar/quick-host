@@ -195,6 +195,8 @@ footer ul{padding-left:1.1em}
         <li><span class="tag linux">Linux</span>The companion: the Go core as a background service (systemd on Linux, launchd on the Mac), set up from the recovery phrase or a QR code shown by the phone. It writes the Markdown folder you choose.</li>
         <li>A network config with no nodes, so devices don't wait on addresses that never answer (M0 saw an 80 s delay from that).</li>
         <li>Sync while the app is open, with status per device ("on your computer 2 min ago"). Yjs updates folded together.</li>
+        <li>Apple's peer-to-peer Wi‑Fi (AWDL, the link AirDrop uses), on by default between the iPhone and a Mac: the Bonjour driver allows peer-to-peer, so the two sync when they're near each other even on different networks, such as a corporate Wi‑Fi the phone can't join. Test that any-sync's connections work over it.</li>
+        <li>When the status says no devices are found, tapping it offers sync over the phone's Personal Hotspot. iOS doesn't let an app turn the hotspot on, so the app explains the one switch in Settings; the companion can join the hotspot by itself if you save it there.</li>
       </ul>
       <p class="done"><b>Done when</b> the phone and the computer edit the same notes offline, match once they're on the same Wi‑Fi, and the folder shows every note as Markdown.</p>
     </li>
