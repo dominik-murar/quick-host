@@ -343,6 +343,7 @@ footer ul{padding-left:1.1em}
 <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5L7.5 12l7.5 7.5"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5.5h16l-6.2 7.3v5.4l-3.6 1.8v-7.2z"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.8"/></symbol>
 <symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="4.5" height="15" rx="1.2"/><rect x="9.75" y="4.5" width="4.5" height="10" rx="1.2"/><rect x="16" y="4.5" width="4.5" height="12.5" rx="1.2"/></symbol>
@@ -371,6 +372,7 @@ footer ul{padding-left:1.1em}
     <ol>
       <li><b>Six words make up the whole interface:</b> note, folder, smart folder, tag, property, view.</li>
       <li><b>A folder has three views: Page, List and Board.</b> Page shows the folder's own text with its notes linked where they belong; List and Board show only its contents. Each folder saves a default view; switching from the ⋯ menu, as in Apple Notes, changes only the device you're on.</li>
+      <li><b>Three controls, one job each:</b> ⋯ changes what you see on this device, the funnel filters for now, and Folder settings holds the folder's defaults.</li>
       <li><b>Properties: values in each note, types global by name, and each folder picks which ones it shows.</b> Obsidian underneath, Notion on the surface, and no schema files to keep in sync.</li>
       <li><b>Tags are a built-in multi-select property,</b> with the same chips, suggestions and colours as any other choice.</li>
       <li><b>"Apply to nested folders" is a switch stored on the folder, not a one-off copy,</b> so subfolders you add later follow too.</li>
@@ -403,7 +405,7 @@ footer ul{padding-left:1.1em}
     <figure class="mock">
       <div class="phone">
         <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
-        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
+        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-filter"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
         <div class="scr">
           <div class="ptitle">Home</div>
                     <div class="search"><svg class="i sm"><use href="#i-search"/></svg>Search</div>
@@ -424,17 +426,17 @@ footer ul{padding-left:1.1em}
             <div class="row"><div class="body"><div class="t">Window measurements</div><div class="s"><b>Sun</b>Living room 142 × 160</div></div></div>
           </div>
         </div>
-        <div class="menu"><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>Page<svg class="i"><use href="#i-note"/></svg></div><div class="mi"><svg class="i ck"><use href="#i-check"/></svg><span>List<small>Default</small></span><svg class="i"><use href="#i-list"/></svg></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>Board<svg class="i"><use href="#i-board"/></svg></div><div class="msep"></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>View options…<svg class="i"><use href="#i-sliders"/></svg></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>New folder<svg class="i"><use href="#i-folder"/></svg></div></div>
+        <div class="menu"><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>Page<svg class="i"><use href="#i-note"/></svg></div><div class="mi"><svg class="i ck"><use href="#i-check"/></svg><span>List<small>Default</small></span><svg class="i"><use href="#i-list"/></svg></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>Board<svg class="i"><use href="#i-board"/></svg></div><div class="msep"></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg><span>Sort by<small>Date edited · default</small></span><svg class="i"><use href="#i-sort"/></svg></div><div class="msep"></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>Folder settings…<svg class="i"><use href="#i-sliders"/></svg></div><div class="mi"><svg class="i ck off"><use href="#i-check"/></svg>New folder<svg class="i"><use href="#i-folder"/></svg></div></div>
         <div class="tb"><span style="width:20px"></span><span class="tbc">2 folders · 12 notes</span><svg class="i"><use href="#i-compose"/></svg></div>
       </div>
-      <figcaption><b>1 · A folder as a List.</b> Just its contents, with no text on top. The ⋯ menu, open here, marks the folder's default view. Picking another changes this device only, and the menu then offers <i>Make default</i>. The chevron opens Garden in place; tapping the row opens it. Subfolders come first, then pinned notes and date sections, as in Apple Notes.</figcaption>
+      <figcaption><b>1 · A folder as a List.</b> Just its contents, with no text on top. The ⋯ menu, open here, changes what you see on this device: the view and the sort. It marks the folder's defaults and offers <i>Make default</i> once you change one. The funnel beside it filters. The chevron opens Garden in place; tapping the row opens it. Subfolders come first, then pinned notes and date sections, as in Apple Notes.</figcaption>
     </figure>
 
     <!-- 2 · folder page, board, written index -->
     <figure class="mock">
       <div class="phone">
         <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
-        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Notes</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
+        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Notes</span><span class="acts"><svg class="i"><use href="#i-filter"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
         <div class="scr">
           <div class="ptitle">Projects</div>
           <div class="vbar"><span><svg class="i xs"><use href="#i-board"/></svg>Board · Status</span><span><svg class="i xs"><use href="#i-sort"/></svg>Due</span></div>
@@ -541,50 +543,46 @@ footer ul{padding-left:1.1em}
       <figcaption><b>5 · A note with properties and tags.</b> Properties stay hidden until the first one is added, then sit in one line under the serif title. Typing a tag suggests the ones you use most, each in its colour. The body is in the default Sans.</figcaption>
     </figure>
 
-    <!-- 6 · sort & filter -->
+    <!-- 6 · filter -->
     <figure class="mock">
       <div class="phone">
         <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
-        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
+        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-filter"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
         <div class="scr">
           <div class="ptitle">Home</div>
                     <div class="grp">
             <div class="row f"><svg class="i chev"><use href="#i-chev-r"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">Garden</span><span class="cnt">5</span></div>
             <div class="row f"><svg class="i chev"><use href="#i-chev-r"/></svg><svg class="i fo"><use href="#i-folder"/></svg><span class="t">Repairs</span><span class="cnt">4</span></div>
           </div>
+          <div class="sec">Previous 7 days</div>
+          <div class="grp">
+            <div class="row"><div class="body"><div class="t">Boiler service</div><div class="s"><b>Tue</b>Annual check booked for the 14th</div><div class="cs"><span class="chip st plum">Waiting</span><span class="chip rose">repairs</span></div></div></div>
+            <div class="row"><div class="body"><div class="t">Window measurements</div><div class="s"><b>Sun</b>Living room 142 × 160</div></div></div>
+          </div>
         </div>
         <div class="dimmer"></div>
-        <div class="sheet" style="top:60px">
+        <div class="sheet" style="height:330px">
           <div class="grab"></div>
-          <div class="shh"><span class="sht">Sort &amp; filter<small>Home</small></span><span class="done">Done</span></div>
-          <div class="lbl">Sort by</div>
-          <div class="grp">
-            <div class="opt">Date edited<svg class="i"><use href="#i-check"/></svg></div>
-            <div class="opt">Date created</div>
-            <div class="opt">Title</div>
-            <div class="opt"><span>Due<span class="hint">property</span></span></div>
-          </div>
-          <div class="grp mt">
-            <div class="opt">Newest first<span class="tog on"></span></div>
-          </div>
-          <div class="lbl">Filter</div>
+          <div class="shh"><span class="sht">Filter<small>Home</small></span><span class="done">Done</span></div>
+          <div class="lbl">Show notes where</div>
           <div class="fchips">
             <span class="fchip">Tag is <b>repairs</b><svg class="i"><use href="#i-x"/></svg></span>
             <span class="fchip">Status isn't <b>Done</b><svg class="i"><use href="#i-x"/></svg></span>
             <span class="fchip add"><svg class="i"><use href="#i-plus"/></svg>Add filter</span>
           </div>
           <div class="grp mt"><div class="opt">Include subfolders<span class="tog"></span></div></div>
+          <div class="snote">Clears when you leave Home. Sorting is in the ⋯ menu.</div>
           <div class="shf"><span class="cnt">2 of 12 notes</span><span class="btn">Save as smart folder</span></div>
         </div>
       </div>
-      <figcaption><b>6 · Sort and filter.</b> Filters are temporary and clear when you leave the folder. <i>Save as smart folder</i> keeps them, so every saved filter lives in one kind of place. <i>Include subfolders</i> flattens everything below into one list.</figcaption>
+      <figcaption><b>6 · Filter.</b> The funnel only narrows things down, and the filters clear when you leave the folder. <i>Save as smart folder</i> keeps them, so every saved filter lives in one kind of place. <i>Include subfolders</i> flattens everything below into one list.</figcaption>
     </figure>
 
-    <!-- 7 · view settings + apply to nested -->
+    <!-- 7 · folder settings + apply to nested -->
     <figure class="mock">
       <div class="phone">
         <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
-        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-sliders"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
+        <div class="nav"><span class="back"><svg class="i"><use href="#i-back"/></svg>Areas</span><span class="acts"><svg class="i"><use href="#i-filter"/></svg><svg class="i"><use href="#i-more"/></svg></span></div>
         <div class="scr">
           <div class="ptitle">Journal</div>
                     <div class="grp">
@@ -595,7 +593,7 @@ footer ul{padding-left:1.1em}
         <div class="dimmer"></div>
         <div class="sheet" style="height:80%">
           <div class="grab"></div>
-          <div class="shh"><span class="sht">View<small>Journal</small></span><span class="done">Done</span></div>
+          <div class="shh"><span class="sht">Folder settings<small>Journal · on every device</small></span><span class="done">Done</span></div>
           <div class="lbl" style="margin-top:4px">Default view</div>
           <div class="seg full"><span><svg class="i"><use href="#i-note"/></svg>Page</span><span class="on"><svg class="i"><use href="#i-list"/></svg>List</span><span><svg class="i"><use href="#i-board"/></svg>Board</span></div>
           <div class="grp mt">
@@ -614,7 +612,7 @@ footer ul{padding-left:1.1em}
           <div class="alo">Cancel</div>
         </div>
       </div>
-      <figcaption><b>7 · View settings and "apply to nested".</b> Values set on this folder are dark; inherited ones are grey and say where they come from. Turning on <i>Apply to nested folders</i> names the folders below that have their own settings before replacing them.</figcaption>
+      <figcaption><b>7 · Folder settings and "apply to nested".</b> The folder's defaults, the same on every device. Values set on this folder are dark; inherited ones are grey and say where they come from. Turning on <i>Apply to nested folders</i> names the folders below that have their own settings before replacing them.</figcaption>
     </figure>
 
   </div>
@@ -646,7 +644,7 @@ footer ul{padding-left:1.1em}
             <span class="seg"><span><svg class="i"><use href="#i-note"/></svg>Page</span><span><svg class="i"><use href="#i-list"/></svg>List</span><span class="on"><svg class="i"><use href="#i-board"/></svg>Board</span></span>
             <span class="tool">Group <b>Status</b></span>
             <span class="tool"><svg class="i"><use href="#i-sort"/></svg>Due</span>
-            <span class="tool"><svg class="i"><use href="#i-sliders"/></svg>Filter</span>
+            <span class="tool"><svg class="i"><use href="#i-filter"/></svg>Filter</span>
             <span class="dsrch"><svg class="i"><use href="#i-search"/></svg>Search Projects</span>
             <span class="dbtn"><svg class="i"><use href="#i-plus"/></svg>New</span>
           </div>
@@ -675,7 +673,7 @@ footer ul{padding-left:1.1em}
         </div>
       </div>
     </div></div>
-    <figcaption><b>8 · Desktop: a folder as a Board.</b> The sidebar lists folders and smart folders only, like Apple Notes, and expands in place. Smart folders sit in the tree where they search: <i>Waiting</i> inside Projects searches Projects. Tags at the bottom open a filter of everything with that tag. The Page · List · Board control switches the view on this computer only.</figcaption>
+    <figcaption><b>8 · Desktop: a folder as a Board.</b> The sidebar lists folders and smart folders only, like Apple Notes, and expands in place. Smart folders sit in the tree where they search: <i>Waiting</i> inside Projects searches Projects. Tags at the bottom open a filter of everything with that tag. The view control, Group and Sort change this computer only, like the phone's ⋯ menu. Filter is the funnel, and Folder settings, in the ⋯ menu and on right-click, holds the defaults.</figcaption>
   </figure>
 
   <!-- 9 · desktop smart folder list with columns -->
@@ -726,8 +724,7 @@ footer ul{padding-left:1.1em}
 
   <h3>Folders and their views</h3>
   <ul>
-    <li>Opening a folder shows it in its view, <b>Page, List or Board</b>, under its name as a serif title. On phones you switch from the ⋯ menu, the way Apple Notes switches between List and Gallery; on desktop a control sits above the contents. The first time you pick Board, it asks which property to group by.</li>
-    <li><b>A saved default, and quick switching.</b> Each folder's default view is saved in its <code>index.md</code>, syncs, and follows "apply to nested". Switching from the ⋯ menu or the desktop control changes only the device you're on, and stays until you switch back. The menu marks the default, and <i>Make default</i> saves the view you're in as the new default. So the Projects board can be the default, with List on your phone.</li>
+    <li>Opening a folder shows it in its view, <b>Page, List or Board</b>, under its name as a serif title. The first time you pick Board, it asks which property to group by.</li>
     <li><b>Page</b> shows the folder's own text (its <code>index.md</code>), edited like any note. Notes and subfolders appear as page links wherever the text links to them; anything it doesn't link to is listed after the text. Removing a link never deletes the note; it just moves to that list.</li>
     <li><b>List and Board</b> show only the contents, never the text, so nothing sits on top of a list.</li>
     <li><b>Moving a section to its own page:</b> select it and choose <i>Move to new page</i>, or type <code>/page</code> for an empty one. A heading at the top of the selection becomes the new note's title. If you're in a note, the note becomes a folder of the same name, opened as a Page: <code>Spec.md</code> moves to <code>Spec/index.md</code>, the new note goes beside it, and links to Spec are rewritten, all in one commit. The undo message says "Spec is now a folder".</li>
@@ -737,6 +734,21 @@ footer ul{padding-left:1.1em}
     <li><b>Order:</b> List shows subfolders first, then notes. On a board, subfolders are cards like notes. In Page view the text sets the order, which is the one place you get an order made by hand.</li>
     <li><b>A folder's own properties live in its <code>index.md</code>.</b> They show under its title in every view, so a project can be a folder full of notes and still sit in the Active column of the Projects board. That's the PARA shape you already use.</li>
     <li><b>Desktop:</b> a sidebar with folders and smart folders only, and one main pane with a folder or a note.</li>
+  </ul>
+
+  <h3>Controls: one job each</h3>
+  <table class="rt">
+    <thead><tr><th>Control</th><th>What it changes</th><th>How long it lasts</th></tr></thead>
+    <tbody>
+      <tr><td data-label="Control"><b>⋯ menu</b></td><td data-label="What it changes">What you see: Page, List or Board, and Sort by. Also <i>Folder settings…</i> and <i>New folder</i>.</td><td data-label="How long it lasts">On this device, until you change it back. The menu marks the folder's defaults, and <i>Make default</i> saves what you picked for every device.</td></tr>
+      <tr><td data-label="Control"><b>Funnel</b></td><td data-label="What it changes">Filters and <i>Include subfolders</i>.</td><td data-label="How long it lasts">Until you leave the folder. <i>Save as smart folder</i> keeps them.</td></tr>
+      <tr><td data-label="Control"><b>Folder settings</b></td><td data-label="What it changes">The defaults: view, board grouping, sort, shown properties, font, and "apply to nested".</td><td data-label="How long it lasts">Saved in the folder's <code>index.md</code>, on every device.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>On phones the view switch lives in ⋯, the way Apple Notes switches between List and Gallery, so the screen doesn't need a visible toggle.</li>
+    <li>On desktop the toolbar's view control, Group and Sort work like the ⋯ menu, Filter is the funnel, and Folder settings is in ⋯ and on right-click.</li>
+    <li>So the Projects board can be the default everywhere while your phone shows it as a List.</li>
   </ul>
 
   <h3>Views</h3>
@@ -751,12 +763,12 @@ footer ul{padding-left:1.1em}
 
   <h3>Settings and "apply to nested folders"</h3>
   <ul>
-    <li>A folder's view has five settings: default layout (Page, List or Board), board grouping, sort, shown properties and font.</li>
+    <li>Folder settings hold five defaults: layout (Page, List or Board), board grouping, sort, shown properties and font.</li>
     <li><b>Each setting is looked up in this order:</b> set on this folder → set on the nearest parent that applies to nested folders → the global default.</li>
     <li><b>"Apply to nested folders" is a switch stored on the folder.</b> Turning it on first names any folders below with their own settings and asks: <i>Replace theirs</i> or <i>Keep theirs</i>.</li>
     <li><b>Global</b> is the top folder, which always applies to nested folders. You edit it in Settings → Defaults.</li>
     <li><b>A board with nothing to group by shows as a list.</b> If a board reaches a folder whose notes don't use the grouping property, it shows a List with a hint, not one "No status" column.</li>
-    <li>Filters aren't part of this, and neither are quick view switches, open folders or scroll positions, which stay on each device.</li>
+    <li>Filters aren't part of this, and neither are changes made from ⋯, open folders or scroll positions, which stay on each device.</li>
   </ul>
   <p class="why"><b>Why a stored switch:</b> copying settings down misses subfolders you create later. Making every folder follow its parent goes wrong the other way: Website relaunch would become a board just because Projects is one.</p>
 <pre><code>Notes                  List · Sans               <span class="c">global</span>
@@ -768,7 +780,7 @@ footer ul{padding-left:1.1em}
 
   <h3>Sort and filter</h3>
   <ul>
-    <li><b>Sort:</b> Date edited, Date created, Title or any property, in either direction. Sorting by date adds the date sections.</li>
+    <li><b>Sort:</b> Date edited, Date created, Title or any property, in either direction. Sorting by date adds the date sections. Sorting from ⋯ changes this device; the default sort is in Folder settings.</li>
     <li><b>Filter:</b> search within the folder, plus chips. Tag is / isn't. Property is / isn't / is empty / before / after / within N days. Created or edited within N days.</li>
     <li><b>Logic:</b> values of the same property combine with OR, different properties with AND. The UI has no nested groups; agents can write them in YAML.</li>
     <li><b>Include subfolders</b> flattens the folder and everything under it into one list.</li>
@@ -779,7 +791,7 @@ footer ul{padding-left:1.1em}
   <ul>
     <li>A Markdown file with a <code>query:</code> in its frontmatter, shown with a ✦ folder icon. It can sit anywhere in the tree.</li>
     <li><b>It searches where it sits:</b> by default its parent folder and everything below it. <i>Waiting</i> inside Projects means waiting projects; at the top it means everything.</li>
-    <li>Any text under the query is a description. It shows in the view sheet, not above the results.</li>
+    <li>Any text under the query is a description. It shows in Folder settings, not above the results.</li>
     <li>Results can include folders, matched through their own properties, and those expand in place as usual. A smart folder never matches itself or other smart folders.</li>
     <li><b>A new note made inside a smart folder</b> goes into the folder it searches (Inbox when it searches everything) with the values its filters imply, such as <code>status: Waiting</code>, so it shows up where you made it.</li>
     <li><b>A board in a smart folder:</b> a drag can move a card out of the query, for example to Done in "not done". The card fades out with Undo instead of vanishing.</li>
@@ -801,7 +813,7 @@ footer ul{padding-left:1.1em}
     <tbody>
       <tr><td data-label="What">Values</td><td data-label="Lives in">Each note's frontmatter</td><td data-label="Written by">You, agents, any text editor</td></tr>
       <tr><td data-label="What">Types (name → type)</td><td data-label="Lives in"><code>.notes/vault.yml</code>, one line per property name</td><td data-label="Written by">The app, when a property is first created</td></tr>
-      <tr><td data-label="What">Which properties a folder shows</td><td data-label="Lives in">The folder's <code>view.show</code></td><td data-label="Written by">You, in the view sheet; follows "apply to nested"</td></tr>
+      <tr><td data-label="What">Which properties a folder shows</td><td data-label="Lives in">The folder's <code>view.show</code></td><td data-label="Written by">You, in Folder settings; follows "apply to nested"</td></tr>
       <tr><td data-label="What">Colours of tags and choices</td><td data-label="Lives in"><code>.notes/vault.yml</code></td><td data-label="Written by">The app picks one from the name; you can change it</td></tr>
     </tbody>
   </table>
