@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Note font and title — plan</title>
+<style>
+:root { --bg: #fbfaf7; --text: #1d1c1a; --muted: #6b6760; --line: #e4e0d8; --code: #f0ede6; --accent: #b4572e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1a1917; --text: #ecebe7; --muted: #a29d94; --line: #34322e; --code: #262421; --accent: #e08a5f; } }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 -apple-system, system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font: 600 32px/1.2 ui-serif, "New York", Georgia, serif; margin: 0 0 8px; }
+h2 { font-size: 20px; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+p.lead { color: var(--muted); margin-top: 0; }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font: 0.9em ui-monospace, "SF Mono", Menlo, monospace; }
+li { margin: 6px 0; }
+strong { color: var(--accent); }
+@media (max-width: 620px) { h1 { font-size: 26px; } body { font-size: 15px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Note font and title — plan</h1>
+<p class="lead">Branch <code>feat/note-font-and-title</code> off <code>m1</code>, PR into <code>m1</code>.</p>
+
+<h2>Decisions</h2>
+<ul>
+<li><strong>The note's font applies to the whole note</strong>: title (first line), headings and body. Serif / Sans (default) / Mono. This changes the spec's “titles are always serif” for notes; folder names and sheet headings in the explorer stay serif.</li>
+<li><strong>A first line that is a Title (h1) never folds.</strong> Any other first line (Heading, Subheading, list item) folds by the usual rules.</li>
+<li><strong>Font set per folder or per note, synced.</strong> Lookup as in the spec: note's own → its folder's own → nearest parent folder with “apply to nested” → Sans.</li>
+<li><strong>No Folder settings sheet yet</strong>: the v1 plan puts it (with “apply to nested” and the folder font) in M3. Until then the controls live in menus; the M3 sheet reads and writes the same two fields.</li>
+</ul>
+
+<h2>Core (<code>core/</code>)</h2>
+<ul>
+<li>Two item fields in the schema: <code>font</code> (<code>""</code> | <code>serif</code> | <code>sans</code> | <code>mono</code>) and <code>nested</code> (bool, “apply to nested folders”). Each merges on its own (last write wins).</li>
+<li><code>Item</code> / <code>ItemPatch</code> / <code>itemFromDoc</code> / <code>patchFields</code>; <code>items</code> returns them; <code>updateItem</code> takes <code>font?</code>, <code>nested?</code>. Empty <code>font</code> clears the override.</li>
+<li>Test: set, read back, clear.</li>
+<li>Rebuild <code>Core.xcframework</code> (<code>app/scripts/build-core.sh</code>).</li>
+</ul>
+
+<h2>App (<code>app/</code>)</h2>
+<ul>
+<li><code>modules/notes-core</code> types: <code>font</code>, <code>nested</code> on <code>Item</code> and <code>ItemPatch</code>.</li>
+<li><code>lib/noteFont.ts</code>: <code>NoteFont</code> type, <code>resolveFont(items, itemId)</code> (lookup above; returns the value and where it came from), font stacks for the WebView and React Native (<code>ui-serif</code> / <code>system-ui</code> / <code>ui-monospace</code>). Unit test for the lookup.</li>
+<li><code>lexicalCss.ts</code>: body, title and headings take the family from one variable; the title keeps its size and weight but no longer forces serif. <code>LexicalDom</code> gets a <code>font</code> prop from <code>PersistentLexical</code>, resolved for the open item, so it follows a menu change or a sync.</li>
+<li><code>NoteEditor</code>: the loading title placeholder uses the resolved font.</li>
+<li><code>folding.ts</code>: the root's first child, when it is an h1, is never marked foldable or hidden behind a fold, and a stored fold on it is ignored.</li>
+<li><strong>Folder ⋯ menu</strong> (<code>FolderToolbar</code>): a “Font” submenu — Serif / Sans / Mono (checked when set on this folder), “Inherited · Sans from Journal” (clears it), and “Apply to nested folders” (on/off). Writes through <code>updateItem</code>, so every device gets it.</li>
+<li><strong>Note header</strong>: a menu next to undo/redo (<code>NoteToolbar</code>) with the same Font submenu for the note (Serif / Sans / Mono / “From folder · Serif”).</li>
+</ul>
+
+<h2>Docs</h2>
+<ul>
+<li><code>app/README.md</code>: the font lookup and where it is set.</li>
+<li>Spec Look section: titles in a note follow the note's font; the title doesn't fold when it is a Title. Republished as part of this.</li>
+</ul>
+
+<h2>Not in this PR</h2>
+<ul>
+<li>The Folder settings sheet, the global default in Settings → Defaults (top level stays Sans), “Replace theirs / Keep theirs” when turning on apply-to-nested (M3).</li>
+<li>Markdown frontmatter <code>font:</code> (the M2 companion writes the files).</li>
+</ul>
+</main>
+</body>
+</html>
