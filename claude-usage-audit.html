@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Usage Audit</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b675f;--line:#e4e0d8;--card:#fff;--accent:#c2551f}
+@media (prefers-color-scheme:dark){:root{--bg:#161513;--fg:#ece8e1;--muted:#a39d92;--line:#34312c;--card:#1f1d1a;--accent:#f08a4b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;margin:0 0 4px}h2{font-size:1.2rem;margin:36px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.sub{color:var(--muted);margin:0 0 24px}
+.tldr{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:14px 18px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.94rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font:.88em ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:.85rem}
+.fix{color:var(--accent);font-weight:600}
+@media (max-width:640px){table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:6px 0;background:var(--card)}td{border:0;padding:4px 12px}td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.78rem;font-weight:600}}
+</style>
+</head>
+<body><main>
+<h1>Claude usage audit</h1>
+<p class="sub">Mac and Fedora Claude Code transcripts, 23 Nov – 14 Dec 2026. Token figures are deduplicated per API call.</p>
+
+<div class="tldr">
+<strong>TL;DR.</strong> Nearly all the cost is <em>cache reads</em>. Every turn re-sends the whole context, so spend ≈ turns × context size × model price. The iOS work raised all three at once. Threads ran for hundreds to thousands of turns at 150–350K context, on Opus, and much of the time went to tapping and screenshotting the simulator. Ranked fixes are below; the first three should cut usage by more than half.
+</div>
+
+<h2>What changed when iOS started (7 Dec)</h2>
+<table>
+<thead><tr><th>Signal</th><th>Before (Fedora only)</th><th>Since 7 Dec</th></tr></thead>
+<tbody>
+<tr><td data-label="Signal">Cache-read tokens / day</td><td class="n" data-label="Before">≈ 65M</td><td class="n" data-label="Since 7 Dec">≈ 300M on 7–10 Dec (Mac ≈ 240M + Fedora)</td></tr>
+<tr><td data-label="Signal">Median context per turn, big threads</td><td class="n" data-label="Before">150–290K</td><td class="n" data-label="Since 7 Dec">140–340K; max 367K Mac, 501K Fedora (1M window)</td></tr>
+<tr><td data-label="Signal">Longest thread</td><td class="n" data-label="Before">≈ 950 entries</td><td class="n" data-label="Since 7 Dec">4,008 entries, 63 prompts, 26 compactions (Anytype fork, M1→M3 in one thread)</td></tr>
+<tr><td data-label="Signal">Images pushed into context</td><td class="n" data-label="Before">≈ 630 (web previews, Reads)</td><td class="n" data-label="Since 7 Dec">≈ 1,000 on the Mac alone (474 device screenshots + 546 PNG Reads)</td></tr>
+</tbody></table>
+
+<h2>Where the Mac context tokens went</h2>
+<table>
+<thead><tr><th>Turn type</th><th>Share of tokens</th><th>Opus / Sonnet turns</th></tr></thead>
+<tbody>
+<tr><td data-label="Turn type">Thinking / talking (no tool)</td><td class="n" data-label="Share">47%</td><td class="n" data-label="Opus / Sonnet">4,436 / 2,278</td></tr>
+<tr><td data-label="Turn type">Driving the simulator (tap, screenshot, simctl, read PNG)</td><td class="n" data-label="Share">22%</td><td class="n" data-label="Opus / Sonnet">1,510 / 1,376</td></tr>
+<tr><td data-label="Turn type">Reading / grepping code</td><td class="n" data-label="Share">21%</td><td class="n" data-label="Opus / Sonnet">2,210 / 1,021</td></tr>
+<tr><td data-label="Turn type">Builds, waits, git, edits</td><td class="n" data-label="Share">≈ 5%</td><td class="n" data-label="Opus / Sonnet">534 / 265</td></tr>
+</tbody></table>
+<p>Builds are cheap: xcodebuild output never reaches the model. The cost comes from the device loop running in the main thread at full context.</p>
+
+<h2>Fixes, ranked</h2>
+
+<h3>1. Cap the context window <span class="fix">(settings, biggest win)</span></h3>
+<p>Every session runs with the 1M window, so auto-compaction fires very late and turns routinely carry 200–500K tokens. Cap it at 200K on both machines in <code>~/.claude/settings.json</code>:</p>
+<pre>"env": { "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000" }</pre>
+<p>Or the blunter <code>"CLAUDE_CODE_DISABLE_1M_CONTEXT": "1"</code>. Habit to go with it: <strong>one thread per milestone</strong>. "Ship into main and continue with M3" should start a fresh thread with a short handoff, not keep going in the same one.</p>
+
+<h3>2. Make Sonnet the default and Opus the exception <span class="fix">(model switching)</span></h3>
+<p>The AGENTS.md rule ("switch to Sonnet once the plan is approved") relies on the agent remembering to switch itself, and mostly it doesn't. On Fedora, Opus made 85% of cache reads and <em>all</em> of the top 15 threads were 100% Opus. On the Mac, Opus made 61%. Flip the default: give the spoj and anytype-swift T3 projects a Sonnet 5.5 <code>defaultModelSelection</code>. Start a thread on Opus (or plan mode) by hand only when it needs planning. The existing rule already sends hard questions to a foreground Opus subagent.</p>
+
+<h3>3. Move device QA out of the main thread <span class="fix">(new skill)</span></h3>
+<p>A tap or screenshot turn at 250K context costs as much as a real coding turn. Add an <code>ios-verify</code> skill: the main thread writes a short checklist ("open drawer, type in editor, check glass"), and a <strong>Haiku/Sonnet subagent</strong> runs it with a fresh small context. It returns a text verdict and 1–2 screenshot paths, and the main thread looks only at screenshots that show a failure. In the skill:</p>
+<ul>
+<li>Prefer agent-device's accessibility snapshot (text) for assertions and save screenshots for visual checks.</li>
+<li>Downscale before reading: 153 screenshots came in at full 1185×2576 (≈1.6K tokens each) versus ≈470 at 402×874. Something like <code>sips -Z 900</code> before <code>Read</code>.</li>
+<li>Batch several taps per Bash call instead of one tap, one turn.</li>
+</ul>
+
+<h3>4. Cheaper reviewer fallback in <code>review-loop</code></h3>
+<p>Codex is disabled on Fedora, so every review round falls back to an <strong>Opus</strong> agent: 105 Opus general-purpose agents on Fedora and ≈30 on the Mac, across ≈150 ship / fast-ship / review-loop runs. Either re-enable Codex (Sol reviews then don't count against Claude limits) or make the fallback order Sonnet → Opus. Use 1 round for small diffs and 3 only for large or risky ones.</p>
+
+<h3>5. Small ones</h3>
+<ul>
+<li><strong>Statusline with context size and model</strong>, so a thread drifting past 150K or still on Opus is visible at a glance.</li>
+<li><strong>Code search</strong> (21%) is mostly <code>sed -n</code> / <code>grep</code> in the main thread. Hand broad "where is X" sweeps to a Haiku Explore agent.</li>
+<li><code>autoContinueAtUsageLimit: true</code> lets work resume unattended when a limit window resets. Turn it off if you'd rather decide yourself.</li>
+</ul>
+
+<h2>Not the problem</h2>
+<ul>
+<li>xcodebuild / pod output (≈2% of tokens; logs go to files).</li>
+<li>Skill text size: all skills together are ≈23 KB and load only when used.</li>
+<li>Delegated implementation and test children: mostly Sonnet already, though some ran past 1,000 turns. Fix 1 covers them too.</li>
+</ul>
+</main></body></html>
