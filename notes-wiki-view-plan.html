@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes: Wiki view plan</title>
+<style>
+:root{--paper:#FAFAF9;--card:#FFFFFF;--line:#E6E4E1;--ink:#434343;--ink2:#7A7874;--accent:#9C5333;--soft:rgba(156,83,51,.10);
+  --serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+@media (prefers-color-scheme: dark){:root{--paper:#0D0D0D;--card:#1C1C1B;--line:#2E2D2B;--ink:#CCCCCC;--ink2:#9A9894;--accent:#D38D66;--soft:rgba(211,141,102,.14)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
+main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
+h1{font:600 34px/1.15 var(--serif);margin:0 0 6px}
+h2{font:600 22px/1.3 var(--serif);margin:36px 0 10px}
+.sub{color:var(--ink2);margin:0 0 20px}
+code{font:14px var(--mono);background:var(--soft);padding:1px 5px;border-radius:5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:12px 0}
+.q{border-left:3px solid var(--accent)}
+li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-weight:600}
+@media (max-width:640px){
+  table,thead,tbody,tr,td{display:block}thead{display:none}
+  tr{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:6px 0;background:var(--card)}
+  td{border:0;padding:4px 12px}td::before{content:attr(data-label);display:block;color:var(--ink2);font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Wiki view</h1>
+<p class="sub">Folder “Page” view becomes <b>Wiki</b>: the folder’s own page, titled with its name, holding a link to every page directly inside it. Plan for the notes app, M1 (one device).</p>
+
+<h2>What you see</h2>
+<div class="card">
+<ul>
+<li><b>Named Wiki.</b> The ⋯ menu offers List · Wiki · (Board later). “Page” was ambiguous, because every note is a page.</li>
+<li><b>Never empty.</b> Switching a folder to Wiki opens a page whose first line is the folder’s name, followed by one page link per direct child: notes and subfolders, oldest first, each on its own line.</li>
+<li><b>Title is the folder name.</b> Like a note, the first line is the title, and editing it renames the folder.</li>
+<li><b>Links are ordinary page links.</b> Move them, put text between them, drop one inside a sentence, put them under headings. The text sets the order.</li>
+<li><b>New children show up.</b> A note made with the compose button, moved in, or made elsewhere gets a link appended at the end the next time the wiki opens. <code>/page</code> already links the new note where you typed it.</li>
+<li><b>Removing a link deletes the page.</b> When the last link to a direct child is gone, the child is deleted, with an Undo toast (“Deleted Garden shed · Undo”, or “Deleted 3 pages · Undo”).</li>
+<li><b>Listed in All.</b> A wiki folder’s page counts as a note in the All smart folder. That’s the fix this branch started with.</li>
+</ul>
+</div>
+
+<h2>Rules that keep it safe</h2>
+<table>
+<thead><tr><th>Case</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td data-label="Case">Cut a link, paste it elsewhere</td><td data-label="What happens">Nothing is deleted. Deletion is decided when you leave the page (or the app goes to the background), not on each keystroke.</td></tr>
+<tr><td data-label="Case">Same child linked twice, one removed</td><td data-label="What happens">Kept. Only the <i>last</i> link going deletes.</td></tr>
+<tr><td data-label="Case">Link to a note outside the folder removed</td><td data-label="What happens">Nothing. Only direct children are owned by the wiki; other links are cross-links.</td></tr>
+<tr><td data-label="Case">Child moved to another folder</td><td data-label="What happens">Its link stays as a cross-link; removing it later deletes nothing.</td></tr>
+<tr><td data-label="Case">Child deleted from a list</td><td data-label="What happens">Its link shows struck through, as now. Undo brings it back alive.</td></tr>
+<tr><td data-label="Case">Undo after a link-delete</td><td data-label="What happens">Restores the page; its link is appended at the end on the next open.</td></tr>
+<tr><td data-label="Case">Select all → delete</td><td data-label="What happens">Every child goes, with one Undo for all of them.</td></tr>
+<tr><td data-label="Case">Existing folder text whose first line isn’t the name</td><td data-label="What happens">The name is inserted as a new first line once, so the title never silently renames the folder.</td></tr>
+</tbody>
+</table>
+
+<h2>How it’s built</h2>
+<ol>
+<li><b>Rename <code>page</code> → <code>wiki</code></b> in the layout pref, ⋯ menu (label, icon <code>book.closed</code>), <code>FolderScreen</code> and <code>tree.ts</code>. <code>parseStored</code> maps a stored <code>page</code> to <code>wiki</code>.</li>
+<li><b>Fill on open</b> (new <code>app/src/lib/wiki.ts</code>, pure and unit-tested, and one step in <code>showNote</code> next to the capture conversion). For a folder: read its links headlessly (<code>readRecords</code>), work out the missing title line and the unlinked live children, and append them as one Yjs update. A new page method <code>appendBlocks</code> builds that update the way <code>appendLines</code> does for captures.</li>
+<li><b>Folder title</b>: <code>onPageUpdate</code> renames folders from the first line too, and <code>NoteEditor</code> shows the folder’s name while the page loads.</li>
+<li><b>Delete on leave</b>: remember the children linked once the page is shown; in <code>endNote</code> and on background, read the links again and soft-delete the children that lost their last link. One toast with Undo restores them all.</li>
+<li><b>Docs</b>: update the explorer spec (Page → Wiki; “removing a link never deletes the note” becomes the rule above) and <code>docs/m1-plan.md</code>.</li>
+</ol>
+
+<h2>Later (M2, sync)</h2>
+<ul>
+<li>Two devices that both append a missing link merge into two links to the same page. That’s harmless (removing one deletes nothing) but untidy. The fill could drop a second <i>appended</i> link to the same child.</li>
+<li>Wiki is a device-local view setting today; the spec has it in the synced <code>index.md</code>.</li>
+</ul>
+
+<h2>Open questions</h2>
+<div class="card q"><b>1. Subfolders.</b> Removing a subfolder’s link deletes the folder and everything inside, with Undo. Recommended: yes, the same rule as notes, with the toast saying how much went (“Deleted Travel and 31 notes”).</div>
+<div class="card q"><b>2. When deletion happens.</b> Recommended: on leaving the page, so cut and paste are safe. The alternative is right away, after a short pause.</div>
+<div class="card q"><b>3. Order of appended links.</b> Recommended: oldest first. Alternatives are A to Z, or the folder’s List sort.</div>
+</main>
+</body>
+</html>
