@@ -197,6 +197,15 @@ figure.dmock{margin:48px auto 0;max-width:1040px;display:flex;flex-direction:col
 .prop{display:inline-flex;gap:6px;align-items:center}
 .prop .pk{color:var(--ink3)}
 .prop.add{color:var(--ink3);gap:3px}
+.meta{display:flex;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;gap:8px;align-items:center;font-size:12px;color:var(--ink3);margin:2px 2px 6px}
+.meta>*{flex:none}
+.meta .v{color:var(--ink2)}
+.meta .ovf{background:var(--card);border-radius:6px;padding:1px 6px;color:var(--ink2)}
+.metax{background:var(--card);border-radius:12px;padding:8px 10px 2px;margin:0 0 10px;font-size:13px;box-shadow:0 0 0 1px var(--line)}
+.metax .mx{display:flex;gap:10px;align-items:center;padding:0 0 7px}
+.metax .mx .pk{color:var(--ink3);width:46px;flex:none}
+.metax .tags{border:0;margin:0;padding:0 0 7px}
+.metax .add{color:var(--ink3);display:flex;gap:4px;align-items:center;padding:0 0 7px}
 .tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:0 2px 11px;border-bottom:1px solid var(--line);margin-bottom:11px;position:relative}
 .tagin{font-size:13.5px;margin-left:3px}
 .caret{display:inline-block;width:1.5px;height:16px;background:var(--accent);vertical-align:-3px;margin-left:1px;animation:blink 1.1s steps(1) infinite}
@@ -435,7 +444,7 @@ footer ul{padding-left:1.1em}
 
   <h2>Six concepts</h2>
   <div class="concepts">
-    <div class="concept"><h4>Note</h4><p>Text that reads as Markdown. Its first line is the title. Properties and tags only appear once you add one. It can be pinned to the top of its folder.</p><code>Boiler service.md</code></div>
+    <div class="concept"><h4>Note</h4><p>Text that reads as Markdown. Its first line, in any style, is its name; it doesn't need a title. Properties and tags only appear once you add one. It can be pinned to the top of its folder.</p><code>Boiler service.md</code></div>
     <div class="concept"><h4>Folder</h4><p>Holds notes and folders, nesting without limit. It has no text, but it can have properties, so a project folder can sit on a board.</p><code>Website relaunch/.folder.yml</code></div>
     <div class="concept"><h4>Smart folder</h4><p>A saved filter that looks and behaves like a folder but holds nothing. It gathers notes from where it sits, downwards.</p><code>This week.md</code> <span class="muted">with</span> <code>query:</code></div>
     <div class="concept"><h4>Tag</h4><p>A coloured label, suggested from the tags you've already used.</p><code>tags: [garden]</code></div>
@@ -523,8 +532,8 @@ footer ul{padding-left:1.1em}
         <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
         <div class="nav"><span class="lft"><span class="back"><svg class="i"><use href="#i-back"/></svg></span><span class="undo"><svg class="i"><use href="#i-undo"/></svg></span></span><span class="rgt"><span class="acts"><svg class="i"><use href="#i-share"/></svg><svg class="i"><use href="#i-more"/></svg></span><span class="done"><svg class="i"><use href="#i-check"/></svg></span></span></div>
         <div class="scr">
+          <div class="meta"><span>Today 09:41</span><span>·</span><span class="chip st yellow">Active</span><span class="v">17 Dec</span></div>
           <div class="ptitle">Website relaunch</div>
-          <div class="props"><span class="prop"><span class="pk">Status</span><span class="chip st yellow">Active</span></span><span class="prop"><span class="pk">Due</span>17 Dec</span></div>
           <p class="pt">New site live before the January campaign. Copy freeze on the 10th.</p>
           <div class="eh">Next</div>
           <div class="bl">Hosting stays on the current plan</div>
@@ -572,16 +581,21 @@ footer ul{padding-left:1.1em}
         <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
         <div class="nav"><span class="lft"><span class="back"><svg class="i"><use href="#i-back"/></svg></span><span class="undo"><svg class="i"><use href="#i-undo"/></svg></span></span><span class="rgt"><span class="acts"><svg class="i"><use href="#i-share"/></svg><svg class="i"><use href="#i-more"/></svg></span><span class="done"><svg class="i"><use href="#i-check"/></svg></span></span></div>
         <div class="scr">
-          <div class="ptitle">Boiler service</div>
-          <div class="props"><span class="prop"><span class="pk">Status</span><span class="chip st purple">Waiting</span></span><span class="prop"><span class="pk">Due</span>14 Dec</span><span class="prop add"><svg class="i xs"><use href="#i-plus"/></svg>Property</span></div>
-          <div class="tags">
-            <span class="chip red">repairs</span><span class="chip green">home</span><span class="tagin">ga<span class="caret"></span></span>
-            <div class="pop">
-              <div class="o on"><span class="dot brown"></span>garden<span class="n">12</span></div>
-              <div class="o"><span class="dot grey"></span>garage<span class="n">3</span></div>
-              <div class="o new"><svg class="i xs"><use href="#i-plus"/></svg>Create “ga”</div>
+          <div class="meta"><span>14 Dec 2026 at 18:20</span></div>
+          <div class="metax">
+            <div class="mx"><span class="pk">Status</span><span class="chip st purple">Waiting</span></div>
+            <div class="mx"><span class="pk">Due</span>14 Dec</div>
+            <div class="tags"><span class="pk" style="color:var(--ink3);width:46px">Tags</span>
+              <span class="chip red">repairs</span><span class="chip green">home</span><span class="tagin">ga<span class="caret"></span></span>
+              <div class="pop" style="left:70px">
+                <div class="o on"><span class="dot brown"></span>garden<span class="n">12</span></div>
+                <div class="o"><span class="dot grey"></span>garage<span class="n">3</span></div>
+                <div class="o new"><svg class="i xs"><use href="#i-plus"/></svg>Create “ga”</div>
+              </div>
             </div>
+            <div class="add"><svg class="i xs"><use href="#i-plus"/></svg>Property</div>
           </div>
+          <div class="ptitle">Boiler service</div>
           <p class="bt">Annual check booked for the 14th. Ask about the pressure drop since October.</p>
           <div class="todo done"><span class="bx on"><svg class="i"><use href="#i-check"/></svg></span><span>Find last year's invoice</span></div>
           <div class="todo"><span class="bx"></span><span>Clear the boiler cupboard</span></div>
@@ -594,7 +608,7 @@ footer ul{padding-left:1.1em}
           <div class="kr" style="padding:0 3px"><i class="k n"></i><i class="k sp"></i><i class="k r"></i></div>
         </div>
       </div>
-      <figcaption><b>5 · A note with properties and tags.</b> Properties stay hidden until the first one is added, then sit in one line under the serif title. Typing a tag suggests the ones you use most, each in its colour. The body is in the default Sans, and the format capsule floats above the keyboard.</figcaption>
+      <figcaption><b>5 · A note with properties and tags.</b> The line above the title, opened here, shows every property, with tags and <i>+ Property</i>. Closed, it's one line: the date, then the values the folder shows in its List. Typing a tag suggests the ones you use most, each in its colour. The body is in the default Sans, and the format capsule floats above the keyboard.</figcaption>
     </figure>
 
     <!-- 6 · editing on iOS -->
@@ -603,6 +617,7 @@ footer ul{padding-left:1.1em}
         <div class="sb"><span>9:41</span><svg class="fi"><use href="#i-status"/></svg></div>
         <div class="nav"><span class="lft"><span class="back"><svg class="i"><use href="#i-back"/></svg></span><span class="undo"><svg class="i"><use href="#i-undo"/></svg></span></span><span class="rgt"><span class="acts"><svg class="i"><use href="#i-share"/></svg><svg class="i"><use href="#i-more"/></svg></span><span class="done"><svg class="i"><use href="#i-check"/></svg></span></span></div>
         <div class="scr">
+          <div class="meta"><span>12 Dec 2026 at 21:05</span></div>
           <div class="ptitle">Tomato varieties</div>
           <p class="pt">San Marzano did best again. Sow <span class="hl yellow">in mid-March</span>.</p>
           <div class="eh fold">Last year</div>
@@ -904,9 +919,10 @@ footer ul{padding-left:1.1em}
     <li><b>What you keep from Notion:</b> a folder's chosen properties show as empty slots on new notes in it, in that order, and as card lines and columns.</li>
     <li><b>Choice values aren't declared up front.</b> Suggestions come from values already in use, starting with the current folder, so Projects' Planning / Active / Done doesn't get Reading's "To read" mixed in. Board column order is a folder setting.</li>
     <li><b>Types:</b> Text, Number, Date, Checkbox, Select, Multi-select and Link (to a note). Built in and read-only: Title, Created, Edited, Folder.</li>
-    <li><b>Tags are the built-in multi-select called <code>tags</code>.</b> A chip field sits under the title, and typing suggests existing tags, most used first; Enter creates a new one. Each tag gets one of the nine pastel colours (see Look), picked from its name and changeable with a long press.</li>
+    <li><b>Tags are the built-in multi-select called <code>tags</code>.</b> In the opened property line (mockup 5), typing suggests existing tags, most used first; Enter creates a new one. Each tag gets one of the nine pastel colours (see Look), picked from its name and changeable with a long press.</li>
     <li><b>In v1, <code>#words</code> in the text stay plain text.</b> Treating them as tags as well means two places to add and remove a tag. Nested tags are out too; folders are the hierarchy.</li>
-    <li><b>In a note,</b> properties stay hidden until the first one is added. Then they sit in one compact line under the title, and tapping it shows them all.</li>
+    <li><b>In a note, properties sit in one line above the text,</b> where Apple Notes shows the date, and scroll away with it. The line starts with the date, then the values of the properties the folder shows in its List (Folder settings → Show), without their names. Whatever else is set is a <i>+N</i> at the end. The line never wraps, so the title is always in the same place.</li>
+    <li><b>Tapping the line opens it in place</b> (mockup 5): every property with its name, tags, and <i>+ Property</i>. It's left-aligned, like the line under a folder's title. A note with no properties shows only the date, exactly as in Apple Notes.</li>
   </ul>
 
   <h3 id="sync">Sync: any-sync</h3>
@@ -1021,7 +1037,7 @@ colours:
     </div>
   </div>
   <ul>
-    <li>A note's first line is <code># Title</code> and the file name follows it (see hole 8).</li>
+    <li>A note's name is its first line, and the file name follows it (see hole 8). The line starts with <code># </code> only when it's in the Title style.</li>
     <li><b>A folder's properties and view live in <code>.folder.yml</code></b>, written by the app. It's a dotfile, so other apps and the folder itself still show only notes, and nothing pretends to be a note. A folder with no properties and default settings has none.</li>
     <li><b>A pinned note</b> has <code>pinned: true</code> in its frontmatter.</li>
     <li><b>Links are plain Markdown links,</b> like <code>[Copy deck](Copy%20deck.md)</code>, so other apps and GitHub show them as working links. Inside sync they hold the note's ID.</li>
@@ -1066,6 +1082,7 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
   <ul>
     <li><b>Lexical in a WebView on every platform, quick capture included.</b> Decided after the spike. One WebView stays loaded and moves between screens, so a note opens in about 50–100 ms; the first open after launch took 100–380 ms.</li>
     <li><b>Bound to Yjs with <code>@lexical/y</code>,</b> Lexical's newer Yjs binding (in the Lexical version the spike uses). It needs no React, reads notes headless for the index, and has a server API that MCP uses to edit a note the way a person would, so an agent's edit merges with your typing.</li>
+    <li><b>Titles are text.</b> The name of a note is its first line. New notes start with a line in the Title style, as in Apple Notes (Settings → New notes start with: Title, Heading or Body), and it can be changed to plain text like any line. Properties sit above it, never inside the text.</li>
     <li><b>Quick capture</b> opens a new note in Inbox in that same WebView, with the keyboard up.</li>
     <li><b>What real use has to show:</b> whether capture feels instant right after launch, and whether text typed in the first moment is ever lost, the problem you had with Anytype. If it falls short, the fallback is a plain native text field for capture only, moved into Lexical when you leave it.</li>
     <li><b>Still open from the spike:</b> recovering when iOS kills the WebView in the background, a note of about 1,000 blocks, a cheap Android phone, and a callout and a table saved to Markdown and loaded back.</li>
@@ -1186,7 +1203,7 @@ WHERE i.path &gt;= 'Projects/' AND i.path &lt; 'Projects0'
     <li>
       <h4>Titles and file names can drift apart.</h4>
       <p>Apple Notes uses the first line as the title, and the Markdown copy needs a file name. If the two disagree, agents and other apps get confused.</p>
-      <p class="fix">The first line is <code># Title</code>, and the name follows it when you leave the note. Links point at IDs, so a rename never edits other notes; the copy just renames the file.</p>
+      <p class="fix">The name is the first line, whatever its style, as in Apple Notes; the file name follows it when you leave the note, shortened, with " 2" added if a sibling has the same name. An empty note is "New Note". Links point at IDs, so a rename never edits other notes; the copy just renames the file.</p>
     </li>
     <li>
       <h4>Manual order has no good home.</h4>
