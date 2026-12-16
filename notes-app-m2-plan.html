@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Notes app · M2 plan</title><style>:root{--bg:#fbfaf7;--fg:#1d1c1a;--muted:#6b675f;--line:#e4e0d8;--surface:#f2efe8;--accent:#b5562b}
+@media (prefers-color-scheme: dark){:root{--bg:#161513;--fg:#ece9e2;--muted:#9c978c;--line:#2e2c28;--surface:#201f1c;--accent:#e08a5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}h1{font-size:2rem;line-height:1.2;margin:0 0 16px}h2{margin-top:2.2em;border-bottom:1px solid var(--line);padding-bottom:6px}
+a{color:var(--accent)}code{background:var(--surface);padding:1px 5px;border-radius:4px;font-size:.9em}pre{background:var(--surface);padding:14px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.45}pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+@media (max-width:640px){main{padding:24px 16px 60px}h1{font-size:1.6rem}table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padding:6px 0}td{border:0;padding:4px 12px}td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.8rem;font-weight:600}}</style></head><body><main><h1>M2: Wi‑Fi sync and a desktop alpha</h1>
+<p>Plan: <a href="https://dominik-murar.github.io/quick-host/notes-app-ios-v1-plan.html">https://dominik-murar.github.io/quick-host/notes-app-ios-v1-plan.html</a> (M2). Spec: <a href="https://dominik-murar.github.io/quick-host/notes-app-explorer-spec.html">https://dominik-murar.github.io/quick-host/notes-app-explorer-spec.html</a>.</p>
+<p><strong>Done when</strong> the phone and the computer edit the same notes offline, match once they&#39;re on the same Wi‑Fi, and the computer&#39;s folder shows every note as Markdown.</p>
+<h2>The one change from the v1 plan</h2>
+<p>The companion is a <strong>very basic alpha of the Tauri desktop app</strong> instead of a headless background service. The v1 plan had Tauri after v1, replacing the companion; this pulls a thin version forward so sync can be tested by editing on both sides, not only by reading a Markdown folder.</p>
+<p>What that changes:</p>
+<ul>
+<li><strong>No systemd or launchd service.</strong> The desktop app keeps running in the menu bar (tray) when its window closes, and can launch at login. That is the &quot;background program&quot;.</li>
+<li><strong>No Node.</strong> The Markdown writer and the note reader run in the app&#39;s webview with <code>@lexical/headless</code> and <code>@lexical/y</code>, the same code the phone uses.</li>
+<li><strong>Rust appears in the repo</strong>, but stays a thin shell: windows, tray, Keychain, and starting the Go core. All note logic stays in Go and in the shared Lexical code.</li>
+</ul>
+<h2>Architecture</h2>
+<pre><code>iPhone                                   Mac (or Linux)
+  Expo app                                 Tauri app  desktop/
+   Lexical page ── Core module (Swift)      webview: React + the same Lexical code
+                    │ gomobile                │ invoke / events
+                   Go core                   Rust shell: tray, Keychain, spawns ↓
+                    │ Bonjour driver          notesd  Go core as a sidecar, JSON lines on stdio
+                    │ (Network.framework)     │ SDK&#39;s own mDNS (no entitlement needed on a Mac)
+                    └──── same Wi‑Fi, any-sync over QUIC ────┘
+                                              └─► Markdown folder you choose
+</code></pre>
+<ul>
+<li><strong><code>notesd</code></strong> (<code>core/cmd/notesd</code>): the same <code>Call(method, json)</code> surface as <code>core/mobile</code>, over stdin/stdout as one JSON line per request, response and event. Both bridges share one method table, so the phone and the desktop can&#39;t drift. Tauri ships it as a sidecar binary.</li>
+<li><strong>The webview reuses the phone&#39;s editor modules</strong> (<code>editorNodes</code>, <code>YjsBridge</code>, <code>markdown</code>, <code>readNote</code>, <code>callout</code>, <code>pageLink</code>) through a Vite alias onto <code>app/src</code>, so a note written on one device renders identically on the other. Nothing is copied.</li>
+<li><strong>Network:</strong> the built‑in config with no nodes, plus LAN on. The phone discovers through a Swift Bonjour driver (<code>p2p.SetDriverFactory</code>); the desktop uses the SDK&#39;s mDNS. Both announce the same DNS‑SD service type, so they see each other.</li>
+</ul>
+<h2>Pieces</h2>
+<p>All M2 pull requests target an <code>m2</code> branch, which merges into <code>main</code> once at the end, like M1.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Piece</th>
+<th>Where</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="
+
+#">1</td>
+<td data-label="Piece"><strong>Core for sync:</strong> LAN on with no nodes; a <code>devices</code> method (peers seen, last sync per peer); a <code>Discovery</code> interface in <code>core/mobile</code> that Swift implements, wrapped as the SDK&#39;s <code>Driver</code>; method table shared with <code>notesd</code>; an integration test syncing two peers over loopback mDNS with no nodes</td>
+<td data-label="Where"><code>core/</code></td>
+<td data-label="Needs">—</td>
+</tr>
+<tr>
+<td data-label="
+
+#">2</td>
+<td data-label="Piece"><strong><code>notesd</code> sidecar:</strong> JSON lines on stdio, <code>change</code> events, phrase passed on stdin at open (never argv or env)</td>
+<td data-label="Where"><code>core/</code></td>
+<td data-label="Needs">1</td>
+</tr>
+<tr>
+<td data-label="
+
+#">3</td>
+<td data-label="Piece"><strong>Bonjour driver in Swift:</strong> <code>NWListener</code> advertise + <code>NWBrowser</code> browse, peer‑to‑peer allowed; <code>NSLocalNetworkUsageDescription</code> and <code>NSBonjourServices</code> in the Expo config; possibility probe so a denied Local Network permission shows as such</td>
+<td data-label="Where"><code>app/modules/notes-core</code></td>
+<td data-label="Needs">1</td>
+</tr>
+<tr>
+<td data-label="
+
+#">4</td>
+<td data-label="Piece"><strong>Desktop alpha shell:</strong> Tauri 2 + Vite + React in <code>desktop/</code>; set up from the recovery phrase (kept in the Keychain via the <code>keyring</code> crate); tray, hide‑on‑close, launch at login</td>
+<td data-label="Where"><code>desktop/</code></td>
+<td data-label="Needs">2</td>
+</tr>
+<tr>
+<td data-label="
+
+#">5</td>
+<td data-label="Piece"><strong>Desktop alpha UI:</strong> a sidebar tree of folders and notes, new note, rename, delete; the shared Lexical editor on the core&#39;s Yjs records; a status line (&quot;iPhone · 2 min ago&quot;)</td>
+<td data-label="Where"><code>desktop/</code></td>
+<td data-label="Needs">4</td>
+</tr>
+<tr>
+<td data-label="
+
+#">6</td>
+<td data-label="Piece"><strong>Markdown folder:</strong> pick a folder; a hidden reader turns a changed note into Markdown about 2 s after it changes; folders follow the tree, renames and moves move files, deletes go to <code>.trash</code></td>
+<td data-label="Where"><code>desktop/</code></td>
+<td data-label="Needs">5</td>
+</tr>
+<tr>
+<td data-label="
+
+#">7</td>
+<td data-label="Piece"><strong>Sync on the phone:</strong> sync while the app is open (power hint low in the background), status per device in the explorer, show the recovery phrase and a QR code in Settings so the desktop can be set up</td>
+<td data-label="Where"><code>app/</code></td>
+<td data-label="Needs">1, 3</td>
+</tr>
+<tr>
+<td data-label="
+
+#">8</td>
+<td data-label="Piece"><strong>Fold Yjs updates:</strong> every few hundred records the open page merges them (<code>Y.mergeUpdates</code>) into one record and the core drops the folded ones; harmless when two devices do it at once</td>
+<td data-label="Where"><code>core/</code>, <code>app/</code>, <code>desktop/</code></td>
+<td data-label="Needs">5, 7</td>
+</tr>
+<tr>
+<td data-label="
+
+#">9</td>
+<td data-label="Piece"><strong>AWDL and hotspot:</strong> test the phone and the Mac on different networks with peer‑to‑peer allowed; &quot;no devices found&quot; offers the Personal Hotspot steps</td>
+<td data-label="Where">Mac, <code>app/</code></td>
+<td data-label="Needs">3, 7</td>
+</tr>
+<tr>
+<td data-label="
+
+#">10</td>
+<td data-label="Piece"><strong>End to end:</strong> both devices offline, edit the same notes, join the same Wi‑Fi, check they match and the folder is right</td>
+<td data-label="Where">Mac + iPhone</td>
+<td data-label="Needs">all</td>
+</tr>
+</tbody></table>
+<p>Order: 1, then 2 and 3 in parallel, then 4 → 5 → 6 alongside 7, then 8, 9, 10.</p>
+<h2>Decisions proposed</h2>
+<ul>
+<li><strong>Sidecar over FFI.</strong> The Go core runs as its own process rather than linked into Rust via cgo. It keeps Rust out of the Go build, a crash of the core doesn&#39;t take the window down, and the JSON surface already exists.</li>
+<li><strong>The alpha&#39;s scope</strong> is the tree, the editor, status and the Markdown folder. No search, quick capture, properties or settings beyond the folder; no signing or notarising (runs from a local build).</li>
+<li><strong>Device names:</strong> each device writes its name (<code>iPhone</code>, the Mac&#39;s host name) into a synced <code>devices</code> map keyed by peer id, so status reads &quot;on your Mac 2 min ago&quot; rather than a peer id.</li>
+<li><strong>Setup by phrase first.</strong> The QR code shown by the phone carries the same phrase; scanning it on a Mac needs a camera, so pasting stays the main path.</li>
+<li><strong>Toolchain:</strong> Rust (rustup, stable) gets installed on this Mac; Tauri&#39;s other needs on macOS are Xcode&#39;s command line tools, already here.</li>
+</ul>
+<h2>Risks</h2>
+<ul>
+<li><strong>mDNS from Go vs Bonjour on iOS:</strong> both speak DNS‑SD, but the SDK&#39;s driver may put the peer id or addresses in TXT records in its own way. Piece 1&#39;s test pins what the Go side announces so the Swift driver can match it.</li>
+<li><strong>AWDL with Go sockets:</strong> the Mac side is the SDK&#39;s Go listener, not Network.framework, so it may not be reachable over <code>awdl0</code>. Piece 9 is a test; if it fails, the hotspot path is the fallback.</li>
+<li><strong>iOS cuts connections in the background:</strong> sync happens while the app is open. Unchanged from the plan.</li>
+<li><strong>The free Apple ID profile expires on 18 December</strong>, so the phone build needs reinstalling during M2.</li>
+</ul>
+</main></body></html>
