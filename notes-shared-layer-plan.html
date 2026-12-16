@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes: shared layer plan</title>
+<style>
+:root { --bg: #fbfaf8; --text: #1d1c1a; --muted: #6b6760; --line: #e3dfd8; --card: #ffffff; --accent: #c2410c; --code: #f1eee9; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171614; --text: #ecebe8; --muted: #a29d95; --line: #33302c; --card: #1f1d1b; --accent: #fb923c; --code: #26231f; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, system-ui, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.7rem; margin: 0 0 4px; }
+h2 { font-size: 1.25rem; margin: 36px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.02rem; margin: 20px 0 6px; }
+.sub { color: var(--muted); margin: 0 0 24px; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: .85rem; }
+ul { padding-left: 22px; }
+li { margin: 4px 0; }
+.note { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--card); border-radius: 0 8px 8px 0; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: .95rem; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+@media (max-width: 640px) {
+  table, thead, tbody, tr, td { display: block; }
+  thead { display: none; }
+  tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+  td { border: 0; padding: 3px 0; }
+  td::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 600; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Notes: shared layer plan</h1>
+<p class="sub">16 December 2026 · branch <code>feat/shared-layer</code> off <code>main</code></p>
+
+<p class="note">Decided: native feel on mobile (Expo UI), full OS coverage, web UI on desktop (Tauri). The explorer views are written twice on purpose; everything below the views should be written once.</p>
+
+<h2>1. Shared core API and logic</h2>
+<p>The typed core API (<code>items</code>, <code>addItem</code>, <code>records</code>, <code>addChangeListener</code>, …) moves from the Expo module into <code>app/src/lib/core.ts</code>. It runs on a small <b>transport</b>: <code>call(method, args)</code> and <code>onChange(listener)</code>.</p>
+<ul>
+  <li><code>app/src/lib/coreTransport.ts</code>: the phone's transport, over the native module.</li>
+  <li>The desktop's Vite and TS config point <code>@/lib/coreTransport</code> at <code>desktop/src/transport.ts</code> (Tauri, or HTTP in the browser). Picked at build time, so there's no setup call to forget.</li>
+  <li><code>modules/notes-core</code> keeps only the phone's account calls (Keychain, open, close) and the bridge.</li>
+  <li>Every app file imports <code>@/lib/core</code> instead of the native module.</li>
+  <li>The desktop drops its own <code>core.ts</code> methods, <code>newNote.ts</code> and <code>useItems</code>, and uses <code>@/lib/newNote</code>, <code>@/lib/useItems</code> and <code>@/lib/recordFeed</code>.</li>
+</ul>
+
+<h2>2. One editor setup</h2>
+<ul>
+  <li><code>app/src/editors/lexical/NoteComposer.tsx</code>: the Lexical config and plugin list, with theme, font and top inset as props and the bridge as a child.</li>
+  <li>The phone's <code>LexicalDom</code> and the desktop's <code>Editor</code> both render it, so the two can't drift.</li>
+  <li>The desktop keeps folds per note (in <code>localStorage</code>) like the phone does, and uses the note's own font.</li>
+</ul>
+
+<h2>3. The app in a plain browser</h2>
+<ul>
+  <li><code>notesd -http 127.0.0.1:&lt;port&gt;</code>: the same method table over HTTP. <code>POST /call</code> for requests, <code>GET /events</code> (server-sent events) for changes. Standard library only.</li>
+  <li>Locked down: loopback only, a <code>Host</code> check, and a random token on every request. The browser never sees the token: the Vite dev server proxies <code>/core</code> to <code>notesd</code> and adds it.</li>
+  <li><code>npm run dev:web</code> in <code>desktop/</code>: reads the phrase from the Keychain (or asks for it), starts <code>notesd</code> on its own data folder as one more device on the Wi-Fi, and starts Vite. Open it in Chrome; everything hot-reloads.</li>
+  <li>The Markdown folder needs the desktop app, so it's hidden in the browser.</li>
+</ul>
+
+<h2>Checks</h2>
+<table>
+<thead><tr><th>What</th><th>How</th></tr></thead>
+<tbody>
+<tr><td data-label="What">App</td><td data-label="How"><code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm test</code>, then a phone run via <code>ios-verify</code></td></tr>
+<tr><td data-label="What">Desktop</td><td data-label="How"><code>npm run build</code> (tsc and Vite), <code>cargo check</code></td></tr>
+<tr><td data-label="What">Core</td><td data-label="How"><code>go test ./cmd/notesd/...</code>, with a new test for the HTTP mode (token, Host, call, events)</td></tr>
+<tr><td data-label="What">Browser mode</td><td data-label="How">Run <code>dev:web</code>, create and edit a note in the browser, and check the change arrives over <code>/events</code></td></tr>
+</tbody>
+</table>
+
+<h2>Not in this pass</h2>
+<ul>
+  <li>Sharing the explorer's list logic (<code>tree.ts</code>) with the desktop sidebar, which waits for a real desktop explorer.</li>
+  <li>Web link menu, link queries and captures in the desktop editor: they need desktop UI first.</li>
+  <li>Linux Keychain lookup in <code>dev:web</code> (it asks for the phrase instead).</li>
+</ul>
+</main>
+</body>
+</html>
