@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes M2 finish: sync status and fallbacks</title>
+<style>
+:root { --bg:#fbfaf7; --text:#1f1d1a; --muted:#6b665e; --line:#e4e0d8; --card:#fff; --accent:#2f7d5b; --warn:#a86a12; --code:#f1eee8; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16151a; --text:#ecebe8; --muted:#9a968f; --line:#2d2b31; --card:#1e1d23; --accent:#5cc497; --warn:#e0a650; --code:#26252b; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 -apple-system, system-ui, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.7rem; margin: 0 0 4px; } h2 { margin-top: 2.2em; font-size: 1.25rem; border-bottom: 1px solid var(--line); padding-bottom: 4px; } h3 { font-size: 1.05rem; margin-top: 1.6em; }
+.sub { color: var(--muted); margin: 0 0 24px; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+.pill { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:2px 10px; font-size:.85rem; background:var(--card); white-space:nowrap; }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--accent); display:inline-block; }
+.dot.hollow { background:transparent; border:1.5px solid var(--muted); }
+.dot.pulse { animation: p 1.2s infinite ease-in-out; } @keyframes p { 50% { opacity:.25; } }
+.q { border-left: 3px solid var(--warn); }
+.muted { color: var(--muted); }
+ol li, ul li { margin: 4px 0; }
+@media (max-width: 640px) {
+  table, thead, tbody, tr, td { display:block; } thead { display:none; }
+  tr { border-bottom: 1px solid var(--line); padding: 6px 0; } td { border: 0; padding: 3px 0; }
+  td::before { content: attr(data-label); display:block; font-size:.75rem; color:var(--muted); font-weight:600; }
+}
+</style>
+</head>
+<body><main>
+<h1>M2 finish: sync status and fallbacks</h1>
+<p class="sub">Notes app · plan for the last M2 pieces · 16 Dec 2026 · branch <code>feat/m2-sync-status-indicator</code> → <code>m2</code></p>
+
+<div class="card"><strong>Done when</strong> both apps say truthfully, in the same words, whether they're synced, syncing or alone (and since when), and the phone and the Mac can still sync when they don't share a normal Wi‑Fi.</div>
+
+<h2>1. The status indicator</h2>
+<p>Built and tuned on the Tauri app first (fast reload). The words and states live in one shared function, so the phone only adds its own view later.</p>
+
+<table>
+<thead><tr><th>State</th><th>When</th><th>Pill</th><th>Popover line</th></tr></thead>
+<tbody>
+<tr><td data-label="State"><strong>Synced</strong></td><td data-label="When">≥1 device connected, nothing pending, heads confirmed</td><td data-label="Pill"><span class="pill"><span class="dot"></span>Synced</span></td><td data-label="Popover line">iPhone · connected · synced just now</td></tr>
+<tr><td data-label="State"><strong>Syncing</strong></td><td data-label="When">≥1 device connected and changes pending (or not confirmed yet)</td><td data-label="Pill"><span class="pill"><span class="dot pulse"></span>Syncing…</span></td><td data-label="Popover line">iPhone · connected · syncing 3 notes</td></tr>
+<tr><td data-label="State"><strong>No devices</strong></td><td data-label="When">no device connected</td><td data-label="Pill"><span class="pill"><span class="dot hollow"></span>Last synced 2 h ago</span><br><span class="muted">or “Not synced yet”</span></td><td data-label="Popover line">iPhone · last synced today 14:02</td></tr>
+<tr><td data-label="State"><em>…blocked</em></td><td data-label="When">no device and the OS denies local network (<code>possibility ≠ possible</code>)</td><td data-label="Pill"><span class="pill"><span class="dot hollow"></span>Local network off</span></td><td data-label="Popover line">how to turn it on, then the fallbacks</td></tr>
+</tbody>
+</table>
+
+<ul>
+<li><strong>Reserved words:</strong> never “backup”, “cloud”, “saved” or a cloud glyph. They're kept for a server node later. The glyph is a dot (or a two‑device mark).</li>
+<li><strong>Popover</strong> (click the pill): one row per device (name, connected or last synced), then <em>“Can't see your iPhone?”</em> leading to the fallbacks in §2.</li>
+<li><strong>Desktop placement:</strong> the pill sits at the foot of the sidebar; the bottom bar keeps only the Markdown folder link.</li>
+</ul>
+
+<h3>What the core needs</h3>
+<ol>
+<li><strong>One <code>syncStatus</code> method</strong> replaces <code>status</code> and <code>devices</code>: <code>{ state: synced|syncing|offline, possibility, lastSyncedAt, devices: [{ peerId, name, connected, lastSyncedAt }] }</code>. Both bridges share the method table, so the phone gets it for free.</li>
+<li><strong>Last synced survives restarts.</strong> The SDK's <code>LastSyncedAt</code> only covers this run. The core stamps <code>now</code> for each connected peer whenever the space reads Synced, and keeps it in a small <code>sync_peers.json</code> in the data dir (the SDK keeps its own peer file the same way).</li>
+<li><strong>Device names</strong> (the 16 Dec decision, not built yet): each device writes <code>{ name, platform }</code> under its peer id into a synced record on open, so rows read “iPhone” or the Mac's host name.</li>
+<li><strong>Push, not poll:</strong> the core subscribes to the SDK's space status (<code>SubscribeStatus</code>) and emits a <code>sync</code> event; the desktop's 3 s timer goes away. A slow tick (30 s) only refreshes “2 min ago”.</li>
+</ol>
+
+<h3>Shared copy</h3>
+<p><code>app/src/lib/syncStatus.ts</code>: a pure <code>describeSync(status, now)</code> → <code>{ tone, label, rows[] }</code>, with tests. The desktop already imports from <code>app/src</code>; the phone uses it unchanged in step 4.</p>
+
+<h2>2. Fallback ways to sync</h2>
+<p>A ladder, tried in this order. Every rung is still device‑to‑device and keeps v1's “no server”.</p>
+
+<table>
+<thead><tr><th>#</th><th>Situation</th><th>Fallback</th><th>Work</th></tr></thead>
+<tbody>
+<tr><td data-label="#">0</td><td data-label="Situation">Same Wi‑Fi</td><td data-label="Fallback">Bonjour / mDNS (built)</td><td data-label="Work">—</td></tr>
+<tr><td data-label="#">1</td><td data-label="Situation">No shared network, devices near each other</td><td data-label="Fallback"><strong>Peer‑to‑peer Wi‑Fi (AWDL)</strong></td><td data-label="Work">Turn on <code>includePeerToPeer</code> in the Swift driver (it's off today). Test whether the Mac's Go mDNS answers on <code>awdl0</code>; if not, a tiny Swift <code>bonjourd</code> helper beside <code>notesd</code> becomes the Mac's driver (same JSON‑lines idea).</td></tr>
+<tr><td data-label="#">2</td><td data-label="Situation">Same Wi‑Fi, but multicast blocked (office, hotel, guest Wi‑Fi)</td><td data-label="Fallback"><strong>Connect by code</strong></td><td data-label="Work">The Mac's popover shows a QR (peer id + addresses + port). The phone scans it in Settings → “Connect to a computer”. The core's discovery wrapper reports remembered peers as “found” alongside Bonjour, so the SDK dials them like any LAN peer. Remembered and retried on launch.</td></tr>
+<tr><td data-label="#">3</td><td data-label="Situation">Nothing above works</td><td data-label="Fallback"><strong>Personal Hotspot steps</strong></td><td data-label="Work">Shown in the popover and on the phone's “no devices” state: turn on Hotspot, join it from the Mac. Rung 0 then works.</td></tr>
+<tr><td data-label="#">—</td><td data-label="Situation">Different places, over the internet</td><td data-label="Fallback"><span class="muted">Internet relay (SDK global p2p over iroh)</span></td><td data-label="Work"><span class="muted">Not in M2 (see question 1).</span></td></tr>
+</tbody>
+</table>
+
+<h2>3. Order (all PRs target <code>m2</code>)</h2>
+<ol>
+<li><strong>Core:</strong> <code>syncStatus</code>, persisted last synced, device names, <code>sync</code> event; <code>status</code>/<code>devices</code> removed from both bridges.</li>
+<li><strong>Desktop indicator:</strong> shared <code>describeSync</code>, sidebar pill, popover. You try it; we tune the copy here, where it's cheap.</li>
+<li><strong>Fallbacks:</strong> connect by code (core wrapper + Mac QR + phone scanner), AWDL on and tested (Mac helper only if needed), hotspot steps.</li>
+<li><strong>Phone carry‑over</strong> once the desktop is signed off: the pill in the explorer, a device sheet, “Connect to a computer” in Settings. Checked with <code>ios-verify</code>.</li>
+<li><strong>End to end</strong> (piece 10): both offline, edit, rejoin over each rung, compare notes and the Markdown folder. Then <code>m2</code> → <code>main</code>.</li>
+</ol>
+
+<h2>Risks</h2>
+<ul>
+<li><strong>Inbound from an unannounced peer:</strong> connect by code needs the Mac to accept a phone it never saw on mDNS. Step 3 starts with a loopback test of exactly that; if the SDK refuses, the Mac dials instead (the phone shows the code, the Mac's camera‑less path is pasting it).</li>
+<li><strong>“Synced” can be early</strong> (m0 finding): it means no known gap with peers reached so far. Per‑device “last synced” is the honest number, which is why the popover leads with it.</li>
+<li><strong>AWDL from Go on the Mac</strong>: unchanged from the M2 plan; the helper is the fallback.</li>
+</ul>
+
+<h2>Open questions</h2>
+<div class="card q"><strong>1. Internet relay in M2?</strong> The SDK can sync over the internet through iroh relays (end‑to‑end encrypted; relays carry no notes, but they're third‑party machines and it breaks “Wi‑Fi only”). <em>Recommended: no, decide alongside the server node.</em></div>
+<div class="card q"><strong>2. Pill placement on desktop:</strong> sidebar foot (recommended) or the existing bottom bar?</div>
+</main></body>
+</html>
