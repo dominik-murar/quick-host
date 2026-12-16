@@ -124,8 +124,9 @@ table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{border-bottom:1
 </tr>
 </tbody></table>
 <p>Order: 1, then 2 and 3 in parallel, then 4 → 5 → 6 alongside 7, then 8, 9, 10.</p>
-<h2>Decisions proposed</h2>
+<h2>Decisions (approved 16 December)</h2>
 <ul>
+<li><strong>The Mac first.</strong> The desktop alpha is built and tested on the Mac; Linux builds come later from the same code.</li>
 <li><strong>Sidecar over FFI.</strong> The Go core runs as its own process rather than linked into Rust via cgo. It keeps Rust out of the Go build, a crash of the core doesn&#39;t take the window down, and the JSON surface already exists.</li>
 <li><strong>The alpha&#39;s scope</strong> is the tree, the editor, status and the Markdown folder. No search, quick capture, properties or settings beyond the folder; no signing or notarising (runs from a local build).</li>
 <li><strong>Device names:</strong> each device writes its name (<code>iPhone</code>, the Mac&#39;s host name) into a synced <code>devices</code> map keyed by peer id, so status reads &quot;on your Mac 2 min ago&quot; rather than a peer id.</li>
