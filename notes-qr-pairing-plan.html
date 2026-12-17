@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes: phrase card and QR pairing plan</title>
+<style>
+:root { --bg:#fbfaf8; --fg:#1d1d1f; --muted:#6e6e73; --card:#ffffff; --line:#e3e1dc; --accent:#c2410c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#161616; --fg:#f2f2f2; --muted:#a1a1a6; --card:#222222; --line:#333333; --accent:#fb923c; } }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 -apple-system, system-ui, sans-serif; }
+main { max-width:760px; margin:0 auto; padding:28px 18px 60px; }
+h1 { font-size:1.6rem; margin:0 0 4px; } h2 { font-size:1.2rem; margin:32px 0 8px; } h3 { font-size:1rem; margin:20px 0 6px; }
+p.lead { color:var(--muted); margin-top:0; }
+section.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:4px 18px 14px; margin:16px 0; }
+code { font:0.88em ui-monospace, Menlo, monospace; background:var(--line); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+pre { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; overflow-x:auto; font:0.85em/1.5 ui-monospace, Menlo, monospace; }
+.q { border-left:3px solid var(--accent); padding-left:12px; }
+li { margin:4px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Phrase card and QR pairing</h1>
+<p class="lead">Notes, M2 follow-up. Make moving the recovery phrase between phone and computer a scan and a tap, without typing it.</p>
+
+<h2>What changes for the user</h2>
+<ol>
+  <li><b>Phrase card</b> (phone and desktop): the 12 words and their QR sit in one card, blurred until you tap the eye in its corner. Tapping the eye again blurs it back. Tapping the card copies the phrase, and it says “Copied” for two seconds. Leaving the screen blurs the card again.</li>
+  <li><b>Pair by scanning</b> (the main flow): a desktop with no account shows a pairing QR on its setup screen. On the phone, open <i>Set Up a Computer</i> → <i>Scan Computer’s Code</i>, scan the code and confirm “Pair with ‘MacBook’?”. The desktop receives the phrase, saves it in the Keychain and starts syncing. Pasting stays as a fallback.</li>
+  <li><b>Both ways with the phrase QR</b>:
+    <ul>
+      <li>A set-up desktop shows its phrase card (sync menu → <i>Recovery Phrase</i>). A new phone can scan it from onboarding → Restore → <i>Scan Code</i>.</li>
+      <li>A new desktop can scan the phone’s phrase QR with its webcam (setup → <i>Scan with Camera</i>).</li>
+    </ul>
+  </li>
+</ol>
+
+<h2>Pieces</h2>
+
+<section class="card">
+<h3>1. Phrase card (UI only, on the current PR)</h3>
+<ul>
+  <li>Phone: a shared <code>PhraseCard</code> component that <code>computer.tsx</code> uses. The blur is <code>expo-blur</code>, a new dependency. The eye is an SF Symbol from <code>expo-symbols</code>. Copying uses <code>expo-clipboard</code>. This replaces today’s “Show Recovery Phrase” button and the Copy/Hide buttons.</li>
+  <li>Desktop: the same card in CSS (<code>filter: blur()</code>). Data comes from a new Tauri command <code>reveal_phrase</code> that reads the Keychain.</li>
+  <li>The QR stays, blurred with the words, because the desktop webcam path needs it.</li>
+</ul>
+</section>
+
+<section class="card">
+<h3>2. Pairing protocol (Go, new <code>core/pair</code> package)</h3>
+<ul>
+  <li><b>Desktop</b>: <code>notesd -pair</code> listens on a random TCP port on all interfaces. It makes a one-time X25519 key and prints one offer line:
+    <pre>notes-pair:1?n=MacBook&amp;k=&lt;public key, base64url&gt;&amp;a=192.168.1.20:53111,172.20.10.2:53111</pre>
+    The Rust side shows that line as a QR. When a phrase arrives, notesd decrypts it, checks it with <code>CheckMnemonic</code>, replies <code>ok</code> and prints the phrase. Rust saves it to the Keychain and runs the normal <code>core_start</code>. The phrase never enters the webview. The offer expires after 5 minutes, and the setup screen then makes a new one.</li>
+  <li><b>Phone</b>: a new gomobile function <code>mobile.Pair(offer, phrase)</code>. It tries each address with a 2-second timeout and sends its own one-time public key plus a NaCl box of the phrase (<code>golang.org/x/crypto/nacl/box</code>). It then waits for <code>ok</code>.</li>
+  <li><b>Why this is safe</b>: only the computer whose screen you scanned holds the private key, and the phrase leaves the phone only after you tap Pair. Someone on the Wi-Fi sees ciphertext and nothing else.</li>
+  <li><b>Hotspot works too</b>: the offer lists every local IPv4 address, including the hotspot one (<code>172.20.10.x</code>).</li>
+  <li><b>Tests</b>: a Go round trip (offer → Pair → phrase out), a wrong key that fails, an expired offer and an invalid phrase.</li>
+</ul>
+</section>
+
+<section class="card">
+<h3>3. Phone scanner</h3>
+<ul>
+  <li><code>expo-camera</code> <code>CameraView</code> with QR-only barcode settings, as one <code>scan</code> modal screen that returns what it read. The scanner needs a new native module (prebuild plus a pod install) and an <code>NSCameraUsageDescription</code> entry.</li>
+  <li>Two places use it. <i>Set Up a Computer</i> accepts <code>notes-pair:</code> codes and asks to confirm. Onboarding → Restore accepts 12 words and fills them in for you to check before continuing.</li>
+</ul>
+</section>
+
+<section class="card">
+<h3>4. Desktop webcam scanner</h3>
+<ul>
+  <li><code>getUserMedia</code> plus <code>jsqr</code>, a small pure-JS decoder, on the setup screen. It needs <code>NSCameraUsageDescription</code> in the desktop Info.plist.</li>
+  <li><b>Risk</b>: camera access inside Tauri’s WKWebView on macOS. I check this first, and if it doesn’t work, I drop this piece only. Pairing (piece 2) covers the same need.</li>
+</ul>
+</section>
+
+<h2>Order</h2>
+<ol>
+  <li>Phrase card on the phone, pushed to PR #39 so M2 can merge.</li>
+  <li>A new branch and PR, “QR pairing”, holding pieces 2 → 3 → the desktop phrase card → 4.</li>
+  <li>You run the end-to-end checks (steps below).</li>
+</ol>
+
+<h2>Decisions I made (tell me if any are wrong)</h2>
+<ul class="q">
+  <li><b>The desktop reveals its phrase</b> with no Touch ID prompt, the same as the phone. This changes today’s rule that the webview never gets the phrase. Gating it behind macOS authentication is possible, but it means writing native Keychain access-control code.</li>
+  <li><b>No confirmation code</b> on the pair screen. The scanned key already pins the computer, so a code would only be a ritual.</li>
+  <li><b>Copy has no expiry.</b> iOS can’t expire a clipboard item from <code>expo-clipboard</code>, so the warning text says to clear it.</li>
+</ul>
+
+<h2>End-to-end checks (yours)</h2>
+<ol>
+  <li>Phone: open <i>Set Up a Computer</i>. The card is blurred. Tap the eye to reveal it, tap the eye to blur it, and tap the card to see Copied.</li>
+  <li>Fresh desktop (remove the Keychain item): a pairing QR shows. Scan it from the phone and confirm. The desktop opens with your notes.</li>
+  <li>Repeat step 2 with both devices on Personal Hotspot.</li>
+  <li>Set-up desktop: sync menu → Recovery Phrase shows the card.</li>
+  <li>Reinstalled phone: onboarding → Restore → Scan Code, pointed at the desktop card. The words fill in.</li>
+  <li>Fresh desktop: Scan with Camera, pointed at the phone card. The words fill in.</li>
+</ol>
+</main>
+</body>
+</html>
