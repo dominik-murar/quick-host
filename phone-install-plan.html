@@ -36,7 +36,7 @@ th{color:var(--muted);font-weight:600}
 <p>It lives in a new <code>ios-phone</code> skill in <code>~/.agents</code>, so it works for any iOS repo, not just notes.</p>
 <pre>phone-install &lt;repo&gt; [--ref origin/main | --here] [--if-expiring]</pre>
 <ol>
-<li><b>Checkout.</b> <code>--ref origin/main</code> builds in a dedicated worktree, <code>~/.t3/worktrees/&lt;repo&gt;/phone-build</code>, so it never touches your checkouts. <code>--here</code> builds the current worktree, for PR heads and dev work.</li>
+<li><b>Checkout, with no extra copy.</b> Only one set of build artifacts exists at a time, and every build goes into the shared <code>&lt;Project&gt;-shared</code> DerivedData, as <code>ios-cleanup</code> says. <code>--here</code> builds the current worktree, for PR heads and dev work. After a merge, the prod build reuses the PR's own worktree, detached to <code>origin/main</code>; its artifacts are already there, and <code>ios-cleanup</code> removes them later. The schedule and the Shortcut build in <code>~/code/notes</code>, which is fast-forwarded to <code>origin/main</code>. If it has local changes, the run stops with the Retry alert. Afterwards they delete that checkout's <code>node_modules</code> and <code>ios/</code>, so it stays lean. Builds take turns: a build waits while another <code>xcodebuild</code> is running.</li>
 <li><b>Prepare.</b> Runs <code>npm ci</code> only when the lockfile changed, then runs the project hook <code>npm run --if-present phone:prepare</code>. For notes, that builds <code>Core.xcframework</code> if it's missing. Then <code>expo prebuild -p ios</code>.</li>
 <li><b>Build.</b> A Release build, with the JS bundled in so it runs without Metro, using <code>-allowProvisioningUpdates</code> and the shared <code>&lt;Project&gt;-shared</code> DerivedData.</li>
 <li><b>Renew early.</b> If the cached profile has less than 5 days left, the script deletes it so Xcode issues a fresh 7-day one. Otherwise a Saturday install could embed a profile that dies on Monday.</li>
@@ -46,9 +46,9 @@ th{color:var(--muted);font-weight:600}
 
 <h2>2. Schedule</h2>
 <ul>
-<li>A <code>launchd</code> agent, <code>local.agents.phone-refresh</code>, runs on <b>Wednesday and Saturday at 09:00</b>, plus once at login. All of these use <code>--if-expiring</code>.</li>
+<li>A <code>launchd</code> agent, <code>local.agents.phone-refresh</code>, runs on <b>Wednesday and Saturday at 20:30</b>, plus once at login. All of these use <code>--if-expiring</code>.</li>
 <li><b>Restarts:</b> yes, it starts again by itself. Agents in <code>~/Library/LaunchAgents</code> load at login, and the login run covers anything missed while the Mac was off. Runs missed while the Mac was asleep fire on wake.</li>
-<li><b>Optional:</b> <code>pmset repeat wake WS 08:55:00</code> wakes the Mac for the run. It needs your sudo password once.</li>
+<li><b>Wake:</b> <code>pmset repeat wake WS 20:25:00</code> wakes the Mac for the run. It needs your sudo password once.</li>
 <li><b>Failure:</b> a Mac alert with <b>Retry</b>, <b>Open log</b> and <b>Later</b> buttons. Retry runs it again straight away, without the skip check.</li>
 <li>Installed by <code>~/.agents/setup.sh</code>, like the existing DerivedData agent.</li>
 </ul>
@@ -79,5 +79,5 @@ th{color:var(--muted);font-weight:600}
 <li><b>notes repo:</b> a <code>phone:prepare</code> script in <code>app/package.json</code>, plus a short doc on this branch</li>
 </ul>
 
-<div class="card q"><b>Open question:</b> when a PR build is on the phone and the signature is about to expire, the schedule installs <code>main</code> over it. The alternative is to skip and alert you instead. Default: install <code>main</code>, because a working app beats an expired one.</div>
+<div class="card"><b>Decided:</b> if a PR build is on the phone when the signature is about to expire, the schedule installs <code>main</code> over it. The Mac wakes itself for the run.</div>
 </main></body></html>
