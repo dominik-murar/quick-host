@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phone install plan</title>
+<style>
+:root{--bg:#fbfaf8;--fg:#1d1d1f;--muted:#6b6b70;--line:#e3e1dc;--card:#fff;--accent:#b4541a;--code:#f2f0ec}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--fg:#ececec;--muted:#9a9a9f;--line:#2e2e30;--card:#1c1c1e;--accent:#f0965a;--code:#242426}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;margin:0 0 4px}
+h2{font-size:1.15rem;margin:32px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.sub{color:var(--muted);margin:0 0 16px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.88em;word-break:break-word}
+pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto;font-size:.85em}
+li{margin:4px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0}
+.q{border-left:3px solid var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.93em}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+@media (max-width:640px){
+ table,thead,tbody,tr,td{display:block}thead{display:none}
+ tr{border-bottom:1px solid var(--line);padding:8px 0}td{border:0;padding:2px 0}
+ td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.8em}
+}
+</style>
+</head>
+<body><main>
+<h1>Phone install plan</h1>
+<p class="sub">One script installs builds on the iPhone and keeps a free-team signature from expiring. Schedule, iPhone Shortcut and ship skills all call it.</p>
+
+<h2>1. One script, <code>phone-install</code></h2>
+<p>It lives in a new <code>ios-phone</code> skill in <code>~/.agents</code>, so it works for any iOS repo, not just notes.</p>
+<pre>phone-install &lt;repo&gt; [--ref origin/main | --here] [--if-expiring]</pre>
+<ol>
+<li><b>Checkout.</b> <code>--ref origin/main</code> builds in a dedicated worktree, <code>~/.t3/worktrees/&lt;repo&gt;/phone-build</code>, so it never touches your checkouts. <code>--here</code> builds the current worktree, for PR heads and dev work.</li>
+<li><b>Prepare.</b> Runs <code>npm ci</code> only when the lockfile changed, then runs the project hook <code>npm run --if-present phone:prepare</code>. For notes, that builds <code>Core.xcframework</code> if it's missing. Then <code>expo prebuild -p ios</code>.</li>
+<li><b>Build.</b> A Release build, with the JS bundled in so it runs without Metro, using <code>-allowProvisioningUpdates</code> and the shared <code>&lt;Project&gt;-shared</code> DerivedData.</li>
+<li><b>Renew early.</b> If the cached profile has less than 5 days left, the script deletes it so Xcode issues a fresh 7-day one. Otherwise a Saturday install could embed a profile that dies on Monday.</li>
+<li><b>Install.</b> Uses <code>devicectl</code> over Wi-Fi. Your app data is kept.</li>
+<li><b>Stamp.</b> Records the profile's expiry date. With <code>--if-expiring</code>, the run exits early when more than 4 days are left. That's what makes your dev and PR installs count, and it stops the schedule from replacing a build you're testing.</li>
+</ol>
+
+<h2>2. Schedule</h2>
+<ul>
+<li>A <code>launchd</code> agent, <code>local.agents.phone-refresh</code>, runs on <b>Wednesday and Saturday at 09:00</b>, plus once at login. All of these use <code>--if-expiring</code>.</li>
+<li><b>Restarts:</b> yes, it starts again by itself. Agents in <code>~/Library/LaunchAgents</code> load at login, and the login run covers anything missed while the Mac was off. Runs missed while the Mac was asleep fire on wake.</li>
+<li><b>Optional:</b> <code>pmset repeat wake WS 08:55:00</code> wakes the Mac for the run. It needs your sudo password once.</li>
+<li><b>Failure:</b> a Mac alert with <b>Retry</b>, <b>Open log</b> and <b>Later</b> buttons. Retry runs it again straight away, without the skip check.</li>
+<li>Installed by <code>~/.agents/setup.sh</code>, like the existing DerivedData agent.</li>
+</ul>
+
+<h2>3. iPhone Shortcut</h2>
+<ul>
+<li>A Home Screen icon, <b>Refresh Notes</b>, using the <b>Run Script Over SSH</b> action. It connects to <code>&lt;mac&gt;.local</code> with a key that Shortcuts generates and runs <code>phone-refresh notes</code>.</li>
+<li>It waits for the result and shows <b>Installed, valid until &lt;date&gt;</b> or the last error lines. So you can see it failed from another room, and tapping again is the retry.</li>
+<li><b>One-time setup:</b> turn on Remote Login (System Settings → General → Sharing) and paste the Shortcut's public key. I'll add it to <code>authorized_keys</code>, limited to that one command.</li>
+<li>Works on the same Wi-Fi. Away from home it needs Tailscale; not in this plan.</li>
+</ul>
+
+<h2>4. Ship skills</h2>
+<p>Only when the repo is an iOS app (<code>app.json</code> has <code>ios.bundleIdentifier</code>, or there's an <code>.xcodeproj</code>). An unreachable phone gets one line in the report and never blocks a ship.</p>
+<table>
+<thead><tr><th>Flow</th><th>Before merge</th><th>After merge</th></tr></thead>
+<tbody>
+<tr><td data-label="Flow">fast ship, ship</td><td data-label="Before merge">No change</td><td data-label="After merge">Release build from <code>origin/main</code> in the background; result reported when it lands</td></tr>
+<tr><td data-label="Flow">safe fast ship, safe ship</td><td data-label="Before merge">PR head built (<code>--here</code>) and installed in the background while CI and babysitting run. The Merge / Keep open question waits for the install and says "the PR build is on your phone".</td><td data-label="After merge">Release build from <code>origin/main</code></td></tr>
+<tr><td data-label="Flow">dev (ios-verify)</td><td data-label="Before merge">Phone installs go through <code>phone-install --here</code>, so every full rebuild also renews the signature</td><td data-label="After merge">–</td></tr>
+</tbody>
+</table>
+
+<h2>Files</h2>
+<ul>
+<li><b>New:</b> <code>skills/ios-phone/SKILL.md</code>, <code>scripts/phone-install.sh</code>, <code>scripts/phone-refresh.sh</code> (schedule, alert and Shortcut wrapper), <code>launchd/local.agents.phone-refresh.plist</code></li>
+<li><b>Changed:</b> <code>fast-ship/SKILL.md</code>, <code>ship/SKILL.md</code>, <code>ios-verify/SKILL.md</code>, <code>setup.sh</code></li>
+<li><b>notes repo:</b> a <code>phone:prepare</code> script in <code>app/package.json</code>, plus a short doc on this branch</li>
+</ul>
+
+<div class="card q"><b>Open question:</b> when a PR build is on the phone and the signature is about to expire, the schedule installs <code>main</code> over it. The alternative is to skip and alert you instead. Default: install <code>main</code>, because a working app beats an expired one.</div>
+</main></body></html>
