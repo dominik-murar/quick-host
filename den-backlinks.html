@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Den · Backlinks</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f3ef;--paper:white;--ink:#242523;--muted:#636660;--line:#dedfd9;--accent:#17694f}
+@media(prefers-color-scheme:dark){:root{--bg:#161715;--paper:#222320;--ink:#f4f3ef;--muted:#b6b9b1;--line:#40413e;--accent:#8cdcb8}}
+*{box-sizing:border-box}body{margin:40px auto 80px;padding:0 18px;max-width:820px;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui}h1,h2,h3,p{margin:0 0 12px}h1{font:500 clamp(36px,6vw,56px)/1.1 Georgia}h2{font-size:21px;margin-top:30px}small,aside,button{color:var(--muted)}small{display:block;font-size:13px}b{color:var(--accent)}button{background:none;border:none;font:inherit;cursor:pointer;min-height:44px;padding:0 10px;border-radius:9px}button:hover,[aria-pressed=true]{background:var(--bg);color:var(--ink)}nav{display:flex;justify-content:center;margin:20px auto 12px;width:fit-content;background:var(--paper);padding:4px;border-radius:12px}
+article{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:18px;height:370px;margin:auto;overflow:hidden}header{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;font-size:14px}section{margin:24px auto;width:75%;max-width:460px}h3{font-size:26px}dialog{position:absolute;inset:52px 14px auto auto;margin:0;width:min(320px,95%);color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px #0002;padding:10px;font-size:14px}dialog button{display:block;width:100%;text-align:left;color:inherit;padding:6px 10px}strong{padding:10px;display:block}.phone{max-width:350px;height:430px}.phone section{width:88%}.phone dialog{inset:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;box-shadow:0 -80px 0 200px #0002}.phone dialog:before{content:'';display:block;margin:auto;width:36px;border-top:4px solid var(--line);border-radius:3px}aside{text-align:center;font-size:14px;margin:12px 0}li{margin:10px 0}ol{padding-left:22px}
+</style>
+<small>DEN &nbsp; / &nbsp; INTERACTION PROPOSAL</small>
+<h1>Backlinks at a glance</h1>
+<p>Show one quiet count in the note header. Keep the whole writing surface for the note.</p>
+<nav><button aria-pressed="true" onclick="layout(true)">Phone</button><button aria-pressed="false" onclick="layout(false)">Desktop</button></nav>
+<article class="phone">
+<header><button id="back" disabled>‹ Notes</button><div><button id="links" aria-expanded="false" aria-label="3 notes link here">↩ 3</button> &nbsp;••• &nbsp;</div></header>
+<section><h3>Summer garden</h3><p>Keep the sunny end of the terrace free for tomatoes.</p><p>Plant basil near the kitchen door and leave room for a second pot.</p></section>
+<dialog aria-label="Linked from"><strong>Linked from</strong>
+<button>Weekend list<small>Personal › Lists</small></button>
+<button>Balcony sketch<small>Home › Renovation</small></button>
+<button>April planting<small>Garden › Journal</small></button>
+</dialog></article>
+<aside>Try the count, open a note, then go back. The sample sources have no backlinks.</aside>
+<h2>One count per source note</h2>
+<p>Three mentions in one note count once. Include explicit internal links only. Exclude self-links, trash and notes under deleted folders. Resolve names and paths by ID so renames and moves appear immediately.</p>
+<p><b>Phone</b> Place a small incoming-link icon and number beside the options menu with a 44 pt hit area. Open a half sheet that expands for longer lists. If editing controls crowd the header, move “Linked from (3)” into the menu until Done.</p>
+<p><b>Desktop</b> Use “3 backlinks” on the trailing edge of the title bar. Open an anchored popover. Support Tab, Enter, arrow keys and Escape. Return focus to the trigger on dismissal. Announce “3 notes link here” to assistive technology.</p>
+<p>List titles over muted folder paths, alphabetically with an ID tie-breaker. For large lists, offer filtering across all sources and load more as you scroll. Open the source in place and preserve the original scroll position on Back. Defer excerpts and jumping to specific mentions until the index tracks occurrences.</p>
+<h2>Make the local index trustworthy</h2>
+<ol>
+<li><b>Reuse the reverse lookup.</b> Keep the local SQLite source–target pairs and target index. Use the same headless document reader on phone and desktop. Index saved records even for the open editor so the links and revision describe the same snapshot.</li>
+<li><b>Process changes incrementally.</b> Queue changed source IDs from local saves and incoming sync. Coalesce repeats, process bounded batches and retry failures with backoff even if every read fails. Reconcile on launch, resume and missed events. Avoid scanning every note after every typing pause.</li>
+<li><b>Detect equal-count changes.</b> Folding three updates into one and adding two updates leaves three records again. Compare a stable revision derived from sorted immutable record IDs plus reader version. Compute it during background reconciliation if the store lacks a reliable change cursor. Rebuild old entries on upgrade.</li>
+<li><b>Publish consistent results.</b> Serialize work per source. Replace links and revision together in one transaction. Requeue if the source changed during the read. Refresh open targets in both the old and new sets after commit. Refresh visibility on delete and restore, including whole folders.</li>
+<li><b>Keep counts honest.</b> Use the same live-source filter for count and pages, before applying limits. Fetch only the count until opened. For large vaults keep sortable source metadata locally alongside links. Restart pagination on changes. Never truncate to a search hit limit.</li>
+</ol>
+<h2>What happens during catch-up?</h2>
+<p>Hide confirmed zero. During a rebuild show “Updating…” in note options and mark known results as partial. On persistent failure offer Retry and Rebuild in index status. Completeness applies to data synced to this device. An offline device cannot know about unseen edits.</p>
+<h2>Release checks</h2>
+<p>Compare every result against a fresh read of saved documents after offline edits, concurrent sync, equal-count folding, folder deletion and restore, interrupted indexing and a cold rebuild. Exercise 100,000 notes with 10,000 sources linking to one target. Check every page for gaps and duplicates, measure count and first-page latency, and confirm a single edit only rereads its source in steady state.</p>
+<script>
+const q=s=>document.querySelector(s),box=q('article'),panel=q('dialog'),trigger=q('#links'),body=q('section'),original=body.innerHTML,backButton=q('#back')
+function closeList(){panel.close();trigger.setAttribute('aria-expanded','false')}
+function layout(phone){closeList();box.classList.toggle('phone',phone);trigger.textContent=phone?'↩ 3':'↩ 3 backlinks';document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(phone===(i===0))))}
+trigger.onclick=()=>{if(panel.open)return closeList();panel.show();trigger.setAttribute('aria-expanded','true');panel.querySelector('button').focus()}
+document.addEventListener('click',e=>{if(!panel.contains(e.target)&&e.target!==trigger)closeList()})
+document.onkeydown=e=>{if(panel.open&&e.key==='Escape'){closeList();trigger.focus()}}
+panel.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{closeList();body.querySelector('h3').textContent=b.firstChild.textContent;body.querySelector('p').textContent=['Pick up compost for','Measure the railing for','Start the seedlings for'][i]+' ';body.querySelector('p:last-child').remove();const link=document.createElement('a');link.href='#';link.textContent='Summer garden';link.onclick=e=>{e.preventDefault();backButton.click()};body.querySelector('p').append(link);trigger.hidden=true;backButton.disabled=false;backButton.textContent='‹ Summer garden';backButton.focus()})
+backButton.onclick=()=>{body.innerHTML=original;trigger.hidden=false;backButton.disabled=true;backButton.textContent='‹ Notes';trigger.focus()}
+</script></html>
