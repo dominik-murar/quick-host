@@ -17,12 +17,79 @@ h1{font: bold clamp(28px,8vw,38px)/1.12 Georgia,serif;letter-spacing:-1.1px;marg
 dialog{background:var(--surface);color:inherit;position:absolute;inset:106px auto auto max(5%,calc(50% - 295px));margin:0;padding:10px 14px 16px;border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 45px #0003;width:min(350px,90%);max-width:100%;max-height:88%;overflow:auto}
 .phone dialog{inset:auto 0 0;width:100%;border-radius:22px 22px 0 0;box-shadow:0 0 0 800px #0004}
 .line{min-height:50px;border-top:1px solid var(--line);width:100%;text-align:left;padding:0 4px;gap:4px}.line span:last-child,small,footer{color:var(--muted)}small{display:block;font-size:13px}.line button{width:40px;padding:0}.split{font-size:14px;color:var(--accent);font-weight:600}.bar button{color:var(--accent)}footer{font-size:14px;gap:8px;padding:14px 0}footer button{flex-shrink:0;background:var(--paper)}h2{font-size:22px;letter-spacing:-.6px;margin:25px 0 10px}ol{padding-left:22px}li{margin-bottom:8px}details{margin-top:22px}summary{cursor:pointer;font-weight:600}
+.titlebar { height: var(--titlebar); flex: none; }
+
+.sidebar { display: flex; flex-direction: column; min-height: 0; background: var(--screen); border-right: 1px solid var(--line); }
+/* Room for the traffic lights on the left, the new folder and new note buttons on the right */
+.sidebar .titlebar { display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding: 0 10px 0 84px; }
+.icon-button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); }
+.icon-button:hover { background: var(--fill); color: var(--text); }
+.icon-button .icon { width: 19px; height: 19px; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+[aria-disabled='true'] { opacity: 0.4; }
+
+.tree { flex: 1; overflow: auto; padding: 4px 10px 12px; }
+.row { display: flex; align-items: center; gap: 6px; height: 30px; padding-right: 8px; border-radius: 7px; white-space: nowrap; }
+.row:hover { background: var(--fill); }
+.row.selected { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+@media (prefers-color-scheme: dark) { .row.selected { background: color-mix(in srgb, var(--accent) 28%, transparent); } }
+.row .icon { flex: none; width: 18px; height: 18px; }
+.row.folder .icon { color: var(--accent); }
+.row.note .icon { color: var(--faint); }
+.row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.row input.name { font: inherit; color: inherit; margin: 0 -4px; padding: 2px 4px; border: 0; border-radius: 5px; outline: 2px solid var(--accent); background: var(--background); }
+.row .count { flex: none; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.chevron { flex: none; display: grid; place-items: center; width: 14px; height: 14px; color: var(--faint); transition: transform 0.15s; }
+.chevron .icon { width: 14px; height: 14px; stroke-width: 2.2; }
+.row .chevron.open { transform: rotate(90deg); }
+
+.sidebar .foot { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 16px 14px; font-size: 11.5px; color: var(--muted); }
+.sidebar .foot a { color: inherit; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar .foot a:hover { color: var(--text); }
+
+.main .titlebar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; background: var(--background); }
+.main .editor { flex: 1; width: 100%; max-width: 760px; min-height: 0; margin: 0 auto; padding: 8px 56px 120px; font-size: 16px; line-height: 25px; -webkit-user-select: text; user-select: text; cursor: text; }
+.main .editor h1 { font-size: 28px; line-height: 34px; }
+.main .editor h2 { font-size: 20px; line-height: 26px; }
+.main .editor h3 { font-size: 17px; line-height: 25px; }
+.main .editor .checked::before, .main .editor .unchecked::before { top: 2.5px; }
+
+/* The editing actions in the note's title bar, and what opens from them */
+.toolbar { position: relative; transition: opacity 0.15s; }
+.toolbar.quiet:not(:focus-within) { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .toolbar { transition: none; } }
+.strip { display: flex; align-items: center; gap: 2px; }
+.strip .separator { width: 1px; height: 18px; margin: 0 6px; background: var(--line); }
+.toolbar .icon-button { width: 32px; font-size: 15px; }
+.toolbar .icon-button.format { font-size: 16px; font-weight: 500; }
+
+.phone .mac,.phone .sidebar,.phone .desktopOnly,article:not(.phone) header,article:not(.phone) .phoneOnly{display:none}
+article:not(.phone){display:grid;grid-template-columns:250px minmax(0,1fr);height:700px;max-width:1000px;border-radius:12px;--titlebar:52px;font:14px/1.35 -apple-system,system-ui,sans-serif;background:var(--background);color:var(--text);box-shadow:0 12px 40px #0002,0 0 0 1px #8884;--background:#ffffff;--screen:#f4ede4;--card:#ffffff;--fill:rgba(150, 82, 48, 0.08);--line:#ecdfd2;--text:#434343;--muted:#8a7667;--faint:#bba495;--accent:#a9573a;--accentInk:#ffffff;--accentSoft:rgba(169, 87, 58, 0.12);}
+@media(prefers-color-scheme:dark){article:not(.phone){--background:#000000;--screen:#15110f;--card:#221c18;--fill:rgba(255, 210, 180, 0.09);--line:#2a221d;--text:#cccccc;--muted:#a8927f;--faint:#7a6658;--accent:#d98e68;--accentInk:#1c1712;--accentSoft:rgba(217, 142, 104, 0.16);}}
+.lights{margin-right:auto;position:absolute;left:15px;width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:20px 0 #febc2e,40px 0 #28c840}
+.sidebar .foot{display:flex}.sidebar button{width:100%;min-height:0;text-align:left;padding-block:0}
+article:not(.phone) section{width:100%;max-width:760px;padding:8px 56px 120px;font:16px/25px -apple-system,system-ui,sans-serif}
+article:not(.phone) h1{font:600 28px/34px -apple-system,system-ui,sans-serif;letter-spacing:normal;margin:0 0 8px}
+article:not(.phone) :is(p,ul,li){margin:0}
+article:not(.phone) #note strong{display:block;font:700 20px/26px -apple-system,system-ui,sans-serif;margin:12px 0 4px}
+article:not(.phone) li::marker{color:var(--faint)}
+article:not(.phone) #props{font-size:13px;gap:12px;margin-bottom:4px}
+article:not(.phone) #props button{min-height:28px;min-width:18px;border-radius:5px}
+article:not(.phone) mark{font-size:12px}
+article:not(.phone) dialog{inset:91px auto auto var(--anchor,306px);width:300px;padding:6px;border-radius:12px;background:var(--card);box-shadow:0 10px 30px #0003}
+article:not(.phone) dialog :is(button,.line,.bar){min-height:30px;border-radius:7px}
+article:not(.phone) dialog :is(.line,.bar){padding:4px 10px;border:none}
+article:not(.phone) dialog .bar{color:var(--muted);font-size:12px}
+article:not(.phone) dialog small{font-size:12px}
+.desktopOnly svg{width:17px;vertical-align:-3px}
+.main{min-width:0}
+@media(max-width:663px){article:not(.phone){width:640px;transform-origin:top left}}
 </style>
 <nav><strong>Den</strong><div><button aria-pressed="true" onclick="layout(true)">Phone</button><button aria-pressed="false" onclick="layout(false)">Desktop</button></div></nav>
-<article class="phone">
+<article class="phone"><aside class="sidebar"><div class="titlebar"><i class="lights"></i><span class="icon-button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.2c0-.9.7-1.7 1.6-1.7h4.1l2 2.1h7.7c.9 0 1.6.7 1.6 1.6v8.6c0 .9-.7 1.7-1.6 1.7H5.1c-.9 0-1.6-.8-1.6-1.7z"/><path d="M12 10.5v5M9.5 13h5"/></svg></span><span class="icon-button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5H6.2c-.9 0-1.7.8-1.7 1.7v11.6c0 .9.8 1.7 1.7 1.7h11.6c.9 0 1.7-.8 1.7-1.7V12"/><path d="M17.8 3.8a1.6 1.6 0 0 1 2.4 2.3l-7.7 7.7-3 .7.7-3z"/></svg></span></div><div class="tree"><div class="row folder" style="padding-left:6px"><span class="chevron open"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.2c0-.9.7-1.7 1.6-1.7h4.1l2 2.1h7.7c.9 0 1.6.7 1.6 1.6v8.6c0 .9-.7 1.7-1.6 1.7H5.1c-.9 0-1.6-.8-1.6-1.7z"/></svg><span class="name">Projects</span><span class="count">2</span></div><button class="row note" data-id="-1" style="padding-left:22px" onclick="restore()"><span class="chevron"></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M14 3.5v4h4"/></svg><span class="name">Website relaunch</span></button><button class="row note" data-id="1" style="padding-left:22px" onclick="openSource(1)"><span class="chevron"></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M14 3.5v4h4"/></svg><span class="name">Copy deck</span></button><div class="row folder" style="padding-left:6px"><span class="chevron open"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.2c0-.9.7-1.7 1.6-1.7h4.1l2 2.1h7.7c.9 0 1.6.7 1.6 1.6v8.6c0 .9-.7 1.7-1.6 1.7H5.1c-.9 0-1.6-.8-1.6-1.7z"/></svg><span class="name">Marketing</span><span class="count">1</span></div><button class="row note" data-id="0" style="padding-left:22px" onclick="openSource(0)"><span class="chevron"></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M14 3.5v4h4"/></svg><span class="name">January campaign</span></button><div class="row folder" style="padding-left:6px"><span class="chevron open"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.2c0-.9.7-1.7 1.6-1.7h4.1l2 2.1h7.7c.9 0 1.6.7 1.6 1.6v8.6c0 .9-.7 1.7-1.6 1.7H5.1c-.9 0-1.6-.8-1.6-1.7z"/></svg><span class="name">Meetings</span><span class="count">1</span></div><button class="row note" data-id="2" style="padding-left:22px" onclick="openSource(2)"><span class="chevron"></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M14 3.5v4h4"/></svg><span class="name">Design review</span></button></div><div class="foot"><span>Choose Markdown folder</span><span>Sync with a phone…</span></div></aside><div class="main"><div class="mac titlebar" aria-hidden="true"><div class="toolbar"><div class="strip"><span class="icon-button format">Aa</span><span class="icon-button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="7" r="2.5"/><circle cx="5.5" cy="17" r="2.5"/><path d="M11.5 7H21M11.5 17H21"/></svg></span><span class="icon-button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span class="separator"></span><span class="icon-button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></svg></span><span style="opacity:.4"><span class="icon-button"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l4 4-4 4M20 9H10a5.5 5.5 0 0 0 0 11h3"/></svg></span></span></div></div></div>
 <header aria-hidden="true"><span>‹</span><span>↶</span><span>⇧　⊙</span><span>✓</span></header>
 <section><div id="props"></div>
-<div id="note"><h1>Website relaunch</h1><p>New site live before the January campaign. Copy freeze on the 10th.</p><strong>Next</strong><ul><li>Hosting stays on the current plan</li><li>Draft the <em class="caret">@Copy deck</em></li></ul></div></section>
+<div id="note"><h1>Website relaunch</h1><p>New site live before the January campaign. Copy freeze on the 10th.</p><strong>Next</strong><ul><li>Hosting stays on the current plan</li><li>Draft the <em class="caret"><span class="phoneOnly">@</span><span class="desktopOnly"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M14 3.5v4h4"/></svg></span>Copy deck</em></li></ul></div></section></div>
 <dialog aria-label="Note properties"></dialog></article>
 <footer><span>Try moving Backlinks below the divider.</span><button onclick="customize()">Edit order</button></footer>
 <main><h2>Backlinks belong to the note</h2>
@@ -48,7 +115,13 @@ dialog{background:var(--surface);color:inherit;position:absolute;inset:106px aut
 const q=s=>document.querySelector(s),box=q('article'),panel=q('dialog'),row=q('#props'),note=q('#note'),original=note.innerHTML
 const names=['Edited','Status','Backlinks','Due','Folder','Only in Properties'],values=['Today 09:41','<mark>● Active</mark>','↩ 3','17 Dec','Projects'],sources=[['January campaign','Marketing','Prepare launch emails for'],['Copy deck','Projects','Final copy for'],['Design review','Meetings','Approved layouts for']]
 let order=JSON.parse(localStorage.getItem('den-order-v2')||'[0,1,2,3,5,4]'),source=false
+let selected=-1
 function render(){
+document.querySelectorAll('.tree button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.id)===selected))
+const scale=box.classList.contains('phone')?1:Math.min(1,(document.documentElement.clientWidth-24)/640)
+box.style.transform=scale<1?'scale('+scale+')':''
+box.style.marginBottom=scale<1?(scale-1)*700+'px':''
+
 row.innerHTML='<button aria-label="All properties" onclick="properties()">⌄</button>'
 for(const i of order){
 if(i===5)break
@@ -60,6 +133,9 @@ if(row.scrollWidth>row.clientWidth){b.remove();break}
 }}
 function layout(phone){panel.close();box.classList.toggle('phone',phone);document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(phone===(i===0))));render()}
 function show(title,content,action='<button onclick="panel.close()">Done</button>'){
+const anchor=row.contains(document.activeElement)?document.activeElement:row
+const left=(anchor.getBoundingClientRect().left-box.getBoundingClientRect().left)*box.offsetWidth/box.getBoundingClientRect().width
+box.style.setProperty('--anchor',Math.min(left,box.offsetWidth-310)+'px')
 panel.innerHTML='<div class="bar"><strong>'+title+'</strong>'+action+'</div>'+content
 if(!panel.open)panel.show()
 panel.querySelector('button').focus({preventScroll:true})
@@ -68,9 +144,11 @@ function properties(){show('Properties',order.filter(i=>i!==5&&!(source&&i===2))
 function customize(){show('Property order',order.map((i,k)=>'<div class="line '+(i===5?'split':'')+'">'+names[i]+'<div>'+[-1,1].map(d=>'<button aria-label="Move '+names[i]+(d<0?' up':' down')+'" '+(order[k+d]===undefined?'disabled':'')+' onclick="move('+k+','+d+')">'+(d<0?'↑':'↓')+'</button>').join('')+'</div></div>').join(''))}
 function move(k,d){order.splice(k+d,0,order.splice(k,1)[0]);localStorage.setItem('den-order-v2',JSON.stringify(order));render();customize();const buttons=panel.querySelectorAll('.line')[k+d].querySelectorAll('button');(buttons[d<0?0:1].disabled?buttons[d<0?1:0]:buttons[d<0?0:1]).focus()}
 function links(fromMenu){show('Linked from',sources.map(([title,path],i)=>'<button class="line" onclick="openSource('+i+')"><div>'+title+'<small>'+path+'</small></div>›</button>').join(''),fromMenu?'<button onclick="properties()">‹ Properties</button>':undefined)}
-function openSource(i){panel.close();source=true;note.innerHTML='<h1>'+sources[i][0]+'</h1><p>'+sources[i][2]+' <em>@Website relaunch</em>.</p><button onclick="restore()">‹ Website relaunch</button>';render()}
-function restore(){source=false;note.innerHTML=original;render()}
+function openSource(i){panel.close();selected=i;source=true;note.innerHTML='<h1>'+sources[i][0]+'</h1><p>'+sources[i][2]+' <em>@Website relaunch</em>.</p><button onclick="restore()">‹ Website relaunch</button>';render()}
+function restore(){selected=-1;source=false;note.innerHTML=original;render()}
 document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target))panel.close()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.close()})
-new ResizeObserver(render).observe(box);render()
+window.addEventListener('resize',render)
+new ResizeObserver(render).observe(box)
+layout(location.hash!=='#desktop' && (location.hash==='#phone'||innerWidth<800))
 </script></html>
