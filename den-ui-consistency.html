@@ -12,13 +12,13 @@ header{padding-bottom:20px}.eyebrow,.step,.flag{font-size:13px;font-weight:650;l
 </style></head>
 <body><main>
 <header><div class="eyebrow">Den &nbsp; / &nbsp; Implementation plan</div><h1>Den UI plan</h1>
-<p class="lead">Keep React Native for Explorer and Expo UI for iOS forms. The phone and Mac share four of the five Explorer UI modules, including rows and cards.</p>
+<p class="lead">Keep Explorer in React Native. The phone and Mac share four of its five UI modules, including rows and cards. Both apps get the same fixes to these components. Keep Expo UI for Settings and property forms so iOS supplies the drag handles and swipe buttons.</p>
 <div class="done"><strong>Already fixed.</strong> Explorer’s 16 pt group headings now line up with note titles. They start just 2 pt to the left of the Settings headings. I’d leave that small difference alone. Properties also lets you drag a field between Pinned and More.</div>
-<p class="method">I’ll assign and verify one step at a time, checking both platforms when shared code changes.</p></header>
+<p class="method">All five steps are implemented locally. Each step includes a check to try on iOS.</p></header>
 <section id="move"><span class="step">1</span><div><h2>Make “Move to…” easy to find</h2>
 <p>Let people move the open folder from its ⋯ menu. Use <b>Move to…</b> there and replace “Move Note” in notes and quick capture.</p>
-<p>Give the sheet a native iOS header with Cancel. Put the item’s name underneath and match the folder icons to Explorer’s list, board and calendar views.</p>
-<p class="test"><b>Check</b> &nbsp;Cancel leaves everything in place. A folder can’t move into itself or one of its subfolders.</p></div></section>
+<p>Use a native iOS header with Cancel. Put the item’s name underneath and match the folder icons to Explorer’s list, board and calendar views.</p>
+<p class="test"><b>Check</b> &nbsp;Cancel New Folder and choose another destination. A double tap should move the item only once. A folder can’t move into itself or one of its subfolders.</p></div></section>
 <section id="properties"><span class="step">2</span><div><h2>Recognize each property</h2>
 <p>Reuse the Add Property rows in Settings, including the type icon, name and description. Match the icons in Properties. Add folder paths to backlinks so duplicate titles are easy to tell apart.</p>
 <p class="test"><b>Check</b> &nbsp;A date property has the calendar icon everywhere. Long descriptions wrap without hiding the name.</p></div></section>
@@ -26,12 +26,12 @@ header{padding-bottom:20px}.eyebrow,.step,.flag{font-size:13px;font-weight:650;l
 <p>When a board move triggers an Archive or Bin rule, offer <b>Undo</b> just as Properties does. Make the button as readable as the message in both themes.</p>
 <p class="test"><b>Check</b> &nbsp;After a drag or menu move, Undo restores the value, location and manual order. A failed move leaves the card in place.</p></div></section>
 <section id="swipes"><span class="step">4</span><div><h2>Add swipe actions</h2>
-<ul><li>Swipe right on a note to reveal <b>Pin</b> or <b>Unpin</b>.</li><li>Swipe left on a note or folder to reveal <b>Archive</b> and <b>Delete</b>.</li><li>In Archive, offer Unarchive and Delete. In the Bin, offer Restore and ask before deleting forever.</li></ul>
-<p>Require a tap to act. Keep all actions available by long press and VoiceOver.</p>
-<p class="test"><b>Check</b> &nbsp;A horizontal swipe never opens an item. Tapping, scrolling and swiping back still work. Boards and calendars keep their paging gestures.</p></div></section>
+<ul><li>Swipe right on an active note to reveal <b>Pin</b> or <b>Unpin</b>.</li><li>Swipe left on an active note or folder to reveal <b>Archive</b> and <b>Delete</b>.</li><li>In Archive, offer Unarchive and Delete. In the Bin, offer Restore and ask before deleting forever.</li></ul>
+<p>Use the same gesture in Explorer, Search, Settings and the property editor. Even a full swipe only reveals buttons. Tap to act or swipe back to close. Keep long press and VoiceOver actions available in Explorer and Search.</p>
+<p class="test"><b>Check</b> &nbsp;Compare a rule, a property value and a note. Check the icons, colors and labels side by side. Dragging across Delete should never delete the item. Scrolling and swiping back should still work.</p></div></section>
 <section id="search"><span class="step">5</span><div><h2>Keep your place in Search</h2>
 <p>Show the archive icon and muted title on archived results. Reuse Explorer’s menus, swipe actions and accessibility labels. Keep the folder path and highlighted match.</p>
-<p class="test"><b>Check</b> &nbsp;Search from the second board column. Close Search and return to that column at the same scroll position.</p></div></section>
+<p class="test"><b>Check</b> &nbsp;Scroll down the second column of a board and open Search. When you close it, the same cards should still be in view.</p></div></section>
 <aside id="chips"><span class="flag">DESIGN PROPOSAL</span><h2>What’s a chip?</h2>
 <p>The whole note preview is a card. Its colored labels are chips. Try <b>Proposed</b> to compare sizes.</p>
 <div class="example" data-current="true"><div class="controls" role="group" aria-label="Compare chip sizes"><button aria-pressed="true" onclick="compare(true)">Current</button><button aria-pressed="false" onclick="compare(false)">Proposed</button></div><div class="samples"><div><small>Board card</small><div class="face"><strong>Plan the launch</strong><div class="tagrow"><span class="chip">Design</span><span class="chip second">Writing</span></div></div></div><div><small>Property picker</small><div class="face choices"><div class="choose"><span>✓</span><span class="chip">Design</span></div><div class="choose"><span>✓</span><span class="chip second">Writing</span></div></div></div></div><p class="legend" aria-live="polite">Today the picker makes each chip larger and rounder.</p></div><script>function compare(current){const box=document.querySelector('.example');box.dataset.current=String(current);box.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===0?current:!current)));box.querySelector('.legend').textContent=current?'Today the picker makes each chip larger and rounder.':'Both places use the same compact chips. You can still tap anywhere in the picker row, and the checkmark shows what you chose.'}</script>
@@ -40,12 +40,9 @@ header{padding-bottom:20px}.eyebrow,.step,.flag{font-size:13px;font-weight:650;l
 <p><b>Move a column.</b> If two boards use Status, moving Done to the left on one also moves it on the other. Both use the same Status values.</p>
 <p><b>Move a property.</b> Putting Due above Status affects every item in that folder. Each item keeps its own date.</p>
 <p><b>Move a card.</b> If the same note appears on two manually sorted boards, moving it can change its position on both. Boards sorted by title or date ignore that position.</p>
-<p class="method">I’d keep the current behavior and add “Applies to all boards grouped by Status” below the column commands.</p></details>
-<details><summary>What I rechecked</summary>
-<p>On an iPhone 18 Pro simulator, both lists had 16 pt outer margins. Settings rows were slightly taller and their separators were more visible. The Move title still cut off, board folders lost their icon in the picker, and a short left swipe opened a note.</p>
-<p>The new palette improved secondary text contrast. Undo still measures only 1.94∶1 in light mode and 1.63∶1 in dark mode. The code also confirms that changing columns can trigger a rule without offering Undo.</p>
-<p>Search still omits archive markers. Settings rules still use the native Delete button to remove a rule. The calendar uses colors on day dots, while agenda cards keep a neutral background.</p>
-<p class="method">I checked the Mac implementation in source. I didn’t run the Mac app or change saved rules and card order.</p>
-</details>
-<footer>Den · 30 December 2026 · Reviewed against main at 52d27d5. The chip comparison uses sample data.</footer>
+<p class="method">I’d add “Applies to all boards grouped by Status” below the column commands.</p></details>
+<details open><summary>Verification</summary>
+<p>All 125 tests passed, including tests for dragging across Delete and restoring a card after a failed move. Mobile lint, the phone and Mac type checks, and the iOS Release simulator build also passed.</p>
+<p>Another session was using the simulator. The checks above still need a run on iOS, especially the look and feel of swipe actions, VoiceOver and returning from Search.</p></details>
+<footer>Den · 31 December 2026 · Based on main at 52d27d5. The chip comparison uses sample data.</footer>
 </main></body></html>
