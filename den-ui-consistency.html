@@ -14,7 +14,7 @@ header{padding-bottom:20px}.eyebrow,.step,.flag{font-size:13px;font-weight:650;l
 <header><div class="eyebrow">Den &nbsp; / &nbsp; Implementation plan</div><h1>Den UI plan</h1>
 <p class="lead">Keep Explorer in React Native. The phone and Mac share four of its five UI modules, including rows and cards. Both apps get the same fixes to these components. Keep Expo UI for Settings and property forms so iOS supplies the drag handles and swipe buttons.</p>
 <div class="done"><strong>Already fixed.</strong> Explorer’s 16 pt group headings now line up with note titles. They start just 2 pt to the left of the Settings headings. I’d leave that small difference alone. Properties also lets you drag a field between Pinned and More.</div>
-<p class="method">All five steps are implemented locally. Each step includes a check to try on iOS.</p></header>
+<p class="method">All five steps merged in PR #93. Each step includes a check to try on iOS.</p></header>
 <section id="move"><span class="step">1</span><div><h2>Make “Move to…” easy to find</h2>
 <p>Let people move the open folder from its ⋯ menu. Use <b>Move to…</b> there and replace “Move Note” in notes and quick capture.</p>
 <p>Use a native iOS header with Cancel. Put the item’s name underneath and match the folder icons to Explorer’s list, board and calendar views.</p>
@@ -24,7 +24,7 @@ header{padding-bottom:20px}.eyebrow,.step,.flag{font-size:13px;font-weight:650;l
 <p class="test"><b>Check</b> &nbsp;A date property has the calendar icon everywhere. Long descriptions wrap without hiding the name.</p></div></section>
 <section id="undo"><span class="step">3</span><div><h2>Make Undo reliable</h2>
 <p>When a board move triggers an Archive or Bin rule, offer <b>Undo</b> just as Properties does. Make the button as readable as the message in both themes.</p>
-<p class="test"><b>Check</b> &nbsp;After a drag or menu move, Undo restores the value, location and manual order. A failed move leaves the card in place.</p></div></section>
+<p class="test"><b>Check</b> &nbsp;After a drag or menu move, Undo restores the value, location, pin and manual order. A failed move leaves the card in place.</p></div></section>
 <section id="swipes"><span class="step">4</span><div><h2>Add swipe actions</h2>
 <ul><li>Swipe right on an active note to reveal <b>Pin</b> or <b>Unpin</b>.</li><li>Swipe left on an active note or folder to reveal <b>Archive</b> and <b>Delete</b>.</li><li>In Archive, offer Unarchive and Delete. In the Bin, offer Restore and ask before deleting forever.</li></ul>
 <p>Use the same gesture in Explorer, Search, Settings and the property editor. Even a full swipe only reveals buttons. Tap to act or swipe back to close. Keep long press and VoiceOver actions available in Explorer and Search.</p>
@@ -42,7 +42,8 @@ header{padding-bottom:20px}.eyebrow,.step,.flag{font-size:13px;font-weight:650;l
 <p><b>Move a card.</b> If the same note appears on two manually sorted boards, moving it can change its position on both. Boards sorted by title or date ignore that position.</p>
 <p class="method">I’d add “Applies to all boards grouped by Status” below the column commands.</p></details>
 <details open><summary>Verification</summary>
-<p>All 125 tests passed, including tests for dragging across Delete and restoring a card after a failed move. Mobile lint, the phone and Mac type checks, and the iOS Release simulator build also passed.</p>
-<p>Another session was using the simulator. The checks above still need a run on iOS, especially the look and feel of swipe actions, VoiceOver and returning from Search.</p></details>
-<footer>Den · 31 December 2026 · Based on main at 52d27d5. The chip comparison uses sample data.</footer>
+<p>All 135 tests passed, including tests for dragging across Delete and recovering from failed moves. The Go vault tests, lint, both app type checks and the iOS Release simulator build also passed.</p>
+<p>On the simulator, swiping a note revealed and closed its actions. Move cancelled correctly. Folder Settings and the property picker opened, and closing Search kept the board in place.</p>
+<p>Vertical list scrolling was inconclusive. VoiceOver and a side-by-side comparison with native swipe buttons still need a live check. The simulator run preceded the final fixes to swipe state and board recovery.</p></details>
+<footer>Den · 31 December 2026 · Merged in 3a81d6f. The chip comparison uses sample data.</footer>
 </main></body></html>
