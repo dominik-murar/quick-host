@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Den · Sharing discovery</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #fff;
+        --screen: #f5f2ee;
+        --ink: #434343;
+        --dim: #716d68;
+        --hair: #e8e5e1;
+        --rust: #a9573a;
+        --on: #fff;
+        --tint: #f6eae4;
+        --tile: #fff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #000;
+          --screen: #000000;
+          --ink: #ccc;
+          --dim: #a19e9a;
+          --hair: #363534;
+          --rust: #d98e68;
+          --on: #1c1712;
+          --tint: #392923;
+          --tile: #1e1d1c;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          system-ui,
+          sans-serif;
+        color: var(--ink);
+      }
+      main {
+        max-width: 760px;
+        margin: 12px auto;
+        display: grid;
+        grid-template-columns: minmax(0, 390px) 1fr;
+        gap: 6%;
+        align-items: center;
+      }
+      button {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
+        text-align: left;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--rust);
+        outline-offset: -3px;
+      }
+      button:hover {
+        color: var(--rust);
+      }
+      svg {
+        width: 21px;
+        height: 21px;
+        vertical-align: middle;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      article {
+        position: relative;
+        background: var(--screen);
+        border: 1px solid var(--hair);
+        border-radius: 32px;
+        overflow: hidden;
+        min-height: 648px;
+        isolation: isolate;
+      }
+      #page {
+        min-height: 648px;
+        padding: 18px 17px 30px;
+      }
+      .reading {
+        background: var(--paper);
+      }
+      header,
+      .row,
+      .tools,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header {
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      .circle,
+      .search {
+        border-radius: 30px;
+        background: var(--tile);
+        box-shadow:
+          0 2px 9px #2417060a,
+          0 0 0 1px var(--hair);
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font:
+          bold 32px/1.16 Georgia,
+          serif;
+        letter-spacing: -1px;
+        margin: 0 2px 16px;
+      }
+      .reading h1 {
+        font-size: 29px;
+      }
+      h2 {
+        font-size: 17px;
+        font-weight: 600;
+        margin: 21px 14px 7px;
+      }
+      .group {
+        border-radius: 16px;
+        background: var(--tile);
+        overflow: hidden;
+      }
+      .row {
+        width: 100%;
+        padding: 11px 15px;
+        min-height: 48px;
+        font-size: 16px;
+      }
+      .row + .row {
+        border-top: 1px solid var(--hair);
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      small,
+      .hint,
+      .search,
+      .path {
+        color: var(--dim);
+        font-size: 14px;
+        font-weight: 400;
+      }
+      .row small {
+        display: block;
+        margin-top: 2px;
+      }
+      .path,
+      .tools {
+        color: var(--rust);
+      }
+      .path {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+      }
+      .path svg,
+      small svg {
+        width: 16px;
+        height: 16px;
+      }
+      footer {
+        position: absolute;
+        bottom: 22px;
+        left: 22px;
+        right: 22px;
+      }
+      .search {
+        display: flex;
+        gap: 8px;
+        padding: 0 15px;
+        flex: 1;
+      }
+      .body {
+        padding: 0 3px;
+        font-size: 17px;
+        line-height: 1.55;
+      }
+      .body p {
+        margin-bottom: 20px;
+      }
+      .body b {
+        display: block;
+        margin: 24px 0 8px;
+      }
+      .task {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        margin: 7px 0;
+      }
+      .task svg {
+        color: var(--dim);
+      }
+      dialog:focus {
+        outline: none;
+      }
+      dialog {
+        position: absolute;
+        inset: auto 0 0;
+        margin: 0;
+        padding: 20px 17px 24px;
+        border: 0;
+        border-top: 1px solid var(--hair);
+        border-radius: 26px 26px 0 0;
+        width: 100%;
+        max-width: none;
+        max-height: 100%;
+        background: var(--screen);
+        color: inherit;
+        box-shadow: 0 -4px 32px #0001;
+      }
+      article:has(dialog[open])::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: #211d183b;
+      }
+      dialog h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      dialog header {
+        margin: 0 0 12px;
+      }
+      dialog p {
+        margin: 10px 3px 16px;
+      }
+      dialog .group {
+        margin: 12px 0;
+      }
+      .primary {
+        width: 100%;
+        display: block;
+        text-align: center;
+        padding: 13px;
+        border-radius: 15px;
+        background: var(--rust);
+        color: var(--on);
+        font-weight: 600;
+        margin-top: 16px;
+      }
+      .primary:hover {
+        color: var(--on);
+        filter: brightness(0.93);
+      }
+      .link {
+        color: var(--rust);
+        min-height: 44px;
+      }
+      aside {
+        padding-right: 14px;
+      }
+      aside h2 {
+        margin: 8px 0 14px;
+        font:
+          bold 26px Georgia,
+          serif;
+      }
+      aside p {
+        color: var(--dim);
+        line-height: 1.6;
+        margin: 13px 0;
+      }
+      nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 22px 0;
+      }
+      nav button {
+        padding: 12px 14px;
+        border-radius: 12px;
+        display: flex;
+        gap: 12px;
+      }
+      nav button[aria-pressed='true'] {
+        background: var(--tint);
+        color: var(--rust);
+        font-weight: 600;
+      }
+      aside small {
+        letter-spacing: 1.4px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+      @media (max-width: 640px) {
+        main {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          margin: 6px auto;
+          max-width: 390px;
+        }
+        aside {
+          order: -1;
+          padding: 0;
+          width: 100%;
+        }
+        aside h2,
+        aside small,
+        aside p {
+          display: none;
+        }
+        nav {
+          flex-direction: row;
+          margin: 0;
+          justify-content: center;
+        }
+        nav button {
+          font-size: 13px;
+          padding: 11px 8px;
+          white-space: nowrap;
+        }
+        nav span {
+          display: none;
+        }
+        article {
+          width: 100%;
+        }
+      }
+      .tools {
+        color: inherit;
+      }
+      .row .grow {
+        font-weight: 550;
+      }
+      #page h2 {
+        font-size: 20px;
+      }
+      .bar,
+      .toast {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        border-radius: 26px;
+        background: var(--tile);
+        padding: 10px 16px;
+        box-shadow:
+          0 2px 12px #0001,
+          0 0 0 1px var(--hair);
+      }
+      .toast {
+        position: absolute;
+        bottom: 79px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        z-index: 2;
+      }
+      .toast button {
+        color: var(--rust);
+      }
+      .reading {
+        padding-bottom: 90px !important;
+      }
+      .reading footer {
+        justify-content: space-between;
+      }
+      .row .sub {
+        font-weight: 400;
+        color: var(--dim);
+        font-size: 14px;
+      }
+      .row .sub:before {
+        content: ' · ';
+      }
+      .row small {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      dialog small {
+        white-space: normal !important;
+      }
+      dialog .link {
+        padding: 0 4px;
+      }
+      dialog .hint {
+        line-height: 1.45;
+      }
+      dialog .row {
+        font-size: 15px;
+      }
+      .path {
+        margin: -10px 0 10px;
+      }
+      .path svg:last-child {
+        margin-left: auto;
+      }
+      @media (prefers-color-scheme: dark) {
+        dialog {
+          background: #101010;
+        }
+      }
+      body { background: var(--paper); }
+      .explorer { margin-bottom: 16px; }
+      .empty { padding: 18px 15px; }
+      .empty p + p { margin-top: 6px; }
+      #page .row small { white-space: normal; }
+      .shared-list { max-height: 340px; overflow: auto; }
+      .field {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        margin: 8px 0 12px;
+        padding: 8px 12px;
+        font: inherit;
+        color: inherit;
+        background: var(--tile);
+        border: 1px solid var(--hair);
+        border-radius: 12px;
+      }
+      h1 button { min-height: 44px; overflow-wrap: anywhere; }
+      #page:has(footer) { padding-bottom: 90px; }
+      .toast { width: max-content; max-width: calc(100% - 34px); white-space: normal; }
+      .study-tools { display: grid; gap: 8px; }
+      .study-tools label { display: grid; gap: 4px; }
+      .study-tools select { width: 100%; margin: 0; }
+      @media (max-width: 640px) {
+        .study-tools { padding: 8px 12px; }
+        nav { flex-wrap: wrap; }
+      }
+    </style>
+  </head>
+  <body><div style="font:14px/1.5 system-ui;max-width:760px;margin:12px auto;padding:10px">Discovery study · Simulated data. Instant link access is illustrative. The proposed member flow requires owner approval.</div>
+    <main>
+      <article>
+        <div id="page"></div>
+        <dialog aria-labelledby="heading"></dialog>
+      </article>
+      <aside>
+        <small>Den &nbsp; / &nbsp; iOS study</small>
+        <h2>Finding shared notes</h2>
+        <nav>
+          <button data-do="home"><span>01</span>Personal</button
+          ><button data-do="single"><span>02</span>One note</button
+          ><button data-do="multi"><span>03</span>Shared vault</button>
+        </nav>
+        <div class="study-tools">
+          <label>Discovery scenario
+            <select class="field" id="fixture">
+              <option value="empty">Empty Shared</option>
+              <option value="incoming">Incoming invitation</option>
+              <option value="many">50 received notes</option>
+              <option value="cleanup">Failed cleanup</option>
+            </select>
+          </label>
+          <label>Shared entry
+            <select class="field" id="entry">
+              <option value="row">Conditional explorer row</option>
+              <option value="menu">Menu only</option>
+            </select>
+          </label>
+          <button class="link" data-do="revoke" hidden>Simulate access loss</button>
+        </div>
+        <div id="guide"></div>
+      </aside>
+    </main>
+    <script>
+      const page = document.querySelector('#page'),
+        sheet = document.querySelector('dialog');
+      const paths = {
+        more: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M8 12h.2m3.7 0h.2m3.7 0h.2',
+        back: 'M15 5l-7 7 7 7',
+        next: 'M9 5l7 7-7 7',
+        down: 'M6 9l6 6 6-6',
+        people:
+          'M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2 M5.5 7a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0 M16 4q6 3 0 6m1 4q4 1 4 6',
+        folder: 'M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z',
+        alias: 'M4 19v-3q0-8 9-8h7m-5-5 5 5-5 5',
+        checklist: 'M10 6h11M10 17h11M2 6l2 2 3-4M2 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+        tick: 'M5 12l5 5L20 6',
+        circle: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+        search: 'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0m12 5 6 6',
+        write: 'M14 4H5q-2 0-2 2v13q0 2 2 2h13q2 0 2-2v-8M9 15l1-4L20 1l3 3-10 10Z',
+        link: 'M9 15l6-6m-5-2 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2',
+      };
+      const icon = (k) =>
+        k ? '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + paths[k] + '"/></svg>' : '';
+      const btn = (a, label, k) =>
+        '<button class="circle" aria-label="' + label + '" data-do="' + a + '">' + icon(k) + '</button>';
+      const row = (a, name, detail = '', k = '', end = '') => {
+        const tag = a ? 'button' : 'div';
+        return (
+          '<' +
+          tag +
+          ' class="row" data-do="' +
+          a +
+          '">' +
+          icon(k) +
+          '<span class="grow">' +
+          name +
+          (detail ? '<small>' + detail + '</small>' : '') +
+          '</span>' +
+          end +
+          '</' +
+          tag +
+          '>'
+        );
+      };
+      const group = (html) => '<div class="group">' + html + '</div>';
+      const primary = (a, t) => '<button class="primary" data-do="' + a + '">' + t + '</button>';
+      let mode, screen, locationName, role, invite, origin, joined, shortcut, timer, extra, destination;
+      const vaults = { Family: ['Alex', 'Sam'], Studio: ['Eva', 'Leo'] };
+      const fixture = document.querySelector('#fixture'), entry = document.querySelector('#entry');
+      const personal = () => personalName;
+      const visibleVaults = () => extra ? ['Family', 'Studio'] : mode === 'multi' ? ['Family'] : [];
+      let personalName, received, incoming, issues, selected, sharedFilter;
+      const activeReceived = () => received.filter((note) => !note.hidden);
+      const ownedShare = () => locationName === 'Shared note' && Boolean(invite || joined);
+      const hasSharedRow = () => incoming || activeReceived().length || ownedShare() || issues.length;
+      const escapeText = (value) => value.replace(/[&<>"']/g, (char) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+      const sharedLink = (name = 'Shared') =>
+        row('shared', name, incoming ? 'Invitation waiting' : '', 'people', icon('next'));
+      const sampleNote = (id, title, sender = 'Maya') => ({ id, title, sender, hidden: false });
+      function loadFixture() {
+        start('home', fixture.value);
+      }
+      function resetDiscovery(scenario) {
+        personalName = 'Notes';
+        received = scenario === 'many'
+          ? Array.from({ length: 50 }, (_, index) =>
+              sampleNote(index + 1, index === 49 ? 'Trail maps' : 'Field notes ' + String(index + 1).padStart(2, '0'),
+                ['Maya', 'Alex', 'Eva'][index % 3]))
+          : [];
+        incoming = scenario === 'incoming';
+        issues = scenario === 'cleanup' ? [
+          { id: 'local', label: 'Remove local data', detail: 'Access ended. Local cleanup is pending.' },
+          { id: 'owner', label: 'Finish storage cleanup', detail: 'Your private note is ready. Shared storage cleanup is pending.' },
+        ] : [];
+        selected = null;
+        sharedFilter = '';
+      }
+      const inVault = () => Object.hasOwn(vaults, locationName);
+      const audience = () =>
+        inVault()
+          ? locationName + ' · 3 members'
+          : invite
+            ? 'Anyone with the link · ' + role
+            : joined
+              ? 'Maya · ' + joined
+              : 'Only you';
+      function toast(message, action, label) {
+        clearTimeout(timer);
+        page.querySelector('.toast')?.remove();
+        const box = document.createElement('div');
+        box.className = 'toast';
+        box.setAttribute('role', 'status');
+        box.innerHTML = message + (action ? '<button data-do="' + action + '">' + label + '</button>' : '');
+        page.append(box);
+        timer = setTimeout(() => box.remove(), 4200);
+      }
+      function start(a, scenario = 'empty') {
+        fixture.value = scenario;
+        resetDiscovery(scenario);
+        joined = '';
+        shortcut = true;
+        extra = false;
+        destination = 'Family';
+        mode = a;
+        locationName = 'Personal';
+        role = 'Can view';
+        invite = false;
+        origin = 'home';
+        document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.do === a));
+        document.querySelector('#guide').innerHTML =
+          '<p>' +
+          {
+            home: 'Open Kitchen plans, then use ••• to share. For discovery, select a scenario above and start from Notes.',
+            single:
+              'Choose a permission and create a link. Maya joins in this demo. Tap the audience under the title to manage access.',
+            multi:
+              'Choose Move to Family. Go back to try the shortcut, or tap the Notes title to switch vaults.',
+          }[a] +
+          '</p><p class="hint">Select a scenario to restart it. All actions are simulated. The design assumes only the current version transfers.</p>';
+        show(a === 'home' ? 'home' : 'note');
+        if (a !== 'home') act('share');
+      }
+      function show(s) {
+        closeSheet();
+        screen = s;
+        document.querySelector('[data-do="revoke"]').hidden = s !== 'received';
+        if (['shared', 'received', 'unavailable'].includes(s)) return showDiscovery(s);
+        const note = s === 'note',
+          family = Object.hasOwn(vaults, s),
+          multiple = visibleVaults().length > 0,
+          shared = locationName !== 'Personal';
+        page.className = note ? 'reading' : '';
+        const top = note ? btn('back', 'Back', 'back') : '<span></span>';
+        page.innerHTML =
+          '<header>' + top + '<div class="tools">' + btn('menu', 'More', 'more') + '</div></header>';
+        if (note) {
+          page.innerHTML +=
+            '<h1>Kitchen plans</h1>' +
+            (shared
+              ? '<button class="path" data-do="access">' + icon('people') + audience() + icon('next') + '</button>'
+              : '') +
+            '<div class="body"><p>Keep the oak shelves by the window. The morning light is too good to lose.</p><b>Before Saturday</b>' +
+            ['Measure the alcove', 'Pick up tile samples', 'Call the carpenter']
+              .map((t) => '<div class="task">' + icon('circle') + t + '</div>')
+              .join('') +
+            '<b>Materials</b><p>Warm white tile, brushed brass and a pale stone worktop.</p></div><footer><div class="bar">' +
+            icon('checklist') +
+            ' <span>@</span> Aa</div><div class="circle">' +
+            icon('write') +
+            '</div></footer>';
+        } else {
+          const title = multiple
+            ? '<button data-do="vaults">' + (family ? s : escapeText(personal())) + ' ' + icon('down') + '</button>'
+            : escapeText(personal());
+          const marker =
+            shared && !family
+              ? '<span class="sub">' +
+                (inVault()
+                  ? 'In ' + locationName
+                  : invite
+                    ? 'Shared by link'
+                    : joined
+                      ? 'With Maya'
+                      : 'Only you') +
+                '</span>'
+              : '';
+          const item = row(
+            'note',
+            'Kitchen plans' + marker,
+            '09:42　Keep the oak shelves by the window',
+            '',
+            shared ? icon('people') : '',
+          );
+          page.innerHTML +=
+            '<h1>' +
+            title +
+            '</h1>' +
+            (!family ? '<div class="explorer">' + group(
+              row('all-notes', 'All', '', '', icon('next')) +
+              (entry.value === 'row' && hasSharedRow() ? sharedLink() : '')
+            ) + '</div>' : '') + '<h2>Folders</h2>' +
+            group(
+              row(
+                '',
+                family ? 'Trips' : 'Projects',
+                '',
+                '',
+                '<small>' + (family ? 2 : 6) + ' ' + icon('next') + '</small>',
+              ),
+            ) +
+            '<h2>Today</h2>' +
+            group(
+              ((family ? locationName === s : shortcut) ? item : '') +
+                row(
+                  '',
+                  s === 'Studio' ? 'Design notes' : family ? 'Shopping list' : 'Reading list',
+                  s === 'Studio'
+                    ? '08:30　Print samples'
+                    : family
+                      ? '08:15　Olive oil, lemons, bread'
+                      : '08:15　A few books for the train',
+                ),
+            ) +
+            '<h2>Yesterday</h2>' +
+            group(
+              row(
+                '',
+                s === 'Studio' ? 'Photo walk' : family ? 'Sunday lunch' : 'Garden journal',
+                s === 'Studio'
+                  ? 'Along the river'
+                  : family
+                    ? 'Bring the big table outside'
+                    : 'The first signs of spring',
+              ),
+            ) +
+            '<footer><div class="search">' +
+            icon('search') +
+            ' Search</div><div class="circle">' +
+            icon('write') +
+            '</div></footer>';
+        }
+      }
+      function closeSheet() {
+        sheet.close();
+        page.inert = false;
+      }
+      function panel(title, content) {
+        page.querySelector('.toast')?.remove();
+        sheet.innerHTML =
+          '<header><h2 id="heading">' +
+          title +
+          '</h2><button class="link" data-do="close">Close</button></header>' +
+          content;
+        page.inert = true;
+        sheet.show();
+        sheet.tabIndex = -1;
+        sheet.focus({ preventScroll: true });
+      }
+      function showDiscovery(s) {
+        page.className = s === 'received' ? 'reading' : '';
+        page.innerHTML = '<header>' + btn('discovery-back', 'Back', 'back') +
+          (s === 'received' ? btn('received-access', 'More', 'more') : '') + '</header>';
+        if (s === 'unavailable') {
+          page.innerHTML += '<h1>Unavailable</h1><div class="group empty"><p>You no longer have access to this note.</p></div>';
+          return;
+        }
+        if (s === 'received') {
+          page.innerHTML += '<h1>' + selected.title + '</h1>' +
+            '<button class="path" data-do="received-access">' + icon('people') + selected.sender +
+            ' · Can view' + icon('next') + '</button>' +
+            '<div class="body"><p>Take the route along the ridge. Bring a paper map for the stretch past the lake.</p></div>';
+          return;
+        }
+        const items = activeReceived();
+        page.innerHTML += '<h1>Shared</h1>' +
+          (incoming ? '<h2>Invitations</h2>' + group(row('incoming', 'Trail maps', 'Maya invited you', 'people', icon('next'))) : '') +
+          (items.length ? '<h2>With me <small>' + items.length + '</small></h2>' +
+            (items.length > 10
+              ? '<input class="field" id="shared-filter" type="search" aria-label="Find shared notes" placeholder="Find shared notes">'
+              : '') + '<div id="shared-results" class="shared-list"></div>' : '') +
+          (ownedShare() ? '<h2>By me</h2>' + group(row('note', 'Kitchen plans', audience(), 'people', icon('next'))) : '') +
+          (issues.length ? '<h2>Needs attention</h2>' + group(issues.map((issue) =>
+            row('issue-' + issue.id, issue.label, issue.detail, '', icon('next'))).join('')) : '') +
+          (!hasSharedRow() ? '<div class="group empty"><p>No shared notes yet</p><p class="hint">Invitations and notes you share or accept appear here.</p></div>' : '') +
+          (received.some((note) => note.hidden) ? '<button class="link" data-do="hidden">Hidden notes</button>' : '');
+        const filter = document.querySelector('#shared-filter');
+        if (filter) filter.value = sharedFilter;
+        renderSharedResults();
+      }
+      function renderSharedResults() {
+        const results = document.querySelector('#shared-results');
+        if (!results) return;
+        const query = sharedFilter.trim().toLowerCase();
+        const matches = activeReceived().filter(({ title, sender }) =>
+          (title + ' ' + sender).toLowerCase().includes(query));
+        results.innerHTML = matches.length
+          ? group(matches.map(({ id, title, sender }) =>
+              row('received-' + id, title, 'From ' + sender + ' · Can view', '', icon('next'))).join(''))
+          : '<div class="group empty">No matching notes</div>';
+      }
+      function discoveryAction(a) {
+        if (a.startsWith('received-') && a !== 'received-access') {
+          selected = received.find(({ id }) => 'received-' + id === a);
+          show('received');
+        } else if (a.startsWith('issue-')) {
+          const issue = issues.find(({ id }) => 'issue-' + id === a);
+          panel(issue.label, '<p>' + issue.detail + '</p><p class="hint">Try again when Den can finish the cleanup.</p>' +
+            primary('retry-' + issue.id, 'Retry cleanup'));
+        } else if (a.startsWith('retry-')) {
+          issues = issues.filter(({ id }) => 'retry-' + id !== a);
+          show('shared');
+          toast('Cleanup complete');
+        } else if (a.startsWith('unhide-')) {
+          received.find(({ id }) => 'unhide-' + id === a).hidden = false;
+          sharedFilter = '';
+          show('shared');
+          toast('Shown in Shared');
+        } else switch (a) {
+          case 'all-notes': show('home'); break;
+          case 'shared': sharedFilter = ''; show('shared'); break;
+          case 'discovery-back': show(screen === 'shared' ? 'home' : 'shared'); break;
+          case 'rename':
+            panel('Rename vault', '<label>Vault name<input class="field" id="vault-name" maxlength="32"></label>' +
+              primary('save-name', 'Save name'));
+            document.querySelector('#vault-name').value = personal();
+            break;
+          case 'save-name': {
+            const name = document.querySelector('#vault-name');
+            personalName = name.value.trim() || 'Notes';
+            show('home');
+            break;
+          }
+          case 'incoming':
+            panel('Open invitation', '<p>Maya invited you to view Trail maps and its attachments.</p>' +
+              primary('accept', 'Accept invitation'));
+            break;
+          case 'accept':
+            incoming = false;
+            received.push(sampleNote(1, 'Trail maps'));
+            show('shared');
+            toast('Added to Shared');
+            break;
+          case 'received-access':
+            panel('Note access', group(row('', selected.sender, '', '', 'Owner') + row('', 'You', '', '', 'Can view')) +
+              group(row('hide-received', 'Hide from Shared…') + row('leave-received', 'Leave note…')));
+            break;
+          case 'hide-received':
+            panel('Hide from Shared?', '<p>Your access stays active. Find the note again under Shared → Hidden notes.</p>' +
+              primary('confirm-hide', 'Hide note'));
+            break;
+          case 'confirm-hide':
+            selected.hidden = true;
+            show('shared');
+            toast('Note hidden', 'unhide-' + selected.id, 'Undo');
+            break;
+          case 'hidden':
+            panel('Hidden notes', group(received.filter(({ hidden }) => hidden).map(({ id, title }) =>
+              row('unhide-' + id, title, '', '', 'Show')).join('')));
+            break;
+          case 'leave-received':
+            panel('Leave note?', '<p>You’ll lose access and need another invitation to rejoin. Other members keep access.</p>' +
+              primary('confirm-leave', 'Leave note'));
+            break;
+          case 'confirm-leave':
+            received = received.filter(({ id }) => id !== selected.id);
+            selected = null;
+            show('shared');
+            toast('You left the note');
+            break;
+          case 'revoke':
+            received = received.filter(({ id }) => id !== selected.id);
+            selected = null;
+            show('unavailable');
+            break;
+          default: return false;
+        }
+        return true;
+      }
+      function act(a) {
+        if (!a || discoveryAction(a)) return;
+        if (['home', 'single', 'multi'].includes(a)) return start(a);
+        if (a === 'close') return closeSheet();
+        if (a === 'note') {
+          origin = screen;
+          return show('note');
+        }
+        if (a === 'back') return show(origin);
+
+        if (a === 'menu' && screen === 'note') {
+          const alias = inVault()
+            ? row(
+                shortcut ? 'unlink' : 'restore',
+                shortcut ? 'Remove shortcut…' : 'Add shortcut to ' + escapeText(personal()),
+                '',
+                'alias',
+              )
+            : '';
+          return panel(
+            'Kitchen plans',
+            group(
+              locationName === 'Personal'
+                ? row('share', 'Share note…', '', 'people')
+                : row('access', 'Manage access', '', 'people') + alias,
+            ),
+          );
+        }
+        if (a === 'menu') return panel('Library', group(
+          sharedLink() + row('vaults', 'Vaults', '', 'folder', icon('next'))));
+        const available = visibleVaults();
+        if (a === 'vaults')
+          return panel(
+            'Vaults',
+            group(
+              row('personal', escapeText(personal()), 'Only you', 'folder', screen === 'home' ? icon('tick') : '') +
+                available.map((v) => row(v, v, '3 members', 'people', screen === v ? icon('tick') : '')).join(''),
+            ) + group(
+              row('rename', 'Rename private vault…') +
+              (extra ? '' : row('create', 'Create shared vault…', '', 'people')) +
+              row('shared', 'Shared notes', activeReceived().length + Number(ownedShare()) + ' active', 'people', icon('next'))
+            ),
+          );
+        if (a === 'create') {
+          const sample = available.length ? 'Studio' : 'Family';
+          return panel(
+            'Create shared vault',
+            '<p>Try a sample vault with ' +
+              vaults[sample].join(' and ') +
+              '.</p>' +
+              primary('sample', 'Try ' + sample),
+          );
+        }
+        if (a === 'sample') {
+          extra = mode === 'multi';
+          mode = 'multi';
+          document
+            .querySelectorAll('nav button')
+            .forEach((b) => b.setAttribute('aria-pressed', b.dataset.do === mode));
+          return show(extra ? 'Studio' : 'Family');
+        }
+        if (a === 'personal' || available.includes(a)) return show(a === 'personal' ? 'home' : a);
+        if (a === 'share' && available.length)
+          return panel(
+            'Share Kitchen plans',
+            group(
+              row('invite', 'Just this note', 'Anyone with the link can join.', 'link', icon('next')) +
+                row(
+                  extra ? 'pick' : 'move',
+                  extra ? 'Move to a shared vault' : 'Move to Family',
+                  'Everyone in the chosen vault gets access.',
+                  'people',
+                  icon('next'),
+                ),
+            ),
+          );
+        if (a === 'pick')
+          return panel(
+            'Move to a shared vault',
+            group(available.map((v) => row('to' + v, v, '3 members', 'people', icon('next'))).join('')),
+          );
+        if (a === 'move' || a.startsWith('to')) {
+          destination = a === 'move' ? 'Family' : a.slice(2);
+          return panel(
+            'Move to ' + destination + '?',
+            '<p>Current and future members get this note and its attachments. Earlier versions and linked private notes stay private.</p>' +
+              members(destination) +
+              '<p class="hint">A shortcut in ' + escapeText(personal()) + ' opens the same note.</p>' +
+              primary('moved', 'Move to ' + destination),
+          );
+        }
+        if (a === 'role')
+          return panel(
+            'Link permissions',
+            group(
+              ['Can view', 'Can edit']
+                .map((r) =>
+                  row(
+                    r,
+                    r,
+                    r === 'Can view'
+                      ? 'Read the note and its attachments.'
+                      : 'Change the note and its attachments.',
+                    '',
+                    r === role ? icon('tick') : '',
+                  ),
+                )
+                .join(''),
+            ),
+          );
+        if (a === 'Can edit' || a === 'Can view') {
+          role = a;
+          return act('invite');
+        }
+        if (a === 'share' || a === 'invite') {
+          return panel(
+            'Share Kitchen plans',
+            '<p>Anyone with the link can ' +
+              (role === 'Can edit' ? 'change' : 'view') +
+              ' this note and its attachments, even if the link is forwarded.</p>' +
+              group(row('role', 'Permission', '', '', role + ' ' + icon('down'))) +
+              '<p class="hint">Earlier versions and linked notes stay private. A shortcut in ' +
+              escapeText(personal()) +
+              ' opens the same note.</p>' +
+              primary('copy', 'Create &amp; copy link'),
+          );
+        }
+        if (a === 'moved' || a === 'copy') {
+          invite = a === 'copy';
+          locationName = invite ? 'Shared note' : destination;
+          if (invite && !joined) joined = role;
+          show('note');
+          return toast(
+            invite ? 'Link copied' : 'Moved to ' + destination,
+            invite ? 'access' : destination,
+            invite ? 'Manage' : 'Open',
+          );
+        }
+        if (a === 'access' && inVault())
+          return panel(
+            'Shared in ' + locationName,
+            members(locationName) +
+              '<p>Everyone in ' +
+              locationName +
+              ' can open this note. Access follows vault membership.</p>' +
+              group(row('private', 'Move back to ' + escapeText(personal()) + '…', '', 'folder', icon('next'))),
+          );
+        if (a === 'access')
+          return panel(
+            'Note access',
+            group(
+              row('', 'You', '', '', 'Owner') +
+                (joined ? row('remove', 'Maya', joined, '', 'Remove') : '') +
+                (invite ? row('disable', 'Anyone with the link', role, '', 'Turn off') : ''),
+            ) +
+              (invite ? primary('recopy', 'Copy link') : primary('invite', 'Create invite link')) +
+              '<button class="link" data-do="private">Stop sharing…</button>',
+          );
+        if (a === 'recopy') {
+          closeSheet();
+          return toast('Link copied');
+        }
+        if (a === 'disable')
+          return panel(
+            'Turn off link?',
+            '<p>No one else can join with this link. ' +
+              (joined ? 'Maya keeps access.' : 'No one else has access.') +
+              '</p>' +
+              primary('disabled', 'Turn off link'),
+          );
+        if (a === 'disabled') {
+          invite = false;
+          show('note');
+          return act('access');
+        }
+        if (a === 'remove')
+          return panel(
+            'Remove Maya?',
+            '<p>Maya loses access. ' +
+              (invite ? 'Turning off the link also prevents anyone else from joining. ' : '') +
+              'Maya may keep saved copies.</p>' +
+              primary('removed', invite ? 'Remove and turn off link' : 'Remove Maya'),
+          );
+        if (a === 'removed') {
+          invite = false;
+          joined = '';
+          show('note');
+          return act('access');
+        }
+        if (a === 'private')
+          return panel(
+            inVault() ? 'Move back to ' + escapeText(personal()) + '?' : 'Stop sharing?',
+            '<p>' +
+              (inVault()
+                ? vaults[locationName].join(' and ') + ' lose access. The note leaves ' + locationName + '.'
+                : (invite ? 'The link will stop working. ' : '') + (joined ? 'Maya loses access.' : '')) +
+              ' Saved copies may remain.</p><p>The note returns to ' +
+              escapeText(personal()) +
+              '.</p>' +
+              primary('returned', inVault() ? 'Move back to ' + escapeText(personal()) : 'Stop sharing'),
+          );
+        if (a === 'returned') {
+          locationName = 'Personal';
+          invite = false;
+          joined = '';
+          shortcut = true;
+          origin = 'home';
+          show('note');
+          return toast('Private again');
+        }
+        if (a === 'unlink')
+          return panel(
+            'Remove shortcut?',
+            '<p>The note stays in ' +
+              locationName +
+              '. Only the shortcut in ' + escapeText(personal()) + ' disappears.</p>' +
+              primary('unlinked', 'Remove shortcut'),
+          );
+        if (a === 'unlinked') {
+          shortcut = false;
+          show('home');
+          return toast('Shortcut removed', 'restore', 'Undo');
+        }
+        if (a === 'restore') {
+          shortcut = true;
+          show(screen);
+          return toast('Shortcut added');
+        }
+      }
+      function members(v) {
+        const [editor, reader] = vaults[v];
+        return group(
+          row('', 'You', '', '', 'Owner') +
+            row('', editor, '', '', 'Can edit') +
+            row('', reader, '', '', 'Can view'),
+        );
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (b) act(b.dataset.do);
+        else if (sheet.open && !sheet.contains(e.target)) closeSheet();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSheet();
+      });
+      fixture.addEventListener('change', loadFixture);
+      entry.addEventListener('change', () => show('home'));
+      page.addEventListener('input', (event) => {
+        if (event.target.id !== 'shared-filter') return;
+        sharedFilter = event.target.value;
+        renderSharedResults();
+      });
+      start('home');
+    </script>
+  </body>
+</html>
