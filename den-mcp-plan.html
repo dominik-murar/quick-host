@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Den MCP server plan</title>
+<style>
+:root{--bg:#fff;--fg:#333;--mut:#6f6a64;--card:#f7f5f2;--line:#e4dfd8;--acc:#b5532f}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#d0ccc6;--mut:#99938b;--card:#171513;--line:#2e2a26;--acc:#e08a66}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 -apple-system,system-ui,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:3rem 1.25rem 5rem}
+h1,h2{font-family:ui-serif,Georgia,serif;line-height:1.2;text-wrap:balance}
+h1{font-size:2.1rem;margin:0 0 .5rem}h2{font-size:1.45rem;margin:3rem 0 .75rem}h3{font-size:1.05rem;margin:1.75rem 0 .4rem}
+p,ul,ol{margin:.6rem 0}li{margin:.35rem 0}a{color:var(--acc)}.mut{color:var(--mut)}
+code{font:.87em ui-monospace,Menlo,monospace;background:var(--card);padding:.1em .3em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--card);padding:1rem;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}pre code{padding:0;background:none}
+table{border-collapse:collapse;width:100%;font-size:.94rem;margin:1rem 0}
+th,td{text-align:left;vertical-align:top;padding:.6rem .7rem .6rem 0;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}
+.box{background:var(--card);border-radius:12px;padding:1rem 1.2rem;margin:1rem 0}
+.flow{list-style:none;padding:0;margin:1rem 0}.flow li{background:var(--card);border-radius:10px;padding:.7rem 1rem;margin:0}
+.flow li+li{margin-top:1.5rem;position:relative}.flow li+li::before{content:"↕";position:absolute;top:-1.55rem;left:1rem;color:var(--mut)}
+@media (max-width:640px){body{font-size:16px}main{padding-top:2rem}h1{font-size:1.7rem}
+table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:.6rem 0}td{border:0;padding:.15rem 0}
+td[data-label]::before{content:attr(data-label);display:block;color:var(--mut);font-size:.8rem}}
+</style></head><body><main>
+<h1>Den MCP server</h1>
+<p class="mut">Plan, 2 January 2027. Nothing is built yet.</p>
+<p>Den for Mac gets an MCP server, so Claude Code, Codex and other agents on the computer can find, read and edit notes. It has eight tools, is off until you turn it on, and sees only the folders you pick. It runs inside the app that is already there, with no new process, port or password.</p>
+
+<h2>What Reflect does</h2>
+<p>There are two Reflects, and they chose differently.</p>
+<table><thead><tr><th></th><th>Classic Reflect</th><th>Reflect Open</th></tr></thead><tbody>
+<tr><td><b>For agents</b></td><td data-label="Classic">An MCP server in the desktop app, on a local port</td><td data-label="Open">No MCP. A command line tool, <code>reflect</code>, plus a skill file that teaches agents to use it</td></tr>
+<tr><td><b>Reading</b></td><td data-label="Classic">Search by text, tag, date or backlinks; read any note</td><td data-label="Open"><code>today</code>, <code>search</code>, <code>show</code>, <code>path</code>, <code>open</code>, <code>tasks</code>, each with <code>--json</code></td></tr>
+<tr><td><b>Writing</b></td><td data-label="Classic">Create, append, replace or delete lines, rename, tick a checkbox, restyle a block. Added seven weeks after reading</td><td data-label="Open">The tool never writes. Agents edit the Markdown files directly</td></tr>
+<tr><td><b>Privacy</b></td><td data-label="Classic">None described</td><td data-label="Open"><code>private: true</code> hides a note from every AI feature and from the command line tool</td></tr>
+</tbody></table>
+<p>Reflect Open can skip MCP because its files are the notes. In Den the Markdown folder is a copy that is never read back, and an agent's change there is overwritten. <b>Den needs a real way in for writes, and that is what MCP gives it.</b></p>
+<h3>Its other AI features</h3>
+<ul>
+<li><b>Chat with your notes</b> (⌘J) through your own API key. It is read-only and cites its sources. An open pull request would run it on your Claude or ChatGPT subscription instead.</li>
+<li><b>Prompts on selected text</b>, with a preview before anything is replaced.</li>
+<li><b>Recordings</b> become transcripts with a title and punctuation.</li>
+<li><b>Images and PDFs</b> get a text description, so search and chat can use them.</li>
+<li><b>Search by meaning</b>, computed on the Mac.</li>
+</ul>
+<h3>What Den takes from it</h3>
+<ul>
+<li>Hidden notes are filtered in one place, so they never appear in results, links or counts.</li>
+<li>Reading ships first, then writing.</li>
+<li>Setup is one copied command from Settings.</li>
+<li>No chat inside Den: the agents you already pay for do that through MCP. Transcribing recordings on the device is the feature most worth copying next, as a separate project.</li>
+</ul>
+
+<h2>What you could do with it</h2>
+<ul>
+<li>"File my Inbox": an agent reads loose notes, moves them to folders and sets their properties.</li>
+<li>"What did I decide about sync?": it searches, reads the notes and answers with links.</li>
+<li>After shipping, it adds a line to the project's note and moves the card to Done.</li>
+<li>"Turn this brain-dump into a checklist", in place, while you keep typing elsewhere in the note.</li>
+</ul>
+
+<h2>Tools</h2>
+<table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>overview()</code></td><td>The folder tree, and every property with its type and allowed values</td></tr>
+<tr><td><code>search(query, folder?)</code></td><td>Full-text search: ID, path, title and snippet</td></tr>
+<tr><td><code>list(folder?, where?, sort?)</code></td><td>Notes with their properties, filtered by property or date. Different properties combine with AND, several values of one with OR</td></tr>
+<tr><td><code>read(ids)</code></td><td>Up to ten notes as Markdown, with properties and backlinks</td></tr>
+<tr><td><code>create(folder, markdown, properties?)</code></td><td>A new note; its first line is the title</td></tr>
+<tr><td><code>append(id, markdown)</code></td><td>Adds to the end of a note</td></tr>
+<tr><td><code>edit(id, edits)</code></td><td>Replaces exact pieces of text. An old text that is missing, or found twice, is refused</td></tr>
+<tr><td><code>update(id, …)</code></td><td>Moves a note, sets properties, or puts it in the archive or bin and back</td></tr>
+</tbody></table>
+<ul>
+<li><b>No tool deletes for good</b>, and none replaces a whole existing note.</li>
+<li><b>Notes are addressed by ID</b>, with the path shown next to it. The spec used paths, but a note's path changes when its first line does.</li>
+<li>Read tools are marked read-only, so a client can allow them without asking and still confirm edits.</li>
+</ul>
+
+<h2>How it works</h2>
+<ol class="flow">
+<li><b>Agent</b><br>starts <code>notesd -mcp</code>, the core program already inside Den.app</li>
+<li><b><code>notesd -mcp</code></b><br>only copies lines to a socket file that your login alone can open. Starts Den in the background if it isn't running</li>
+<li><b>Den's core (Go)</b><br>passes each message to the page, as it does with change events</li>
+<li><b>Den's page (TypeScript)</b><br>runs the MCP server and the tools, next to the editor code that turns notes into Markdown and back</li>
+</ol>
+<p>The tools run in the page because only JavaScript can read a note's text, and everything needed is loaded there. An edit takes the same path as attaching a file to a closed note today, so it syncs to the phone like any other change.</p>
+<p>Every MCP client can start a local program, so there is no port to guard and no token to copy.</p>
+
+<h3>Tested in a spike</h3>
+<table><thead><tr><th>Question</th><th>Result</th></tr></thead><tbody>
+<tr><td>Does the MCP library run without Node?</td><td data-label="Result">Yes. A browser bundle of 619 KB answered a start-up and a tool call when run in Node. Not yet tried in Den's own page.</td></tr>
+<tr><td>Does an edit merge with typing?</td><td data-label="Result">Yes, when only the affected blocks are replaced, even with typing in the same paragraph or list.</td></tr>
+<tr><td>Can an agent rewrite the whole note?</td><td data-label="Result">No. Text typed in one paragraph ended up inside the title. This is why <code>edit</code> works on pieces.</td></tr>
+<tr><td>Does a note survive read, then write?</td><td data-label="Result">Not today. Links to notes and attachments are lost, because Den only writes them to Markdown and never reads them back. Step 2 fixes this.</td></tr>
+</tbody></table>
+
+<h2>Access and safety</h2>
+<ul>
+<li><b>Settings → Agents</b> has one switch, the folders agents may see, and "Read only" or "Read and edit". It applies to this Mac.</li>
+<li>A note outside those folders does not exist for an agent. A link to one shows no name.</li>
+<li><b>Recent agent changes</b> lists what was changed and by which client, with Undo.</li>
+</ul>
+<div class="box"><b>What this does not protect against.</b> An agent that can run commands, such as Claude Code, can also open the Markdown folder on disk, including folders you left out. The folder choice stops accidents, not a determined agent. Whatever an agent reads also goes to its model's provider.</div>
+
+<h2>Steps</h2>
+<p>Each is one pull request.</p>
+<ol>
+<li><b>Reading.</b> The connection, <code>overview</code>, <code>search</code>, <code>list</code>, <code>read</code>, and the Agents settings with the folder choice.<br><span class="mut">Done when Claude Code and Codex answer from your notes after Den's window has been closed for 30 minutes.</span></li>
+<li><b>Markdown both ways.</b> Links to notes and attachments survive being read back.<br><span class="mut">Done when a note with every kind of block comes back the same.</span></li>
+<li><b>Writing.</b> <code>create</code>, <code>append</code>, <code>edit</code>, <code>update</code>, and recent changes with Undo.<br><span class="mut">Done when an agent edits a note that is open and being typed in, nothing is lost, and the change shows on the phone.</span></li>
+</ol>
+<h3>Main risk</h3>
+<p>macOS may suspend a hidden page after about five minutes, which would stop the server and may already delay the Markdown folder. Tauri has a setting that turns this off on macOS 14 and later. Step 1 starts by testing it. If it fails, the same TypeScript moves to a small separate program, which makes the app bigger.</p>
+
+<h2>Decisions for you</h2>
+<ol>
+<li><b>What can agents see at first?</b> Recommended: nothing until you pick folders, with "Everything" as one of the choices.</li>
+<li><b>Is a list of agent changes on the Mac enough?</b> The spec wanted edits signed as the agent's on every device. That needs the agent to be its own member of the vault, which today's kind of vault does not allow. Recommended: yes, and signed edits come with shared vaults.</li>
+</ol>
+
+<h2>Left out</h2>
+<p>Access from the phone or claude.ai, different folders for different agents, creating folders, attaching files, chat inside Den, and a command line tool. The last could later use the same socket.</p>
+
+<h2>Sources</h2>
+<p class="mut"><a href="https://reflect.app/blog/mcp-support-for-coding-agents">Reflect: MCP support</a> · <a href="https://reflect.app/blog/edit-notes-with-coding-agents">Reflect: editing with agents</a> · <a href="https://reflect.academy/artificial-intelligence">Reflect Academy: AI</a> · <a href="https://github.com/team-reflect/reflect-open/blob/main/docs/cli.md">Reflect Open: command line tool</a> · <a href="https://github.com/team-reflect/reflect-open/blob/main/docs/privacy.md">Reflect Open: privacy</a> · <a href="https://github.com/team-reflect/reflect-open/pull/2435">Reflect Open: local AI subscriptions</a></p>
+</main></body></html>
